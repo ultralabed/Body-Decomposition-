@@ -21,6 +21,7 @@ const store = {
 
 const root = document.documentElement;
 const sheet = $('#sheet'), sheetBody = $('#sheet-body'), sheetTitle = $('#sheet-title');
+const modeExitBtn = $('#mode-exit'), modeBar = $('#modebar');
 const selbar = $('#selbar'), tabs = $('#tabs'), peelEl = $('#peel'), toastEl = $('#toast'), langBtn = $('#lang-btn');
 const desktop = window.matchMedia('(min-width: 900px)');
 
@@ -48,6 +49,7 @@ export function toast(msg, ms = 2600) {
 function syncLayout() {
   const open = !sheet.hidden;
   root.classList.toggle('sheet-open', open);
+  syncModeExit();
   if (desktop.matches) {
     root.style.setProperty('--panel-open', open ? '384px' : '0px');
     root.style.setProperty('--sheet-h', '0px');
@@ -74,7 +76,37 @@ function closeSheet() {
   for (const b of tabs.children) b.setAttribute('aria-pressed', 'false');
   syncLayout();
 }
+// The way out of a movement, the origin / insertion view or a quiz must
+// never be below the fold: it sits in the panel header, and floats at the
+// top of the screen while the panel is closed.
+function modeExitInfo() {
+  if (mode === 'motion' && activeMotion) return { label: t('結束動作'), name: L(activeMotion.name) };
+  if (mode === 'exercise' && activeExercise) return { label: t('結束動作'), name: L(activeExercise.name) };
+  if (mode === 'attach') return { label: t('關閉起止點'), name: '' };
+  if (mode === 'quiz') return { label: t('結束測驗'), name: '' };
+  return null;
+}
+function syncModeExit() {
+  const m = modeExitInfo(), open = !sheet.hidden;
+  modeExitBtn.hidden = !m || !open;
+  modeBar.hidden = !m || open;
+  root.classList.toggle('modebar-on', !modeBar.hidden);
+  if (!m) return;
+  modeExitBtn.innerHTML = `${icon('x')}<span>${esc(m.label)}</span>`;
+  modeBar.innerHTML = `${icon('x')}<span>${esc(m.label)}</span>${m.name ? `<small>${esc(m.name)}</small>` : ''}`;
+  const full = m.name ? `${m.label}：${m.name}` : m.label;
+  modeExitBtn.setAttribute('aria-label', full); modeBar.setAttribute('aria-label', full);
+}
+function exitMode() {
+  if (mode === 'normal') return;
+  setMode('normal');
+  render();
+  sheetBody.scrollTop = 0;
+}
+for (const b of [modeExitBtn, modeBar]) b.addEventListener('click', exitMode);
+
 function render() {
+  syncModeExit();
   if (!tab) return;
   if (tab === 'motions') sheetTitle.textContent = activeExercise || (motionView === 'exercise' && !activeMotion) ? t('訓練動作') : t('關節動作');
   const keep = sheetBody.scrollTop;
@@ -275,6 +307,7 @@ function setupSearch() {
 // ---------------------------------------------------------------- selection bar
 
 function updateSelbar() {
+  syncModeExit();
   const parts = core.selectedParts();
   if (!parts.length || mode === 'quiz') { selbar.hidden = true; return; }
   const s = selectionTitle(parts);
@@ -1014,14 +1047,14 @@ const actions = {
   'ex-view': (el) => { exView = el.dataset.v; openVideo = null; render(); },
   video: (el) => { openVideo = el.dataset.id; render(); },
   'ex-focus': () => { exFocus = !exFocus; core.refresh(); render(); },
-  'ex-exit': () => { setMode('normal'); render(); sheetBody.scrollTop = 0; },
+  'ex-exit': exitMode,
   'ex-muscle': (el) => { const p = app.byId.get(el.dataset.id); const both = activeExercise?.both; setMode('normal'); spotlight(both ? app.byKey.get(p.key) : [p]); openTab('info'); },
   'ex-joint': (el) => { const mk = motionKeys.get(el.dataset.id); if (!mk) return; motionSide = exSide; motionView = 'joint'; startMotion(mk.m, mk.both); render(); sheetBody.scrollTop = 0; },
   motion: (el) => { const c = MOTIONS[el.dataset.c]; startMotion(c.items[el.dataset.i], c.both); },
   'motion-play': () => { if (playing) stopPlayer(); else startPlayer(); render(); },
   'motion-side': (el) => { motionSide = el.dataset.v; startMotion(activeMotion, motionBoth); },
   'motion-focus': () => { motionFocus = !motionFocus; core.refresh(); render(); },
-  'motion-exit': () => { setMode('normal'); render(); sheetBody.scrollTop = 0; },
+  'motion-exit': exitMode,
   'motion-muscle': (el) => { const p = app.byId.get(el.dataset.id); const both = motionBoth; setMode('normal'); spotlight(both ? app.byKey.get(p.key) : [p]); openTab('info'); },
   info: () => openTab('info'),
   'info-one': (el) => { core.select((app.byKey.get(el.dataset.key) || []).filter((p) => app.state.selection.has(p.id)).map((p) => p.id)); },
