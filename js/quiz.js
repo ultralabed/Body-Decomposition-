@@ -133,20 +133,20 @@ export function createQuiz(api) {
         <div class="h3">${t('怎麼考')}</div>${seg('kind', KINDS, cfg.kind)}
         <div class="h3">${t('幾題')}</div>${seg('n', [5, 10, 20].map((n) => ({ id: n, name: [n + ' 題', String(n)] })), cfg.n)}
         <p class="hint" style="margin-top:10px">${t('這個範圍共有 {n} 個構造', { n: pool().length })}${best !== undefined ? '　·　' + t('你的最高紀錄 {n} 分', { n: best }) : ''}</p>
-        <button class="btn primary wide" data-act="quiz-start">${t('開始測驗')}</button>`;
+        <div class="cta"><button class="btn primary wide" data-act="quiz-start">${t('開始測驗')}</button></div>`;
     }
     if (st.phase === 'done') {
       return `<div class="score-big">${t('{n} 分', { n: st.pct })}</div>
         <div class="score-sub">${t('答對 {a} / {b} 題', { a: st.score, b: st.order.length })}${st.isBest ? '　·　' + t('新紀錄！') : ''}</div>
         ${st.wrong.length ? `<div class="h3">${t('答錯的再看一次（點一下就會帶你去看）')}</div><div class="chips" style="margin-bottom:14px">${st.wrong.map((p) => `<button class="chip" data-act="quiz-review" data-key="${esc(p.key)}">${esc(keyName(p.key))}</button>`).join('')}</div>` : `<p class="hint" style="text-align:center">${t('全部答對，太厲害了！')}</p>`}
-        <div class="grid2"><button class="btn primary" data-act="quiz-start">${t('再考一次')}</button><button class="btn" data-act="quiz-exit">${t('換範圍')}</button></div>`;
+        <div class="cta"><div class="grid2"><button class="btn primary" data-act="quiz-start">${t('再考一次')}</button><button class="btn" data-act="quiz-exit">${t('換範圍')}</button></div></div>`;
     }
     const q = st.q, tg = q.target;
     const kid = text(tg.key).kid;
     const head = `<div class="quiz-bar"><span>${t('第 {a} / {b} 題', { a: st.i + 1, b: st.order.length })}</span><div class="bar"><i style="width:${(st.i / st.order.length) * 100}%"></i></div><span>${t('答對 {n}', { n: st.score })}</span></div>`;
-    const after = q.answered ? `<div class="feedback ${q.correct ? 'good' : 'bad'}">${q.correct ? t('答對了！') : t('答案是「{name}」', { name: esc(tg.name) })}</div>
-      ${kid ? `<div class="kid" data-lead="${t('簡單說：')}">${esc(kid)}</div>` : ''}
-      <button class="btn primary wide" data-act="quiz-next">${st.i + 1 >= st.order.length ? t('看成績') : t('下一題')}</button>` : '';
+    // The verdict rides with the Next button so both stay in sight on a small phone.
+    const after = q.answered ? `${kid ? `<div class="kid" data-lead="${t('簡單說：')}" style="margin-top:10px">${esc(kid)}</div>` : ''}
+      <div class="cta"><div class="feedback ${q.correct ? 'good' : 'bad'}">${q.correct ? t('答對了！') : t('答案是「{name}」', { name: esc(tg.name) })}</div><button class="btn primary wide" data-act="quiz-next">${st.i + 1 >= st.order.length ? t('看成績') : t('下一題')}</button></div>` : '';
     if (q.kind === 'find') {
       return `${head}<div class="quiz-q">${t('請在模型上點出：{name}', { name: esc(keyName(tg.key)) })}<small>${esc(keyAlt(tg.key))}　·　${t('可以轉動、放大模型來找（左右邊都算對）')}</small></div>
         ${q.answered ? after : `<button class="btn wide" data-act="quiz-skip">${t('不知道，看答案')}</button>`}`;

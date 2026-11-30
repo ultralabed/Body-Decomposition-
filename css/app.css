@@ -165,6 +165,10 @@ button:disabled { opacity: 0.38; cursor: default; }
 }
 #sheet > header { display: flex; align-items: center; gap: 8px; padding: 8px 8px 6px 16px; flex: none; }
 #sheet h2 { margin: 0; font-size: 16px; font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The one button that moves things forward (start the quiz, next question)
+   stays stuck to the bottom of the panel instead of hiding below the fold. */
+.cta { position: sticky; bottom: -18px; z-index: 2; margin: 10px -14px -18px; padding: 12px 14px 12px; background: linear-gradient(to bottom, transparent, var(--panel-solid) 10px); }
+.cta .feedback { margin: 0 0 8px; }
 /* Way out of a movement / attachment view / quiz: always in sight. */
 .mode-exit {
   flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 0 12px 0 8px; border-radius: 999px;
@@ -364,6 +368,7 @@ dl.facts dd { margin: 0; user-select: text; -webkit-user-select: text; }
   #sheet > header { padding: 14px 10px 8px 18px; }
   #sheet h2 { font-size: 18px; }
   #sheet-body { padding: 2px 18px 24px; }
+  .cta { bottom: -24px; margin: 10px -18px -24px; padding: 12px 18px 16px; }
   #top { left: calc(var(--rail-w) + var(--panel-open, 0px) + 16px); right: auto; width: 432px; top: 14px; }
   #views { left: calc(var(--rail-w) + var(--panel-open, 0px) + 16px); top: 72px; }
   #peel { right: 16px; top: 14px; }
