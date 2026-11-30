@@ -6,6 +6,8 @@
 // Output:
 //   data/anatomy.json  { parts: [ { id, en, key, side } ],            one per 3D mesh
 //                        info:  { [key]: { zh, sys, layer, region, ob, ib } } }
+//                        (nerves also carry np = ids of the nerve views they belong to,
+//                        and soft = bends with the limb in the movement demos)
 //   data/text-zh.json  { [key]: { kid, o, i, a, n, b, c, d } }        Chinese text
 //   data/text-en.json  same fields in English (from data/src/en/*.json)
 // "key" is the English name without left/right, so both sides share text.
@@ -19,7 +21,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = path.join(root, 'data', 'src');
 const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 
-const names = readJson(path.join(src, 'bp3d-names.json'));
+// Mesh id -> English name. BodyParts3D meshes, plus the ligaments, joint
+// cartilage and nerves taken from Z-Anatomy (written by 05-z-anatomy.py).
+const names = { ...readJson(path.join(src, 'bp3d-names.json')) };
+const zaFile = path.join(src, 'za-names.json');
+if (fs.existsSync(zaFile)) Object.assign(names, readJson(zaFile));
 const canon = (n) => n.replace(/\b(left|right)\b/g, '').replace(/\s+/g, ' ').trim();
 
 const REGIONS = ['head', 'neck', 'chest', 'abdomen', 'back', 'pelvis', 'shoulder', 'arm', 'forearm', 'hand', 'hip', 'thigh', 'leg', 'foot'];

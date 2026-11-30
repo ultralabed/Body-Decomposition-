@@ -1,0 +1,210 @@
+{
+  "medial meniscus": {
+    "kid": "A C-shaped cushion on the inner side of the knee that works as a shock absorber and helps the thigh and shin bones fit together.",
+    "d": "A C-shaped fibrocartilage between the medial femoral condyle and the medial tibial plateau. Its rim is attached to the deep medial collateral ligament and the capsule, so it moves little and is injured more often than the lateral meniscus. Only the outer third has a blood supply (the red zone); the inner part heals poorly. Typically torn by twisting on a loaded, flexed knee; signs are joint-line tenderness, catching or locking, and positive McMurray and Thessaly tests."
+  },
+  "lateral meniscus": {
+    "kid": "A nearly O-shaped cushion on the outer side of the knee, rounder and more mobile than the inner one.",
+    "d": "An almost circular fibrocartilage between the lateral femoral condyle and the lateral tibial plateau. It is not attached to the fibular collateral ligament, and the popliteus tendon passes behind it, so it is more mobile. Often torn together with an acute anterior cruciate ligament rupture; a discoid meniscus is a common congenital variant."
+  },
+  "glenoid labrum": {
+    "kid": "A ring of cartilage around the rim of the shallow shoulder socket, like the edge of a suction cup; it deepens the socket so the ball of the arm bone sits more securely.",
+    "d": "A fibrocartilage ring attached to the glenoid rim that deepens the socket by about half; the long head of biceps attaches at the top and the glenohumeral ligaments at the front. A tear of the anteroinferior labrum (Bankart lesion) follows anterior dislocation; a superior labrum anterior-to-posterior (SLAP) tear occurs in throwers or after a fall on the outstretched hand."
+  },
+  "acetabular labrum": {
+    "kid": "A ring of cartilage around the rim of the hip socket that deepens it and, like a sealing ring, keeps the joint fluid in.",
+    "d": "A fibrocartilage ring on the acetabular rim, completed below by the transverse acetabular ligament across the acetabular notch; it deepens the socket, creates a suction seal and spreads joint load. Tears are associated with femoroacetabular impingement (FAI) or dysplasia and cause deep groin pain and catching, with a positive FADIR test."
+  },
+  "articular disc of distal radio-ulnar joint": {
+    "kid": "A small triangular cushion on the little-finger side of the wrist, between the ulna and the wrist bones.",
+    "d": "The central part of the triangular fibrocartilage complex (TFCC); its apex attaches to the base of the ulnar styloid and its base to the ulnar notch of the radius. It separates the distal radio-ulnar joint from the radiocarpal joint and carries about a fifth of the axial load across the ulnar side of the wrist. Torn by a fall on the outstretched hand or forceful forearm rotation, giving ulnar-sided wrist pain that is worse turning a door handle or pushing up from a chair; the ulnar fovea sign is positive."
+  },
+  "articular disc of temporomandibular joint": {
+    "kid": "A small cushion between the jaw bone and the skull that slides forwards with the jaw when you open your mouth.",
+    "d": "A biconcave fibrocartilage disc dividing the temporomandibular joint into an upper and a lower compartment: hinge movement occurs in the lower and gliding in the upper. The superior head of lateral pterygoid attaches to its front. Anterior disc displacement is the commonest cause of temporomandibular disorder: with reduction there is a click on opening, without reduction opening is limited (closed lock)."
+  },
+  "articular disc of acromioclavicular joint": {
+    "kid": "A small piece of cartilage between the outer end of the collar bone and the acromion.",
+    "d": "An incomplete, wedge-shaped fibrocartilage disc inside the acromioclavicular joint that degenerates early and is usually worn by middle age. Osteoarthritis of this joint is common in weightlifters and overhead workers and hurts when the arm is brought across the body (cross-body adduction test)."
+  },
+  "articular disc of sternoclavicular joint": {
+    "kid": "A piece of cartilage between the inner end of the collar bone and the breastbone that works like a washer, absorbing shocks coming from the arm.",
+    "d": "A complete fibrocartilage disc that divides the sternoclavicular joint into two cavities; attached above to the clavicle and below to the first costal cartilage, it prevents the medial end of the clavicle riding upwards and medially and absorbs forces transmitted along the clavicle."
+  },
+  "interpubic disc": {
+    "kid": "A block of cartilage at the very front of the pelvis between the two pubic bones, gluing the two sides together.",
+    "d": "The fibrocartilage disc of the pubic symphysis, reinforced above and below by the superior and inferior (arcuate) pubic ligaments; it allows very little movement. It widens under relaxin in late pregnancy and can cause symphysis pubis pain; osteitis pubis in athletes is related to repeated pull from the adductors and rectus abdominis."
+  },
+  "brachial plexus": {
+    "kid": "A big bundle of nerves running from the neck, under the collar bone, to the armpit. Every movement and feeling of the arm depends on it.",
+    "d": "Formed by the anterior rami of C5–T1 and arranged as roots, trunks, divisions, cords and terminal branches. The roots and the upper, middle and lower trunks lie between the anterior and middle scalene muscles, the divisions behind the clavicle and the cords around the axillary artery. An upper trunk (C5–C6) injury is Erb's palsy, with the arm adducted and internally rotated and the forearm pronated (waiter's tip position); a lower trunk (C8–T1) injury is Klumpke's palsy, with weakness of the intrinsic hand muscles. Compression in the interscalene triangle, the costoclavicular space or under pectoralis minor causes thoracic outlet syndrome."
+  },
+  "median nerve": {
+    "kid": "A nerve that runs down the very middle of the arm into the palm. It gives feeling to the thumb, index and middle fingers and works the muscles for gripping.",
+    "d": "Formed by the lateral and medial cords of the brachial plexus (C5–T1). It descends with the brachial artery, enters the forearm between the two heads of pronator teres and reaches the palm through the carpal tunnel. It supplies most of the forearm flexors and pronators, the thenar muscles and the first two lumbricals, and palmar sensation from the thumb to the radial half of the ring finger. Carpal tunnel syndrome is the commonest nerve entrapment: numbness at night, thenar wasting and positive Phalen and Tinel tests."
+  },
+  "anterior interosseous nerve": {
+    "kid": "A small nerve that leaves the median nerve deep in the forearm and works the muscles that bend the last joints of the thumb and index finger.",
+    "d": "A purely motor branch of the median nerve that runs down the front of the interosseous membrane to supply flexor pollicis longus, the radial half of flexor digitorum profundus (index and middle fingers) and pronator quadratus. When it is injured the thumb and index finger cannot make a round \"OK\" sign, while sensation is normal."
+  },
+  "ulnar nerve": {
+    "kid": "The nerve that passes through the little groove on the inner side of the elbow: the \"funny bone\" that makes your whole hand tingle when you knock it. It serves the little and ring fingers and the small muscles inside the hand.",
+    "d": "The terminal branch of the medial cord of the brachial plexus (C8–T1). It passes behind the medial epicondyle in the cubital tunnel, runs down the forearm and enters the hand through Guyon's canal at the wrist. It supplies flexor carpi ulnaris, the ulnar half of flexor digitorum profundus and most of the intrinsic hand muscles, with sensation to the little finger and the ulnar half of the ring finger. Cubital tunnel syndrome is the second commonest entrapment in the arm; severe cases show clawing, interosseous wasting and Froment's sign."
+  },
+  "radial nerve": {
+    "kid": "A big nerve that winds round the back of the arm bone and works every muscle that straightens the elbow, wrist and fingers.",
+    "d": "The largest branch of the posterior cord of the brachial plexus (C5–T1). It spirals round the back of the humerus in the radial groove and divides in front of the elbow into deep and superficial branches. It supplies triceps, brachioradialis and all the forearm extensors, with sensation to the back of the arm and forearm and the radial side of the back of the hand. A fracture of the humeral shaft, or pressure in the armpit or upper arm (\"Saturday night palsy\"), causes wrist drop."
+  },
+  "posterior interosseous nerve": {
+    "kid": "The deep branch the radial nerve gives off below the elbow; after passing through a muscle it works the muscles that straighten the fingers and thumb.",
+    "d": "The deep branch of the radial nerve becomes the posterior interosseous nerve after passing between the two layers of supinator (under the arcade of Frohse). It is purely motor to the finger and thumb extensors and extensor carpi ulnaris. Entrapment at supinator leaves the fingers and thumb unable to straighten while the wrist still extends with radial deviation, and there is no sensory loss; radial tunnel syndrome instead presents as pain over the proximal lateral forearm and has to be told apart from tennis elbow."
+  },
+  "superficial branch of radial nerve": {
+    "kid": "The feeling-only branch of the radial nerve, serving the skin on the thumb side of the back of the hand.",
+    "d": "A purely sensory branch that runs down under brachioradialis and emerges in the distal third of the forearm between the tendons of brachioradialis and extensor carpi radialis longus, supplying the radial side of the back of the hand and the proximal backs of the thumb, index and middle fingers. Compression where it emerges (a tight watch, handcuffs or cast) causes numbness and pain there: Wartenberg's syndrome."
+  },
+  "axillary nerve": {
+    "kid": "A nerve that winds round the back of the top of the arm bone and works the deltoid muscle on the shoulder.",
+    "d": "A branch of the posterior cord of the brachial plexus (C5–C6). It passes through the quadrangular space with the posterior circumflex humeral artery and round the surgical neck of the humerus, supplying deltoid and teres minor; its cutaneous branch (the superior lateral cutaneous nerve of the arm) serves the \"regimental badge\" area over the outer shoulder. It is at risk in anterior shoulder dislocation and fractures of the surgical neck, giving weak abduction and numbness over the badge area."
+  },
+  "musculocutaneous nerve": {
+    "kid": "A nerve that passes through the muscles at the front of the upper arm, works the muscles that bend the elbow, and ends as the feeling nerve for the outer forearm.",
+    "d": "A branch of the lateral cord of the brachial plexus (C5–C7). It pierces coracobrachialis and runs down between biceps and brachialis, supplying all three, then emerges at the outer side of the elbow as the lateral cutaneous nerve of the forearm. Isolated injury is uncommon and gives weak elbow flexion and supination with reduced sensation over the lateral forearm."
+  },
+  "medial antebrachial cutaneous nerve": {
+    "kid": "A feeling-only nerve for the skin on the inner (little-finger) side of the forearm.",
+    "d": "A branch of the medial cord of the brachial plexus (C8–T1). It runs with the basilic vein, pierces the deep fascia in the mid-arm and divides into anterior and posterior branches to the skin of the medial forearm. It can be injured in cubital tunnel surgery or venepuncture at the medial elbow."
+  },
+  "medial brachial cutaneous nerve": {
+    "kid": "A small feeling-only nerve for the skin on the inner side of the upper arm.",
+    "d": "The smallest branch of the medial cord of the brachial plexus (C8–T1), supplying the skin of the lower medial arm; it often communicates with the intercostobrachial nerve, the lateral cutaneous branch of the second intercostal nerve."
+  },
+  "lateral pectoral nerve": {
+    "kid": "One of the nerves that work the big chest muscle.",
+    "d": "A branch of the lateral cord of the brachial plexus (C5–C7). It pierces the clavipectoral fascia to supply pectoralis major, mainly its clavicular and upper sternocostal parts, and sends a communicating branch to the medial pectoral nerve."
+  },
+  "medial pectoral nerve": {
+    "kid": "The nerve that works pectoralis minor and the lower part of the big chest muscle.",
+    "d": "A branch of the medial cord of the brachial plexus (C8–T1). It pierces and supplies pectoralis minor, then enters the lower sternocostal and abdominal parts of pectoralis major."
+  },
+  "subscapular nerves": {
+    "kid": "Two small nerves that work subscapularis on the front of the shoulder blade and teres major.",
+    "d": "Branches of the posterior cord of the brachial plexus (C5–C6); the upper nerve supplies the upper part of subscapularis, the lower nerve its lower part and teres major."
+  },
+  "thoracodorsal nerve": {
+    "kid": "The nerve that works latissimus dorsi.",
+    "d": "A branch of the posterior cord of the brachial plexus (C6–C8), arising between the upper and lower subscapular nerves and running down the posterior wall of the axilla to latissimus dorsi. It can be injured in axillary lymph node dissection, weakening extension and adduction of the arm, for example for using crutches or doing pull-ups."
+  },
+  "dorsal scapular nerve": {
+    "kid": "The nerve that works the rhomboids and levator scapulae.",
+    "d": "Arises from the C5 root (often joined by C4), pierces the middle scalene muscle and runs down the medial border of the scapula to supply rhomboid major and minor and levator scapulae. Entrapment in the middle scalene causes pain along the medial border of the scapula and mild winging."
+  },
+  "long thoracic nerve": {
+    "kid": "A long nerve running down the side of the rib cage that works serratus anterior. If it is injured the shoulder blade sticks out like a wing.",
+    "d": "Arises from the C5–C7 roots and descends on the outer chest wall over serratus anterior, which it supplies. Being long and superficial, it can be damaged by carrying heavy loads on the shoulder, axillary surgery or viral neuritis, paralysing serratus anterior and winging the scapula: the medial border lifts off on a wall push-up and the arm is hard to raise overhead."
+  },
+  "suprascapular nerve": {
+    "kid": "A nerve that slips through a small hole on the top edge of the shoulder blade to reach the back, where it works two of the rotator cuff muscles, supraspinatus and infraspinatus.",
+    "d": "Arises from the upper trunk of the brachial plexus (C5–C6), passes through the suprascapular notch under the superior transverse scapular ligament to supply supraspinatus, then round the spinoglenoid notch to supply infraspinatus, with sensory branches to the shoulder and acromioclavicular joints. Entrapment at the suprascapular notch wastes both muscles; at the spinoglenoid notch (for example by a paralabral cyst) only infraspinatus."
+  },
+  "nerve to subclavius": {
+    "kid": "A small nerve to the little muscle under the collar bone (subclavius).",
+    "d": "Arises from the upper trunk of the brachial plexus (C5–C6) and descends behind the clavicle to subclavius; it sometimes gives an accessory phrenic nerve that joins the phrenic nerve."
+  },
+  "accessory nerve": {
+    "kid": "The eleventh cranial nerve. It works sternocleidomastoid at the side of the neck and trapezius on the back, so you can turn your head and shrug your shoulders.",
+    "d": "Its spinal root arises from the upper cervical cord (C1–C5), ascends into the skull and leaves through the jugular foramen, pierces and supplies sternocleidomastoid, then crosses the posterior triangle of the neck to trapezius. It is superficial in the posterior triangle and easily injured in operations such as lymph node biopsy, causing a drooping shoulder, weak shrugging and difficulty abducting the arm above 90°."
+  },
+  "iliohypogastric nerve": {
+    "kid": "A nerve that curves round the waist to the lower belly, serving the muscles and skin there.",
+    "d": "A branch of the lumbar plexus (L1, often with T12). It emerges from the lateral border of psoas major, crosses quadratus lumborum and runs forwards between transversus abdominis and internal oblique, supplying both, with skin branches above the pubis and over the upper outer buttock. It can be injured by lower abdominal incisions."
+  },
+  "ilio-inguinal nerve": {
+    "kid": "A nerve that runs along the groin and gives feeling to the upper inner thigh and the front of the external genitalia.",
+    "d": "A branch of the lumbar plexus (L1) running below the iliohypogastric nerve. It pierces transversus abdominis and internal oblique, travels through the inguinal canal and emerges from the superficial ring to supply the skin of the upper medial thigh and the anterior scrotum or labium majus. It can be trapped after inguinal hernia repair, causing chronic groin pain."
+  },
+  "genitofemoral nerve": {
+    "kid": "A thin nerve that comes out through the front of psoas and runs down to a small patch of skin at the top of the front of the thigh.",
+    "d": "A branch of the lumbar plexus (L1–L2) that emerges on the front of psoas major and divides in two: the genital branch travels through the inguinal canal to the cremaster muscle, and the femoral branch supplies the skin over the upper femoral triangle. It carries both limbs of the cremasteric reflex."
+  },
+  "obturator nerve": {
+    "kid": "A nerve that comes through a hole in the pelvis (the obturator foramen) to the inner thigh, where it works the adductor muscles that squeeze the legs together.",
+    "d": "A branch of the lumbar plexus (L2–L4). It emerges from the medial border of psoas major, runs along the side wall of the pelvis and through the obturator canal into the thigh, where it divides into anterior and posterior branches. It supplies adductor longus and brevis, gracilis, the adductor part of adductor magnus and obturator externus, with a small area of skin on the medial thigh. Pelvic surgery, pelvic fractures or an obturator hernia can injure it and weaken adduction; because it sends branches to both hip and knee, hip disease can present as medial knee pain."
+  },
+  "femoral nerve": {
+    "kid": "A big nerve from the lower back to the front of the thigh. It works the quadriceps that straighten the knee and gives feeling to the front of the thigh.",
+    "d": "The largest branch of the lumbar plexus (L2–L4). It emerges from the lateral border of psoas major, descends between psoas and iliacus, passes under the inguinal ligament lateral to the femoral artery and breaks up into branches as soon as it enters the femoral triangle. It supplies iliacus, pectineus, sartorius and quadriceps, with cutaneous branches to the front of the thigh, and ends as the saphenous nerve. Injury gives weak knee extension, a lost knee jerk and difficulty on stairs; common causes are pelvic or hip surgery, a psoas haematoma and diabetic amyotrophy."
+  },
+  "saphenous nerve": {
+    "kid": "The longest branch of the femoral nerve. It only carries feeling, running from the inner thigh all the way down the inner side of the shin and ankle.",
+    "d": "The terminal cutaneous branch of the femoral nerve (L3–L4). It travels through the adductor canal with the femoral artery, emerges at the medial knee between sartorius and gracilis and follows the great saphenous vein to the medial border of the foot; its infrapatellar branch supplies the skin over the front and inner side of the knee. Entrapment in the adductor canal causes medial knee and leg pain; the infrapatellar branch is often cut in knee surgery or tendon harvest, leaving a numb patch below and lateral to the knee."
+  },
+  "lateral femoral cutaneous nerve": {
+    "kid": "A nerve that only gives feeling to the skin of the outer thigh. When a tight belt or trousers press on it, the outer thigh goes numb and prickly.",
+    "d": "A branch of the lumbar plexus (L2–L3). It emerges from the lateral border of psoas major, crosses iliacus and enters the thigh just medial to the anterior superior iliac spine, under or through the inguinal ligament. Compression there is meralgia paraesthetica: burning and numbness over the anterolateral thigh with no weakness. Triggers include obesity, pregnancy, tight clothing and tool belts."
+  },
+  "sciatic nerve": {
+    "kid": "The thickest nerve in the body. It comes out deep in the buttock and runs down the back of the thigh. When it is pressed on, pain and numbness run from the buttock down the back of the leg: sciatica.",
+    "d": "The largest branch of the sacral plexus (L4–S3). It leaves the pelvis through the greater sciatic foramen, usually below piriformis, descends midway between the ischial tuberosity and the greater trochanter on the back of adductor magnus under cover of the long head of biceps femoris, and divides above the popliteal fossa into the tibial and common fibular nerves. In the thigh it supplies the hamstrings and the hamstring part of adductor magnus. Sciatica most often comes from an L4–S1 disc herniation pressing on a nerve root, with positive straight leg raise and slump tests; piriformis syndrome is compression of the nerve deep in the buttock. Intramuscular injections go into the upper outer quadrant of the buttock to avoid it."
+  },
+  "tibial nerve": {
+    "kid": "One of the two branches the sciatic nerve gives off behind the knee. It runs down to work the muscles at the back of the calf and in the sole, so you can stand on tiptoe.",
+    "d": "The larger terminal branch of the sciatic nerve (L4–S3). It passes straight down through the popliteal fossa, goes under the tendinous arch of soleus into the deep posterior compartment, descends with the posterior tibial artery and divides in the tarsal tunnel behind the medial malleolus into the medial and lateral plantar nerves. It supplies gastrocnemius, soleus, popliteus, tibialis posterior, flexor digitorum longus and flexor hallucis longus. Injury prevents standing on tiptoe, with loss of sensation in the sole and of the ankle jerk; compression in the tarsal tunnel is tarsal tunnel syndrome."
+  },
+  "common fibular nerve": {
+    "kid": "The other branch the sciatic nerve gives off behind the knee. It curls round the bony knob on the outer side of the knee (the head of the fibula), where it lies just under the skin and is easily squashed; then the foot cannot be lifted at the ankle.",
+    "d": "The smaller terminal branch of the sciatic nerve (L4–S2). It follows the medial edge of the biceps femoris tendon, winds round the neck of the fibula and divides into the deep and superficial fibular nerves; in the thigh it supplies the short head of biceps femoris. At the fibular neck only skin and periosteum cover it, making it the most often injured nerve in the leg: crossing the legs, a tight cast or brace, prolonged squatting and fibular neck fractures can all cause foot drop, a high-stepping gait and reduced sensation over the lateral leg and top of the foot."
+  },
+  "deep fibular nerve": {
+    "kid": "A nerve deep in the front of the shin that works the muscles that lift the foot and the toes.",
+    "d": "A branch of the common fibular nerve (L4–S1). It pierces extensor digitorum longus to enter the anterior compartment, descends on the interosseous membrane with the anterior tibial artery and passes under the extensor retinacula to the top of the foot. It supplies tibialis anterior, extensor hallucis longus, extensor digitorum longus, fibularis tertius and extensor digitorum brevis; its only skin area is the web between the first and second toes. Injury causes foot drop; numbness of the first web space is the earliest sign of anterior compartment syndrome."
+  },
+  "superficial fibular nerve": {
+    "kid": "A nerve on the outer side of the shin that works the two fibular (peroneal) muscles that turn the sole outwards and gives feeling to most of the top of the foot.",
+    "d": "A branch of the common fibular nerve (L5–S2). It descends in the lateral compartment between fibularis longus and brevis, supplying both, pierces the deep fascia in the lower third of the leg and divides into the medial and intermediate dorsal cutaneous nerves, serving the lower anterolateral leg and most of the dorsum of the foot. It can be stretched in an inversion ankle sprain; entrapment where it pierces the fascia causes numbness and pain over the top of the foot."
+  },
+  "medial plantar nerve": {
+    "kid": "The nerve on the big-toe side of the sole. It gives feeling to the underside of the big toe through to the fourth toe.",
+    "d": "The larger terminal branch of the tibial nerve, running forwards deep to abductor hallucis. It supplies abductor hallucis, flexor digitorum brevis, flexor hallucis brevis and the first lumbrical, with sensation to the medial three and a half toes on the sole: the counterpart of the median nerve in the hand. Entrapment under the navicular is \"jogger's foot\", with burning pain along the medial arch."
+  },
+  "lateral plantar nerve": {
+    "kid": "The nerve on the little-toe side of the sole. It works most of the small muscles of the sole.",
+    "d": "The smaller terminal branch of the tibial nerve, running obliquely forwards and outwards between flexor digitorum brevis and quadratus plantae. It supplies abductor digiti minimi, quadratus plantae, the interossei, the lateral three lumbricals and adductor hallucis, with sensation to the lateral one and a half toes on the sole: the counterpart of the ulnar nerve in the hand. Entrapment of its first branch (Baxter's nerve) at the medial heel is one cause of chronic heel pain and has to be told apart from plantar fasciitis."
+  },
+  "sural nerve": {
+    "kid": "A feeling-only nerve on the back of the calf, serving the skin of the back and outer side of the calf and the outer edge of the foot.",
+    "d": "Formed by the medial sural cutaneous nerve from the tibial nerve and the sural communicating branch from the common fibular nerve (S1–S2). It runs down the back of the calf with the small saphenous vein and passes behind the lateral malleolus to the lateral border of the foot. Being superficial and causing little loss when removed, it is often used for nerve biopsy and grafting; it has to be protected in Achilles tendon surgery."
+  },
+  "posterior femoral cutaneous nerve": {
+    "kid": "A feeling-only nerve for the skin of the lower buttock and the back of the thigh.",
+    "d": "A branch of the sacral plexus (S1–S3) that leaves the pelvis below piriformis with the sciatic nerve and runs down the middle of the back of the thigh under the fascia lata to the popliteal fossa, supplying the skin of the lower buttock, perineum and posterior thigh."
+  },
+  "superior gluteal nerve": {
+    "kid": "The nerve that works gluteus medius and minimus at the side of the buttock, the muscles that keep your pelvis level when you stand on one leg.",
+    "d": "A branch of the sacral plexus (L4–S1). It leaves the pelvis through the greater sciatic foramen above piriformis and runs forwards between gluteus medius and minimus to supply both and tensor fasciae latae. Injury makes the opposite side of the pelvis drop in single-leg stance (Trendelenburg sign), with a gluteus medius gait; it is at risk in the lateral approach to the hip and from misplaced buttock injections."
+  },
+  "pudendal nerve": {
+    "kid": "The nerve to the pelvic floor muscles and the skin between the legs. It lets you hold on to urine and stool.",
+    "d": "A branch of the sacral plexus (S2–S4). It leaves the pelvis through the greater sciatic foramen below piriformis, hooks round the ischial spine and sacrospinous ligament and re-enters through the lesser sciatic foramen to run forwards in the pudendal (Alcock's) canal in the fascia of obturator internus. It supplies the external anal and urethral sphincters and the perineal muscles, with sensation to the perineum and external genitalia. Compression in the canal, as in long-distance cycling, causes perineal pain and numbness that is worse on sitting."
+  },
+  "nerve to piriformis": {
+    "kid": "A small nerve to the piriformis muscle.",
+    "d": "A direct branch of the sacral plexus (S1–S2) that enters the front of piriformis inside the pelvis."
+  },
+  "nerve to quadratus femoris": {
+    "kid": "A small nerve to two deep buttock muscles, quadratus femoris and the inferior gemellus.",
+    "d": "A branch of the sacral plexus (L4–S1) that leaves the pelvis below piriformis and runs deep to the sciatic nerve and the obturator internus tendon to supply quadratus femoris and the inferior gemellus, with a branch to the hip joint."
+  },
+  "intercostal nerves": {
+    "kid": "Nerves that follow the lower edge of each rib round to the front. They work the muscles between the ribs and give feeling to the skin of the chest and belly.",
+    "d": "The anterior rami of T1–T11, running with the posterior intercostal vessels in the costal groove under each rib, between the innermost and internal intercostal muscles; the seventh to eleventh continue past the costal margin as thoraco-abdominal nerves to the muscles and skin of the abdominal wall. Shingles follows a single dermatome as a band; a chest drain or needle goes in over the top of the rib below to avoid the neurovascular bundle. T4 lies at about nipple level and T10 at the navel."
+  },
+  "cauda equina": {
+    "kid": "The spinal cord itself ends at about waist level; below that is a loose bundle of nerve roots that looks like a horse's tail.",
+    "d": "The lumbar, sacral and coccygeal nerve roots below the conus medullaris (about the L1–L2 level), hanging in the cerebrospinal fluid of the lumbar cistern on the way to their foramina. A lumbar puncture is done at L3–L4 or L4–L5, where the roots float aside and are rarely harmed. Cauda equina syndrome, from a large disc herniation, tumour or other compression, causes saddle numbness, bladder and bowel dysfunction and weakness of both legs, and is a surgical emergency."
+  },
+  "spinal nerve roots": {
+    "kid": "Pairs of nerve roots leaving each side of the spinal cord. The front one carries orders to move out; the back one carries feeling in.",
+    "d": "Each segment of the cord gives off an anterior (motor) root and a posterior (sensory) root bearing the dorsal root ganglion; the two join at the intervertebral foramen to form a spinal nerve, which at once divides into anterior and posterior rami. There are 31 pairs: 8 cervical, 12 thoracic, 5 lumbar, 5 sacral and 1 coccygeal. A disc herniation or foraminal stenosis pressing on a root causes radiculopathy: radiating pain and numbness in its dermatome, with weakness and reduced reflexes in its myotome."
+  }
+}

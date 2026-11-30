@@ -1,0 +1,477 @@
+{
+  "anterior longitudinal ligament": {
+    "kid": "A long strap stuck to the front of your spine bones, from the head all the way to the sacrum, that stops you bending too far backwards.",
+    "o": "Basilar part of the occipital bone and anterior tubercle of the atlas",
+    "i": "Upper anterior surface of the sacrum",
+    "a": "Runs down the front of the vertebral bodies and discs; limits extension of the spine and reinforces the discs anteriorly",
+    "n": "",
+    "b": "",
+    "c": "May be strained in hyperextension (whiplash) injuries of the neck; it ossifies in ankylosing spondylitis and diffuse idiopathic skeletal hyperostosis (DISH)."
+  },
+  "posterior longitudinal ligament": {
+    "kid": "A strap hidden inside the spinal canal on the back of the vertebral bodies that stops you bending too far forwards.",
+    "o": "Posterior surface of the body of the axis (continuous above with the tectorial membrane)",
+    "i": "Anterior wall of the sacral canal",
+    "a": "Runs down the back of the vertebral bodies inside the vertebral canal; limits flexion and supports the discs posteriorly",
+    "n": "",
+    "b": "",
+    "c": "It narrows in the lumbar region and is weaker at the sides, which is why discs usually herniate posterolaterally; ossification in the neck (OPLL) can compress the spinal cord."
+  },
+  "ligamenta flava": {
+    "kid": "Yellow, stretchy ligaments joining the bony plates at the back of each spine bone; after you bend forwards they help spring you back up like a rubber band.",
+    "o": "Lower anterior surface of the lamina above",
+    "i": "Upper posterior border of the lamina below",
+    "a": "Rich in elastic fibres; stretched in flexion and help the spine return to upright, and form the posterior wall of the vertebral canal",
+    "n": "",
+    "b": "",
+    "c": "Degenerative thickening is a common cause of lumbar spinal stenosis and neurogenic claudication."
+  },
+  "interspinous ligaments": {
+    "kid": "Thin ligaments filling the gap between the bony spike of one spine bone and the next.",
+    "o": "Lower border of the spinous process above",
+    "i": "Upper border of the spinous process below",
+    "a": "Join adjacent spinous processes and limit flexion",
+    "n": "",
+    "b": "",
+    "c": "A lumbar puncture needle passes in turn through the supraspinous ligament, an interspinous ligament and the ligamentum flavum."
+  },
+  "supraspinous ligament": {
+    "kid": "A long thin ligament running along the tips of the bony bumps down the middle of your back.",
+    "o": "Tip of the spinous process of C7 (continuous above with the nuchal ligament)",
+    "i": "Median sacral crest",
+    "a": "Joins the tips of the spinous processes and limits flexion",
+    "n": "",
+    "b": "",
+    "c": "Can tear together with the interspinous ligaments in hyperflexion injuries."
+  },
+  "nuchal ligament": {
+    "kid": "A sail-shaped ligament down the middle of the back of your neck that helps hold your head up so it does not drop forwards.",
+    "o": "External occipital protuberance and crest",
+    "i": "Spinous process of C7 (deep fibres attach to the cervical spinous processes)",
+    "a": "A midline elastic septum in the neck; helps hold the head upright and gives attachment to trapezius, splenius capitis and other muscles",
+    "n": "",
+    "b": "",
+    "c": "A prolonged head-forward posture keeps it and the posterior neck muscles under constant stretch, one source of posterior neck ache."
+  },
+  "iliolumbar ligament": {
+    "kid": "A strong ligament tying the lowest lumbar bone to the pelvis so it cannot slide forwards.",
+    "o": "Transverse process of L5 (and L4)",
+    "i": "Inner lip of the posterior iliac crest",
+    "a": "Stabilises the lumbosacral junction, limiting forward slip, side bending and rotation of L5",
+    "n": "",
+    "b": "",
+    "c": "A possible source of low back pain, with tenderness just above and medial to the posterior superior iliac spine."
+  },
+  "anterior sacro-iliac ligament": {
+    "kid": "A thin layer of ligament on the front of the sacroiliac joint, tying the sacrum to the hip bone.",
+    "o": "Ala and pelvic surface of the sacrum",
+    "i": "Margin of the auricular surface of the ilium",
+    "a": "Reinforces the front of the sacroiliac joint capsule",
+    "n": "",
+    "b": "",
+    "c": "Relatively thin; it loosens under the influence of relaxin in late pregnancy."
+  },
+  "posterior sacro-iliac ligament": {
+    "kid": "A thick, strong ligament on the back of the sacroiliac joint that slings the sacrum firmly between the two hip bones.",
+    "o": "Posterior superior iliac spine and iliac tuberosity",
+    "i": "Lateral and intermediate sacral crests",
+    "a": "With the interosseous sacroiliac ligament it carries the weight of the upper body and limits forward tilting (nutation) of the sacrum",
+    "n": "",
+    "b": "",
+    "c": "In sacroiliac joint dysfunction the long posterior ligament just below the posterior superior iliac spine is often tender."
+  },
+  "sacrospinous ligament": {
+    "kid": "A small ligament from the edge of the sacrum to the spike of the sitting bone, dividing the big notch at the back of the pelvis into two openings.",
+    "o": "Lateral margins of the sacrum and coccyx",
+    "i": "Ischial spine",
+    "a": "With the sacrotuberous ligament it converts the sciatic notches into the greater and lesser sciatic foramina and resists forward tilting of the upper sacrum",
+    "n": "",
+    "b": "",
+    "c": "The pudendal nerve hooks around the ischial spine and this ligament, the landmark for a pudendal nerve block."
+  },
+  "sacrotuberous ligament": {
+    "kid": "A broad ligament running slantwise from the sacrum to the sitting bone.",
+    "o": "Posterior iliac spines and the lateral margins of the sacrum and coccyx",
+    "i": "Ischial tuberosity",
+    "a": "Resists forward tilting of the upper sacrum; some fibres of the long head of biceps femoris blend with it",
+    "n": "",
+    "b": "",
+    "c": "Tight hamstrings can alter tension at the sacroiliac joint through this ligament."
+  },
+  "acromioclavicular ligament": {
+    "kid": "A small ligament tying the outer end of the collar bone to the bony tip of the shoulder (the acromion).",
+    "o": "Acromial end of the clavicle",
+    "i": "Acromion",
+    "a": "Reinforces the top of the acromioclavicular joint capsule and limits front-to-back displacement of the clavicle",
+    "n": "",
+    "b": "",
+    "c": "A fall onto the point of the shoulder causes acromioclavicular separation; Rockwood types I–II involve this ligament alone, while type III and above also rupture the coracoclavicular ligament."
+  },
+  "coraco-acromial ligament": {
+    "kid": "A ligament between two bumps of the shoulder blade that, together with the acromion, makes a roof over the shoulder.",
+    "o": "Lateral border of the coracoid process",
+    "i": "Anterior edge of the acromion",
+    "a": "Forms the coraco-acromial arch with the acromion and coracoid, preventing upward displacement of the humeral head",
+    "n": "",
+    "b": "",
+    "c": "The supraspinatus tendon and subacromial bursa pass under the arch; narrowing of this space produces subacromial impingement."
+  },
+  "coracohumeral ligament": {
+    "kid": "A ligament from the coracoid of the shoulder blade to the top of the arm bone that helps hold up the hanging arm.",
+    "o": "Lateral side of the base of the coracoid process",
+    "i": "Greater and lesser tubercles of the humerus",
+    "a": "Reinforces the upper capsule of the shoulder joint; supports the weight of the hanging arm and limits external rotation",
+    "n": "",
+    "b": "",
+    "c": "In adhesive capsulitis (frozen shoulder) this ligament and the rotator interval thicken and contract, so external rotation is lost most."
+  },
+  "coracoclavicular ligament": {
+    "kid": "Two strong ligaments that tie the collar bone down to the shoulder blade; the whole arm hangs from the collar bone by them.",
+    "o": "Upper surface of the coracoid process",
+    "i": "Underside of the clavicle: the conoid part to the conoid tubercle, the trapezoid part to the trapezoid line",
+    "a": "The main stabiliser of the acromioclavicular joint; prevents upward displacement of the clavicle on the scapula and transmits the weight of the upper limb to the clavicle",
+    "n": "",
+    "b": "",
+    "c": "When it ruptures the outer end of the clavicle rides up visibly (Rockwood type III and above)."
+  },
+  "costoclavicular ligament": {
+    "kid": "A short ligament tying the inner end of the collar bone to the first rib.",
+    "o": "Upper surface of the first rib and its costal cartilage",
+    "i": "Impression for the costoclavicular ligament under the medial end of the clavicle",
+    "a": "The main stabiliser of the sternoclavicular joint; limits elevation of the medial end of the clavicle",
+    "n": "",
+    "b": "",
+    "c": "It acts as the pivot for elevation and depression of the clavicle."
+  },
+  "sternoclavicular ligaments": {
+    "kid": "Where the collar bone meets the breastbone, one ligament wraps the front and one the back. This is the only bony joint between the arm and the trunk.",
+    "o": "Front and back of the sternal end of the clavicle",
+    "i": "Front and back of the manubrium",
+    "a": "Reinforce the sternoclavicular joint capsule and limit front-to-back displacement of the medial clavicle",
+    "n": "",
+    "b": "",
+    "c": "Posterior dislocation is rare but can compress the trachea and great vessels and is an emergency."
+  },
+  "glenohumeral ligaments": {
+    "kid": "Three thickened bands at the front of the shoulder joint; when the arm is raised and pulled back they stop the ball of the arm bone sliding out forwards.",
+    "o": "Anterior glenoid rim and labrum",
+    "i": "Lesser tubercle and anatomical neck of the humerus",
+    "a": "Three thickenings of the anterior capsule; the inferior ligament is the main restraint to anterior-inferior dislocation when the arm is abducted and externally rotated",
+    "n": "",
+    "b": "",
+    "c": "Anterior dislocation often tears the inferior ligament off with the anteroinferior labrum (Bankart lesion), leading to recurrent instability."
+  },
+  "transverse humeral ligament": {
+    "kid": "A ligament bridging a small groove at the top of the arm bone, holding the long biceps tendon in the groove like a seat belt.",
+    "o": "Lesser tubercle of the humerus",
+    "i": "Greater tubercle of the humerus",
+    "a": "Bridges the intertubercular sulcus and retains the tendon of the long head of biceps",
+    "n": "",
+    "b": "",
+    "c": "When it fails along with the subscapularis tendon, the long biceps tendon can slip out medially."
+  },
+  "superior transverse scapular ligament": {
+    "kid": "A tiny ligament over a notch on the top edge of the shoulder blade, turning the notch into a hole for a nerve to pass under.",
+    "o": "Base of the coracoid process",
+    "i": "Medial edge of the suprascapular notch",
+    "a": "Converts the suprascapular notch into a foramen; the suprascapular nerve passes beneath it and the artery above",
+    "n": "",
+    "b": "",
+    "c": "Entrapment of the suprascapular nerve here causes weakness and wasting of supraspinatus and infraspinatus, seen in overhead athletes such as volleyball players."
+  },
+  "annular ligament of radius": {
+    "kid": "A ring-shaped ligament around the head of the radius; the radius spins inside it, which is how you turn your palm over.",
+    "o": "Anterior margin of the radial notch of the ulna",
+    "i": "Posterior margin of the radial notch of the ulna",
+    "a": "Encircles the head of the radius and holds it against the ulna while allowing pronation and supination",
+    "n": "",
+    "b": "",
+    "c": "A sudden pull on a young child's arm can slip the radial head out of the ring: pulled elbow (nursemaid's elbow)."
+  },
+  "radial collateral ligament of elbow": {
+    "kid": "The ligament on the outer side of the elbow that stops the joint gapping open on that side.",
+    "o": "Lateral epicondyle of the humerus",
+    "i": "Annular ligament of the radius and supinator crest of the ulna",
+    "a": "Resists varus stress at the elbow and prevents posterolateral rotatory instability",
+    "n": "",
+    "b": "",
+    "c": "Injury to its ulnar band (the lateral ulnar collateral ligament) is the main cause of posterolateral rotatory instability, usually after an elbow dislocation."
+  },
+  "ulnar collateral ligament of elbow": {
+    "kid": "The ligament on the inner side of the elbow that stops the joint gapping open on that side. Throwing a ball pulls on it hardest.",
+    "o": "Medial epicondyle of the humerus",
+    "i": "Coronoid process (sublime tubercle) and medial olecranon of the ulna",
+    "a": "Resists valgus stress at the elbow; the anterior band is the primary stabiliser",
+    "n": "",
+    "b": "",
+    "c": "Repeated valgus stress in baseball pitchers causes attrition or rupture; reconstruction is known as Tommy John surgery. Assessed with the valgus stress and moving valgus tests."
+  },
+  "distal radio-ulnar ligaments": {
+    "kid": "Two small ligaments just above the wrist that tie the lower ends of the radius and ulna together so the two bones stay together when you turn your palm.",
+    "o": "Dorsal and palmar margins of the ulnar notch of the radius",
+    "i": "Base of the ulnar styloid and fovea of the ulnar head",
+    "a": "The main stabilisers of the distal radio-ulnar joint and the margins of the triangular fibrocartilage complex (TFCC); they tighten in turn during pronation and supination",
+    "n": "",
+    "b": "",
+    "c": "Injury causes instability of the distal radio-ulnar joint and ulnar-sided wrist pain."
+  },
+  "dorsal radiocarpal ligament": {
+    "kid": "A ligament on the back of the wrist running slantwise from the radius to the wrist bones; it carries the wrist bones along when the palm turns.",
+    "o": "Dorsal rim of the distal radius",
+    "i": "Dorsal surfaces of the lunate and triquetrum",
+    "a": "Reinforces the dorsal wrist capsule, limits excessive flexion and makes the carpus follow the radius in pronation",
+    "n": "",
+    "b": "",
+    "c": "With the dorsal intercarpal ligament it stabilises the proximal carpal row; injury can lead to midcarpal instability."
+  },
+  "scapholunate ligament": {
+    "kid": "A small ligament tying two of the wrist bones, the scaphoid and the lunate, together. It is the one most often torn in a fall onto the outstretched hand.",
+    "o": "Proximal scaphoid",
+    "i": "Lunate",
+    "a": "Links the scaphoid and lunate so the proximal carpal row moves as a unit; its dorsal part is strongest",
+    "n": "",
+    "b": "",
+    "c": "After rupture the scaphoid flexes and the lunate extends (DISI deformity) and X-ray shows a widened scapholunate gap (Terry Thomas sign); Watson's scaphoid shift test is positive, and untreated it can progress to SLAC wrist."
+  },
+  "lunotriquetral ligament": {
+    "kid": "A small ligament tying two of the wrist bones, the lunate and the triquetrum, together.",
+    "o": "Lunate",
+    "i": "Triquetrum",
+    "a": "Links the lunate and triquetrum; its palmar part is strongest",
+    "n": "",
+    "b": "",
+    "c": "Injury causes ulnar-sided wrist pain and, when severe, palmar flexion of the lunate (VISI deformity); assessed with the lunotriquetral ballottement test."
+  },
+  "extensor retinaculum of wrist": {
+    "kid": "A band like a wristband across the back of the wrist that holds down the tendons that straighten the fingers, so they do not spring up when the hand bends back.",
+    "o": "Lateral border of the distal radius",
+    "i": "Triquetrum and pisiform",
+    "a": "Spans the back of the wrist and holds the extensor tendons in six fibro-osseous compartments, preventing bowstringing",
+    "n": "",
+    "b": "",
+    "c": "Inflammation in the first compartment (abductor pollicis longus and extensor pollicis brevis) is de Quervain's tenosynovitis, with a positive Finkelstein test."
+  },
+  "iliofemoral ligament": {
+    "kid": "An upside-down Y-shaped ligament on the front of the hip joint and the strongest ligament in the body. Because it holds you, you can stand without your muscles working all the time to stop you tipping backwards.",
+    "o": "Anterior inferior iliac spine and upper rim of the acetabulum",
+    "i": "Intertrochanteric line of the femur",
+    "a": "Limits extension and external rotation of the hip; taut in standing, so upright posture needs little muscle effort",
+    "n": "",
+    "b": "",
+    "c": "Its strength is why anterior hip dislocation is rare; limited hip extension has to be distinguished from tightness of iliopsoas."
+  },
+  "pubofemoral ligament": {
+    "kid": "A ligament on the lower front of the hip joint that pulls tight when the leg is spread too far out to the side.",
+    "o": "Superior pubic ramus and iliopubic eminence",
+    "i": "Lower intertrochanteric line, blending with the capsule",
+    "a": "Limits abduction and extension of the hip",
+    "n": "",
+    "b": ""
+  },
+  "ischiofemoral ligament": {
+    "kid": "A ligament on the back of the hip joint that spirals round to the front and pulls tight when the leg turns in too far.",
+    "o": "Ischium behind and below the acetabulum",
+    "i": "Upper femoral neck and medial side of the greater trochanter",
+    "a": "Limits internal rotation and extension of the hip",
+    "n": "",
+    "b": "",
+    "c": "Torn with the posterior capsule in posterior hip dislocation (for example a knee striking the dashboard in a car crash)."
+  },
+  "ligament of head of femur": {
+    "kid": "A small ligament hidden deep inside the hip joint, from the floor of the socket to a little pit in the middle of the ball.",
+    "o": "Acetabular notch and transverse acetabular ligament",
+    "i": "Fovea of the head of the femur",
+    "a": "Adds little stability; carries the acetabular branch of the obturator artery, which supplies part of the femoral head in childhood",
+    "n": "",
+    "b": "",
+    "c": "In adults the femoral head depends mainly on the medial circumflex femoral artery, which is why a femoral neck fracture risks avascular necrosis."
+  },
+  "anterior cruciate ligament": {
+    "kid": "A ligament in the very middle of the knee that stops the shin bone sliding forwards. It is torn most often when stopping suddenly, twisting, or landing from a jump.",
+    "o": "Anterior intercondylar area of the tibia, in front of the intercondylar eminence",
+    "i": "Posterior part of the medial surface of the lateral femoral condyle",
+    "a": "Resists forward translation and excessive internal rotation of the tibia on the femur and limits hyperextension",
+    "n": "",
+    "b": "",
+    "c": "Usually a non-contact deceleration, pivoting or landing injury, often with a pop and a haemarthrosis; the Lachman test is the most sensitive, alongside the anterior drawer and pivot shift tests. Often combined with medial collateral ligament and meniscal injury."
+  },
+  "posterior cruciate ligament": {
+    "kid": "A ligament in the middle of the knee that crosses behind the anterior cruciate and stops the shin bone sliding backwards. It is thicker and stronger than the anterior one.",
+    "o": "Posterior intercondylar area of the tibia",
+    "i": "Anterior part of the lateral surface of the medial femoral condyle",
+    "a": "Resists backward translation of the tibia on the femur; tightest with the knee flexed",
+    "n": "",
+    "b": "",
+    "c": "Typically injured by a blow to the front of the tibia with the knee bent (dashboard injury) or a fall onto the flexed knee; the posterior drawer test and posterior sag sign are positive."
+  },
+  "tibial collateral ligament": {
+    "kid": "A broad, flat ligament on the inner side of the knee that stops the knee buckling inwards.",
+    "o": "Medial epicondyle of the femur",
+    "i": "Superficial part to the upper medial surface of the tibia about 6 cm below the joint line; deep part to the medial meniscus and the edge of the tibial plateau",
+    "a": "Resists valgus stress and external rotation of the tibia",
+    "n": "",
+    "b": "",
+    "c": "The ligament most often injured when a blow to the outer side of the knee forces it into valgus; tested with valgus stress at 30° of flexion. Its deep part is attached to the medial meniscus, so the two are often injured together. Most tears heal without surgery."
+  },
+  "fibular collateral ligament": {
+    "kid": "A cord-like ligament on the outer side of the knee that stops the knee bowing outwards.",
+    "o": "Lateral epicondyle of the femur",
+    "i": "Lateral side of the head of the fibula",
+    "a": "Resists varus stress; it is not attached to the lateral meniscus",
+    "n": "",
+    "b": "",
+    "c": "Rarely injured alone and usually part of a posterolateral corner injury; tested with varus stress at 30° of flexion, with a check for common fibular nerve injury."
+  },
+  "oblique popliteal ligament": {
+    "kid": "A slanting ligament across the back of the knee that helps stop the straightened knee bending backwards.",
+    "o": "Back of the medial tibial condyle (an expansion of the semimembranosus tendon)",
+    "i": "Capsule over the back of the lateral femoral condyle",
+    "a": "Reinforces the posterior capsule of the knee and limits hyperextension",
+    "n": "",
+    "b": "",
+    "c": "May be damaged with the posterior capsule in hyperextension injuries."
+  },
+  "medial patellar retinaculum": {
+    "kid": "A sheet of tissue on the inner side of the kneecap that holds it in and stops it slipping off to the outer side.",
+    "o": "Aponeurosis of vastus medialis and medial epicondyle of the femur",
+    "i": "Medial border of the patella and medial tibial condyle",
+    "a": "Stabilises the patella medially; its deep layer, the medial patellofemoral ligament (MPFL), is the main restraint to lateral displacement",
+    "n": "",
+    "b": "",
+    "c": "Almost always torn in a lateral patellar dislocation; recurrent dislocation often needs reconstruction of the medial patellofemoral ligament."
+  },
+  "lateral patellar retinaculum": {
+    "kid": "A sheet of tissue on the outer side of the kneecap, joined to the iliotibial tract, that pulls the kneecap outwards.",
+    "o": "Aponeurosis of vastus lateralis and the iliotibial tract",
+    "i": "Lateral border of the patella and lateral tibial condyle",
+    "a": "Stabilises the patella laterally",
+    "n": "",
+    "b": "",
+    "c": "When too tight it tilts the patella and overloads its lateral facet, a factor in patellofemoral pain syndrome."
+  },
+  "anterior talofibular ligament": {
+    "kid": "The small ligament at the very front of the outer ankle. When you roll your ankle, this is the one hurt most often.",
+    "o": "Anterior border of the lateral malleolus",
+    "i": "Lateral side of the neck of the talus",
+    "a": "Resists forward displacement of the talus and inversion in plantarflexion",
+    "n": "",
+    "b": "",
+    "c": "The ligament most often injured in an inversion ankle sprain; assessed with the anterior drawer test. Repeated sprains can lead to chronic ankle instability; rehabilitation centres on fibular (peroneal) muscle strength and proprioception."
+  },
+  "posterior talofibular ligament": {
+    "kid": "The ligament at the very back of the outer ankle. It is the strongest of the three outer ligaments and is seldom hurt.",
+    "o": "Malleolar fossa on the medial posterior side of the lateral malleolus",
+    "i": "Lateral tubercle of the posterior process of the talus",
+    "a": "Resists backward displacement of the talus and external rotation in full dorsiflexion",
+    "n": "",
+    "b": "",
+    "c": "Usually damaged only in severe sprains or ankle dislocation."
+  },
+  "calcaneofibular ligament": {
+    "kid": "The middle ligament of the outer ankle, running down from the outer ankle bone to the heel bone.",
+    "o": "Tip of the lateral malleolus",
+    "i": "Lateral surface of the calcaneus",
+    "a": "Resists inversion at the ankle and subtalar joints; tightest in dorsiflexion",
+    "n": "",
+    "b": "",
+    "c": "Injured after the anterior talofibular ligament in more severe inversion sprains; assessed with the talar tilt test."
+  },
+  "anterior tibiofibular ligament": {
+    "kid": "A ligament that ties the lower ends of the two shin bones together at the front.",
+    "o": "Anterolateral tubercle of the distal tibia",
+    "i": "Anterior border of the lateral malleolus",
+    "a": "Holds the distal tibiofibular syndesmosis together so the ankle mortise grips the talus",
+    "n": "",
+    "b": "",
+    "c": "Injured by external rotation or forced dorsiflexion of the foot: a high ankle sprain. The squeeze and external rotation stress tests are positive and recovery is slower than an ordinary sprain."
+  },
+  "posterior tibiofibular ligament": {
+    "kid": "A ligament that ties the lower ends of the two shin bones together at the back.",
+    "o": "Posterior margin of the distal tibia (posterior malleolus)",
+    "i": "Posterior border of the lateral malleolus",
+    "a": "Holds the distal tibiofibular syndesmosis together and deepens the back of the ankle mortise",
+    "n": "",
+    "b": "",
+    "c": "In ankle fractures it can pull off a posterior malleolar fragment."
+  },
+  "deltoid ligament of ankle": {
+    "kid": "A thick, strong fan-shaped ligament on the inner side of the ankle that stops the foot rolling outwards. Also called the medial ligament of the ankle.",
+    "o": "Medial malleolus",
+    "i": "Fans out to the navicular, the spring ligament, the sustentaculum tali of the calcaneus and the medial talus",
+    "a": "Resists eversion at the ankle and subtalar joints and supports the medial longitudinal arch",
+    "n": "",
+    "b": "",
+    "c": "It is so strong that an eversion injury more often breaks off the medial malleolus than tears the ligament; ruptures usually accompany a fibular fracture or syndesmosis injury."
+  },
+  "plantar calcaneonavicular ligament": {
+    "kid": "A ligament in the sole that holds up the highest point of the arch, catching the head of the talus like a hammock. Also called the spring ligament.",
+    "o": "Sustentaculum tali of the calcaneus",
+    "i": "Plantar and medial surfaces of the navicular",
+    "a": "Supports the head of the talus and maintains the medial longitudinal arch",
+    "n": "",
+    "b": "",
+    "c": "Laxity or rupture, usually with posterior tibial tendon dysfunction, produces adult acquired flatfoot."
+  },
+  "plantar aponeurosis": {
+    "kid": "A thick, tough band in the sole from the heel to the base of the toes that holds up the arch like the string of a bow.",
+    "o": "Medial process of the calcaneal tuberosity",
+    "i": "Five slips to the bases of the proximal phalanges and the flexor sheaths",
+    "a": "Supports the longitudinal arch; winding tight as the toes bend up raises the arch (windlass mechanism), making the foot a rigid lever for push-off",
+    "n": "",
+    "b": "",
+    "c": "Plantar fasciitis is a degenerative condition at the medial calcaneal tubercle; the classic symptom is heel pain with the first steps in the morning. Treatment includes stretching the fascia and calf, load reduction and insoles."
+  },
+  "talocalcaneal interosseous ligament": {
+    "kid": "A short ligament hidden in the tunnel between the talus and the heel bone, binding the two firmly together.",
+    "o": "Sulcus tali",
+    "i": "Calcaneal sulcus",
+    "a": "Lies in the tarsal sinus and is the main stabiliser of the subtalar joint, limiting eversion",
+    "n": "",
+    "b": "",
+    "c": "May be injured along with an inversion sprain, giving sinus tarsi syndrome: pain just in front of and below the lateral malleolus and a feeling of instability on uneven ground."
+  },
+  "superior extensor retinaculum of ankle": {
+    "kid": "A horizontal band across the front of the leg just above the ankle that holds down the tendons heading for the top of the foot.",
+    "o": "Anterior border of the distal fibula",
+    "i": "Anterior border of the distal tibia",
+    "a": "Holds the tendons of tibialis anterior, extensor hallucis longus, extensor digitorum longus and fibularis tertius, preventing bowstringing in dorsiflexion",
+    "n": "",
+    "b": ""
+  },
+  "inferior extensor retinaculum of ankle": {
+    "kid": "A Y-shaped band over the top of the foot that holds the tendons that lift the toes down against the foot.",
+    "o": "Upper lateral surface of the calcaneus",
+    "i": "Upper limb to the medial malleolus, lower limb blending with the medial edge of the plantar aponeurosis",
+    "a": "Holds the extensor tendons on the dorsum of the foot and prevents bowstringing",
+    "n": "",
+    "b": "",
+    "c": "Used to reinforce lateral ankle ligament repair (the Broström-Gould procedure)."
+  },
+  "flexor retinaculum of ankle": {
+    "kid": "A slanting band on the inner side of the ankle covering the tendons, vessels and nerve heading for the sole, making a tunnel for them.",
+    "o": "Medial malleolus",
+    "i": "Medial process of the calcaneus",
+    "a": "Forms the roof of the tarsal tunnel, which carries, in order, the tendons of tibialis posterior and flexor digitorum longus, the posterior tibial vessels, the tibial nerve and the tendon of flexor hallucis longus",
+    "n": "",
+    "b": "",
+    "c": "Compression of the tibial nerve here is tarsal tunnel syndrome, with numbness and burning in the sole and a positive Tinel sign behind the medial malleolus."
+  },
+  "superior fibular retinaculum": {
+    "kid": "A small band behind the outer ankle bone that holds the two fibular (peroneal) tendons in the groove behind the bone.",
+    "o": "Posterior border of the lateral malleolus",
+    "i": "Lateral surface of the calcaneus",
+    "a": "Holds the tendons of fibularis longus and brevis behind the lateral malleolus",
+    "n": "",
+    "b": "",
+    "c": "Forced dorsiflexion with the fibular muscles contracting, as in skiing, can tear it and let the tendons dislocate or snap."
+  },
+  "lateral temporomandibular ligament": {
+    "kid": "A ligament in front of the ear on the outer side of the jaw joint that stops the jaw moving backwards.",
+    "o": "Articular tubercle at the root of the zygomatic arch",
+    "i": "Lateral side and posterior border of the neck of the mandibular condyle",
+    "a": "Reinforces the lateral capsule of the temporomandibular joint and limits backward and excessive downward movement of the mandible",
+    "n": "",
+    "b": "",
+    "c": "Often tender, along with the capsule, in temporomandibular disorders."
+  }
+}
