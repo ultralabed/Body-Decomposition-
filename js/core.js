@@ -39,6 +39,7 @@ export const app = {
     labels: true,
     multi: false,
     selection: new Set(),
+    through: new Set(), // ids drawn on top of everything, e.g. a nerve shown through the muscles it supplies
     hover: null, // id of the part under the mouse (desktop only)
     overlay: null, // function(part) -> { visible?, opacity?, tint?, pickable? } | null
   },
@@ -81,7 +82,7 @@ function baseColor(p) {
     case 'bone': return /tooth/.test(p.key) ? hsl(48, 0.2, 0.9) : hsl(42 + j * 6, 0.3, 0.8 + j * 0.05);
     case 'joint':
       if (/gingiva/.test(p.key)) return hsl(355, 0.45, 0.68);
-      if (/disk/.test(p.key)) return hsl(205, 0.3, 0.66);
+      if (/disk|disc|meniscus|labrum/.test(p.key)) return hsl(205, 0.3, 0.66);
       return hsl(195 + j * 10, 0.28, 0.78);
     case 'muscle': {
       const base = { 1: [6, 0.6, 0.43], 2: [1, 0.58, 0.38], 3: [354, 0.54, 0.33] }[p.layer] || [0, 0.55, 0.4];
@@ -101,7 +102,7 @@ function baseColor(p) {
       if (/vein|vena|sinus/.test(k)) return hsl(222 + j * 8, 0.5, 0.48);
       return hsl(3 + j * 6, 0.7, 0.47);
     }
-    case 'nerve': return hsl(46 + j * 14, 0.42, 0.7 + j * 0.08);
+    case 'nerve': return p.info.soft ? hsl(47 + j * 8, 0.78, 0.6 + j * 0.05) : hsl(46 + j * 14, 0.42, 0.7 + j * 0.08); // peripheral nerves : brain
     case 'skin': return /hair|eyebrow/.test(p.key) ? hsl(25, 0.3, 0.17) : /labial/.test(p.key) ? hsl(5, 0.45, 0.6) : hsl(24, 0.5, 0.72);
     default: return new THREE.Color('#bbbbbb');
   }
@@ -217,7 +218,8 @@ export async function load(onProgress) {
   const meta = new Map(anatomy.parts.map((p) => [p.id, p]));
 
   const loader = new GLTFLoader().setMeshoptDecoder(await pickDecoder());
-  const files = ['skeleton', 'muscles', 'other'];
+  // 'extra' (ligaments, joint cartilage, nerves from Z-Anatomy) is optional.
+  const files = ['skeleton', 'muscles', 'other', 'extra'].filter((f) => manifest[f]);
   const total = files.reduce((s, f) => s + manifest[f].bytes, 0);
   const loaded = {};
   const report = () => onProgress?.(Math.min(1, Object.values(loaded).reduce((a, b) => a + b, 0) / total));
@@ -387,7 +389,9 @@ export function refresh() {
     if (mat.transparent !== transparent) { mat.transparent = transparent; mat.needsUpdate = true; }
     mat.opacity = opacity;
     mat.depthWrite = opacity > 0.6;
-    mesh.renderOrder = transparent ? (opacity > 0.6 ? 1 : 2) : 0;
+    const through = s.through.has(p.id);
+    if (mat.depthTest === through) { mat.depthTest = !through; mat.needsUpdate = true; }
+    mesh.renderOrder = through ? 3 : transparent ? (opacity > 0.6 ? 1 : 2) : 0;
     const side = s.clip.on || p.sys === 'skin' && transparent ? THREE.DoubleSide : THREE.FrontSide;
     if (mat.side !== side) { mat.side = side; mat.needsUpdate = true; }
 
@@ -398,6 +402,9 @@ export function refresh() {
       } else if (tint) {
         mat.color.copy(tmpColor.copy(p.color).lerp(tint, 0.85));
         mat.emissive.copy(tint).multiplyScalar(0.16);
+      } else if (through) {
+        mat.color.copy(p.color);
+        mat.emissive.copy(p.color).multiplyScalar(0.45);
       } else if (s.hover === p.id) {
         mat.color.copy(p.color);
         mat.emissive.copy(p.color).multiplyScalar(0.4);
@@ -461,6 +468,7 @@ export function undo() {
   app.state.groups = s.groups;
   app.state.side = s.side;
   app.state.regionOnly = s.regionOnly ? new Set(s.regionOnly) : null;
+  app.state.through.clear();
   refresh();
   emit('undo', undoStack.length);
   emit('groups');
@@ -472,13 +480,20 @@ export const canUndo = () => undoStack.length > 0;
 
 export function select(ids, { add = false, silent = false } = {}) {
   const sel = app.state.selection;
+  app.state.through.clear();
   if (!add) sel.clear();
   for (const id of ids) sel.add(id);
   refresh();
   if (!silent) emit('selection', [...sel]);
 }
+// Draw these parts through whatever covers them, until the selection next changes.
+export function setThrough(ids) {
+  app.state.through = new Set(ids);
+  refresh();
+}
 export function toggleSelect(id) {
   const sel = app.state.selection;
+  app.state.through.clear();
   if (sel.has(id)) sel.delete(id); else sel.add(id);
   refresh();
   emit('selection', [...sel]);
@@ -520,6 +535,7 @@ export function showAll() {
   for (const p of app.parts) p.user = NORMAL;
   app.state.side = 'all';
   app.state.regionOnly = null;
+  app.state.through.clear();
   refresh();
   emit('groups');
 }

@@ -9,9 +9,10 @@ every muscle and bone. It is made for physical therapy study and patient educati
 It runs in the browser with nothing to install, on phones and computers. The interface and all descriptions
 come in **English** and **Traditional Chinese**; switch at any time with the `EN` / `中` button at the top.
 
-- **934 selectable structures**: 424 muscle parts, 231 bones and teeth, plus cartilage, intervertebral discs, organs, heart and vessels, and the brain.
+- **1,136 selectable structures**: 424 muscle parts, 231 bones and teeth, 100 ligaments and retinacula, 85 peripheral nerves, plus cartilage, menisci, intervertebral discs, organs, heart and vessels, and the brain.
 - **A real anatomical model**: from [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/) (The Database Center for Life Science, Japan).
-- **All 553 kinds of structure are described in both languages**: a plain one-sentence summary, origin, insertion, action, innervation, blood supply and a clinical note.
+  The ligaments, menisci, joint lips and peripheral nerves come from [Z-Anatomy](https://www.z-anatomy.com) and are fitted onto the same skeleton.
+- **All 658 kinds of structure are described in both languages**: a plain one-sentence summary, origin, insertion, action, innervation, blood supply and a clinical note.
 
 ## Open it
 
@@ -47,8 +48,8 @@ the model files unless the page comes from a small server like the one above.)
 | Origin / insertion maps | Paints the bone where the muscle attaches: red for origin, blue for insertion |
 | Search | English or Chinese, for example `biceps` or 「二頭」 |
 | Regions | 12 quick jumps (shoulder, elbow, back, hip, knee, ankle…), with an option to show only that region |
-| Muscle groups | 32 functional groups (rotator cuff, core, quadriceps, hamstrings…) |
-| Nerves and roots | 33 peripheral nerves and the spinal roots C1–S5: tap one to light up every muscle it supplies (its myotome) |
+| Muscle groups | 32 functional groups (rotator cuff, core, quadriceps, hamstrings…) and 8 sets of ligaments (knee, ankle, hip, shoulder, elbow and wrist, spine, pelvis, retinacula) |
+| Nerves and roots | 33 peripheral nerves and the spinal roots C1–S5: tap one to light up every muscle it supplies (its myotome). For a nerve, its own path is drawn in yellow through those muscles |
 | Helpers and opponents | Each muscle card lists its synergists, its antagonists and the movements it produces, each with a play button |
 | Joint movements | 29 animated movements (shoulder, elbow, wrist, hip, knee, ankle, trunk, neck, squat) that highlight prime movers (gold), helpers (teal) and antagonists (violet) and give the normal range of motion |
 | Training exercises | 46 exercises in four groups (my training, lower body, upper body, core and neck): main movers in gold, helpers in teal, stabilisers in blue |
@@ -82,9 +83,9 @@ data/text-en.json     English descriptions (built from data/src/en)
 data/guides.json      exercise how-to text and YouTube links (built from data/src/guides)
 data/src/*.json       source files for the Chinese descriptions
 data/src/en/*.json    source files for the English descriptions
-models/*.glb          compressed 3D models (skeleton, muscles, everything else)
+models/*.glb          compressed 3D models (skeleton, muscles, everything else; extra = ligaments, joint cartilage and nerves)
 vendor/               three.js
-tools/                scripts that turn the BodyParts3D source files into models/*.glb
+tools/                scripts that turn the BodyParts3D and Z-Anatomy source files into models/*.glb
 sw.js                 offline cache
 ```
 
@@ -107,11 +108,26 @@ node 03-pack.mjs ./cache
 ```
 
 The source model has about 26.3 million triangles (1.3 GB). After simplification it has about 1.22 million,
-and the three GLB files total about 5 MB.
+and those three GLB files total about 5 MB.
+
+`models/extra.glb` (ligaments, menisci, joint lips and nerves; about 128,000 triangles, 1.7 MB) is built separately
+from Z-Anatomy exports. BodyParts3D 3.0, BodyParts3D 4.0 and Z-Anatomy pose the limbs a little differently, so
+each source bone is matched to the same bone here and every ligament or nerve point follows the bones next to it.
+It needs Python with numpy and scipy:
+
+```bash
+git clone --depth 1 https://github.com/mhaney93/body-atlas     # Z-Anatomy exports: data-sources/z-anatomy
+git clone --depth 1 https://github.com/ashemag/human-atlas     # BodyParts3D 4.0 bones: public/models
+cd tools
+node 04-dump-bones.mjs bones.json
+python3 05-z-anatomy.py bones.json ../body-atlas/data-sources/z-anatomy ../human-atlas/public/models
+node 02-build-data.mjs
+```
 
 ## Known limits
 
-- **No 3D peripheral nerves or limb vessels**: this release of BodyParts3D does not include them. The nerve and root views show which muscles a nerve supplies, not the path of the nerve.
+- **Nerves are schematic and there are no limb vessels**: the nerves are tubes drawn along Z-Anatomy centre lines, so their thickness is not to scale, and because they are fitted bone by bone a nerve can graze a muscle or bone. Cranial nerves and the autonomic system are not included.
+- **Ligaments come from a different source model**: they are fitted onto this skeleton bone by bone (each bone fit is within about 3 mm RMS), so an end can sit slightly off its bone. Joint capsules, most small ligaments of the hand and foot, the palmar aponeurosis and the thoracolumbar fascia are left out (the last two did not sit cleanly on this model).
 - **Synergists and antagonists come from the movement table**: they cover the 29 movements in the app, so muscles outside those movements (for example in the face or hand) have none listed.
 - **Joint movements are illustrative**: they use a bend deformer, not a real skeleton rig, so muscle shapes near a joint are approximate and the shoulder blade does not move.
 - **Origin / insertion maps are estimated automatically**: they come from the distance between muscle and bone surfaces, so positions are approximate, and attachments to fascia or other muscles are not shown.
@@ -126,4 +142,9 @@ and the three GLB files total about 5 MB.
   The files in `models/` are simplified, compressed derivatives and carry the same licence (see `models/LICENSE.md`).
   The STL version comes from [Kevin-Mattheus-Moerman/BodyParts3D](https://github.com/Kevin-Mattheus-Moerman/BodyParts3D).
   Citation: Mitsuhashi N, et al. BodyParts3D: 3D structure database for anatomical concepts. *Nucleic Acids Res.* 2009;37:D782–5.
+- **Ligaments, joint cartilage and nerves** (`models/extra.glb`): Z-Anatomy, "The libre 3D atlas of anatomy" (<https://www.z-anatomy.com>),
+  licensed under CC BY-SA 4.0. The exports were taken from [mhaney93/body-atlas](https://github.com/mhaney93/body-atlas); the BodyParts3D 4.0
+  bones used to fit them (BodyParts3D, © The Database Center for Life Science, CC Attribution 4.0 International) from
+  [ashemag/human-atlas](https://github.com/ashemag/human-atlas). Changes: selected, merged, fitted onto this skeleton, nerves turned into tubes.
+  `models/extra.glb` carries the same CC BY-SA 4.0 licence (see `models/LICENSE.md`).
 - **three.js**: MIT licence (`vendor/THREE-LICENSE`).

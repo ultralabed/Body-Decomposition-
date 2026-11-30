@@ -7,9 +7,10 @@
 可以用手指旋轉、一層一層剝開、點選每一塊肌肉和骨頭的 3D 人體圖，給物理治療的學習和衛教使用。
 打開網頁就能用，不用安裝，手機和電腦都可以。介面和說明有**繁體中文**和**英文**，按右上角的 `EN` / `中` 隨時切換。
 
-- **934 個可以點的構造**：424 個肌肉零件、231 塊骨頭與牙齒，還有軟骨、椎間盤、內臟、心臟血管、大腦。
+- **1,136 個可以點的構造**：424 個肌肉零件、231 塊骨頭與牙齒、100 條韌帶與支持帶、85 條周邊神經，還有軟骨、半月板、椎間盤、內臟、心臟血管、大腦。
 - **真人形狀的模型**：來自 [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/)（日本生命科學資料庫中心）。
-- **553 種構造都有中文和英文說明**：一句白話、起點、止點、動作、神經支配、血液供應、臨床重點。
+  韌帶、半月板、關節唇和周邊神經來自 [Z-Anatomy](https://www.z-anatomy.com)，對位到同一副骨架上。
+- **658 種構造都有中文和英文說明**：一句白話、起點、止點、動作、神經支配、血液供應、臨床重點。
 
 ## 馬上打開
 
@@ -44,8 +45,8 @@ python3 -m http.server 8000
 | 起點／止點上色 | 在骨頭上把肌肉附著的地方塗色：紅色起點、藍色止點 |
 | 搜尋 | 中文或英文都可以，例如「二頭」或 `biceps` |
 | 部位 | 12 個快速跳轉（肩膀、手肘、腰背、髖、膝、足踝…），可以只顯示那個部位 |
-| 肌群 | 32 組功能性肌群（旋轉肌袖、核心、股四頭肌、膕旁肌…） |
-| 神經與神經根 | 33 條周邊神經和 C1–S5 神經根：點一下，它支配的肌肉全部亮起來（肌節） |
+| 肌群 | 32 組功能性肌群（旋轉肌袖、核心、股四頭肌、膕旁肌…），加上 8 組韌帶（膝、踝、髖、肩、肘與腕、脊椎、骨盆、支持帶） |
+| 神經與神經根 | 33 條周邊神經和 C1–S5 神經根：點一下，它支配的肌肉全部亮起來（肌節）；選神經時，神經本身走的路線會用黃色畫出來，穿過肌肉也看得到 |
 | 協同肌與拮抗肌 | 每條肌肉的說明卡會列出協同肌、拮抗肌，還有它負責的動作，按一下就播放 |
 | 關節動作 | 29 個動作動畫（肩、肘、腕、髖、膝、踝、軀幹、頸、深蹲），把主動肌（金色）、協同肌（青色）、拮抗肌（紫色）亮起來，附正常活動角度 |
 | 訓練動作 | 46 個訓練動作，分四類（我的訓練、下肢、上肢與肩胛、核心與頸部）：主要出力的肌肉亮金色、幫忙的亮青色、負責穩定的亮藍色 |
@@ -79,9 +80,9 @@ data/text-en.json     英文說明（由 data/src/en 產生）
 data/guides.json      訓練動作的教學文字和 YouTube 連結（由 data/src/guides 產生）
 data/src/*.json       中文說明原始檔，要改說明就改這裡
 data/src/en/*.json    英文說明原始檔
-models/*.glb          壓縮後的 3D 模型（骨骼、肌肉、其他）
+models/*.glb          壓縮後的 3D 模型（骨骼、肌肉、其他；extra = 韌帶、關節軟骨、神經）
 vendor/               three.js
-tools/                把 BodyParts3D 原始檔轉成 models/*.glb 的程式
+tools/                把 BodyParts3D 和 Z-Anatomy 原始檔轉成 models/*.glb 的程式
 sw.js                 離線快取
 ```
 
@@ -103,11 +104,25 @@ node 02-build-data.mjs
 node 03-pack.mjs ./cache
 ```
 
-原始模型約 2,630 萬個三角形（1.3 GB），簡化後約 122 萬個三角形，三個 GLB 檔合計約 5 MB。
+原始模型約 2,630 萬個三角形（1.3 GB），簡化後約 122 萬個三角形，這三個 GLB 檔合計約 5 MB。
+
+`models/extra.glb`（韌帶、半月板、關節唇和神經；約 12.8 萬個三角形，1.7 MB）是另外從 Z-Anatomy 的匯出檔做的。
+BodyParts3D 3.0、BodyParts3D 4.0 和 Z-Anatomy 的四肢姿勢有一點不一樣，所以做法是把來源的每一塊骨頭對到這裡的同一塊骨頭，
+每個韌帶或神經的點再跟著它旁邊的骨頭移動。需要 Python 加上 numpy、scipy：
+
+```bash
+git clone --depth 1 https://github.com/mhaney93/body-atlas     # Z-Anatomy 匯出檔：data-sources/z-anatomy
+git clone --depth 1 https://github.com/ashemag/human-atlas     # BodyParts3D 4.0 的骨頭：public/models
+cd tools
+node 04-dump-bones.mjs bones.json
+python3 05-z-anatomy.py bones.json ../body-atlas/data-sources/z-anatomy ../human-atlas/public/models
+node 02-build-data.mjs
+```
 
 ## 已知限制
 
-- **沒有周邊神經和四肢血管的 3D 模型**：BodyParts3D 這個版本沒有。「依神經」「依神經根」顯示的是神經支配哪些肌肉，不是神經走的路線。
+- **神經是示意的，而且沒有四肢血管**：神經是沿著 Z-Anatomy 的中心線畫出來的管子，粗細不是真實比例；因為是一塊骨頭一塊骨頭對位的，神經有些地方可能擦過肌肉或骨頭。腦神經和自律神經沒有收錄。
+- **韌帶來自另一個模型**：一塊骨頭一塊骨頭對位到這副骨架上（每塊骨頭的對位誤差約 3 公釐以內），所以韌帶的端點可能稍微離開骨頭。關節囊、手腳大部分的小韌帶、掌腱膜和胸腰筋膜沒有收錄（後兩個放上來位置不乾淨）。
 - **協同肌和拮抗肌是從動作表整理的**：只涵蓋 app 裡的 29 個動作，沒出現在這些動作裡的肌肉（例如臉部、手部小肌肉）不會列出。
 - **關節動作是示意動畫**：用「彎曲變形」做的，不是真的骨架綁定，肌肉在關節附近的形狀只是近似；肩胛骨不會跟著動。
 - **起點／止點上色是自動估算**：依肌肉和骨頭表面的距離算出來，是大概位置；附著在筋膜或其他肌肉上的部分不會顯示。
@@ -122,4 +137,9 @@ node 03-pack.mjs ./cache
   `models/` 裡的檔案是簡化、壓縮後的衍生作品，沿用相同授權（見 `models/LICENSE.md`）。
   STL 版本取自 [Kevin-Mattheus-Moerman/BodyParts3D](https://github.com/Kevin-Mattheus-Moerman/BodyParts3D)。
   引用文獻：Mitsuhashi N, et al. BodyParts3D: 3D structure database for anatomical concepts. *Nucleic Acids Res.* 2009;37:D782–5.
+- **韌帶、關節軟骨與神經**（`models/extra.glb`）：Z-Anatomy, "The libre 3D atlas of anatomy"（<https://www.z-anatomy.com>），
+  授權為 CC BY-SA 4.0。匯出檔取自 [mhaney93/body-atlas](https://github.com/mhaney93/body-atlas)；對位用的 BodyParts3D 4.0 骨頭
+  （BodyParts3D, © The Database Center for Life Science, CC Attribution 4.0 International）取自
+  [ashemag/human-atlas](https://github.com/ashemag/human-atlas)。修改內容：挑選、合併、對位到這副骨架、把神經做成管狀。
+  `models/extra.glb` 沿用 CC BY-SA 4.0（見 `models/LICENSE.md`）。
 - **three.js**：MIT 授權（`vendor/THREE-LICENSE`）。

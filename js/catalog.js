@@ -9,10 +9,10 @@ export const GROUPS = [
   { id: 'm2', name: ['中層肌肉', 'Intermediate muscles'], hint: ['藏在淺層肌肉下面', 'Hidden under the superficial layer'] },
   { id: 'm3', name: ['深層肌肉', 'Deep muscles'], hint: ['最裡面、貼著骨頭的肌肉', 'Deepest layer, lying against the bones'] },
   { id: 'bone', name: ['骨骼', 'Bones'], hint: ['撐起身體的骨頭和牙齒', 'Bones and teeth that hold the body up'] },
-  { id: 'joint', name: ['軟骨與椎間盤', 'Cartilage & discs'], hint: ['骨頭之間的軟墊和連接', 'Soft cushions and links between bones'] },
+  { id: 'joint', name: ['軟骨與椎間盤', 'Cartilage & discs'], hint: ['骨頭之間的軟墊：肋軟骨、椎間盤、半月板、關節唇', 'Cushions between bones: costal cartilage, discs, menisci, labra'] },
   { id: 'organ', name: ['內臟', 'Organs'], hint: ['肺、肝、胃、腸、腎…', 'Lungs, liver, stomach, intestines, kidneys…'] },
   { id: 'vessel', name: ['心臟與血管', 'Heart & vessels'], hint: ['心臟和大條的動脈、靜脈', 'The heart and the large arteries and veins'] },
-  { id: 'nerve', name: ['腦與神經', 'Brain & nerves'], hint: ['大腦、小腦、腦幹', 'Cerebrum, cerebellum and brainstem'] },
+  { id: 'nerve', name: ['腦與神經', 'Brain & nerves'], hint: ['大腦、小腦、腦幹，還有手腳的周邊神經', 'Cerebrum, cerebellum, brainstem and the nerves of the limbs'] },
 ];
 
 export const PEEL = [['皮膚', 'Skin'], ['淺層肌', 'Superf.'], ['中層肌', 'Middle'], ['深層肌', 'Deep'], ['骨骼', 'Bones']];
@@ -88,6 +88,16 @@ export const MUSCLE_GROUPS = [
     G('腓骨肌群', 'Fibularis (peroneal) group', '小腿外側的肌肉，把腳板往外翻，預防扭到腳。', 'Muscles on the outside of the lower leg that turn the sole outward and guard against ankle sprains.', 'fibularis (longus|brevis)'),
     G('小腿後深層肌群', 'Deep posterior compartment', '小腿深處的肌肉，撐住足弓、彎腳趾。', 'Deep calf muscles that hold up the arch of the foot and curl the toes.', 'tibialis posterior|flexor digitorum longus|flexor hallucis longus|popliteus'),
     G('足底內在肌', 'Intrinsic foot muscles', '腳掌裡的小肌肉，撐住足弓、讓腳趾抓地。', 'Small muscles inside the foot that support the arch and let the toes grip the ground.', 'of foot|abductor hallucis|flexor digitorum brevis|flexor accessorius|flexor hallucis brevis|adductor hallucis|extensor (digitorum|hallucis) brevis'),
+  ] },
+  { cat: ['韌帶與支持帶', 'Ligaments & retinacula'], items: [
+    G('膝關節韌帶', 'Knee ligaments', '把大腿骨和小腿骨綁在一起的韌帶：中間兩條十字韌帶，內外兩條副韌帶。', 'The ligaments that tie the thigh bone to the shin bone: two cruciates in the middle and a collateral on each side.', 'cruciate ligament|(tibial|fibular) collateral ligament|oblique popliteal|patellar retinaculum'),
+    G('踝關節韌帶', 'Ankle ligaments', '腳踝內外兩側的韌帶。扭到腳最常傷的是外側最前面那條。', 'The ligaments on both sides of the ankle. A rolled ankle most often hurts the front one on the outer side.', 'talofibular|calcaneofibular|tibiofibular ligament|deltoid ligament of ankle|calcaneonavicular|talocalcaneal'),
+    G('髖關節韌帶', 'Hip ligaments', '包住髖關節的幾條強壯韌帶，站著的時候幫你省力。', 'The strong ligaments wrapped around the hip joint that save your muscles work when you stand.', 'iliofemoral|pubofemoral|ischiofemoral|ligament of head of femur'),
+    G('肩部韌帶', 'Shoulder ligaments', '把鎖骨、肩胛骨和手臂骨頭綁在一起的韌帶。', 'The ligaments that tie the collar bone, shoulder blade and arm bone together.', 'acromioclavicular|coraco-acromial|coracohumeral|coracoclavicular|glenohumeral|transverse humeral|transverse scapular|sternoclavicular|costoclavicular'),
+    G('手肘與手腕韌帶', 'Elbow & wrist ligaments', '手肘內外側的副韌帶、套住橈骨頭的環，還有手腕裡的小韌帶。', 'The collateral ligaments of the elbow, the ring around the head of the radius and the small ligaments inside the wrist.', 'annular ligament|collateral ligament of elbow|radio-ulnar ligaments|radiocarpal ligament|scapholunate|lunotriquetral'),
+    G('脊椎韌帶', 'Spinal ligaments', '沿著脊椎上下，把每一節骨頭綁在一起的韌帶。', 'The ligaments running up and down the spine that tie each bone to the next.', 'longitudinal ligament|ligamenta flava|interspinous ligaments|supraspinous ligament|nuchal ligament'),
+    G('骨盆與薦髂韌帶', 'Pelvic & sacroiliac ligaments', '把薦骨和兩邊髖骨牢牢綁在一起的韌帶。', 'The ligaments that bind the sacrum firmly to the two hip bones.', 'sacro-iliac|sacrospinous|sacrotuberous|iliolumbar|inguinal ligament'),
+    G('支持帶與腱膜', 'Retinacula & aponeuroses', '手腕、腳踝的「束帶」，還有腳底那一大片足底筋膜。', 'The straps at the wrist and ankle, and the broad plantar fascia in the sole.', 'retinaculum of (wrist|ankle)|fibular retinaculum|plantar aponeurosis'),
   ] },
 ];
 

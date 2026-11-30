@@ -10,17 +10,18 @@ import { app, requestRender } from './core.js';
 const V = THREE.Vector3;
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-const ARM_CHAIN = /humerus|radius|ulna|interosseous membrane of forearm|scaphoid|lunate|triquetral|pisiform|trapezium|trapezoid|capitate|hamate|metacarpal|finger|thumb/;
-const FOREARM_CHAIN = /radius|ulna|interosseous membrane of forearm|scaphoid|lunate|triquetral|pisiform|trapezium|trapezoid|capitate|hamate|metacarpal|finger|thumb/;
+const ARM_CHAIN = /humerus|radius|ulna|interosseous membrane of forearm|scaphoid|lunate|triquetral|pisiform|trapezium|trapezoid|capitate|hamate|metacarpal|finger|thumb|radio-ulnar joint/;
+const FOREARM_CHAIN = /radius|ulna|interosseous membrane of forearm|scaphoid|lunate|triquetral|pisiform|trapezium|trapezoid|capitate|hamate|metacarpal|finger|thumb|radio-ulnar joint/;
 const HAND_CHAIN = /scaphoid|lunate|triquetral|pisiform|trapezium|trapezoid|capitate|hamate|metacarpal|finger|thumb/;
-const LEG_CHAIN = /femur|patella|tibia|fibula|interosseous membrane of leg|talus|calcaneus|navicular|cuboid|cuneiform|metatarsal|toe|sesamoid|plantar ligament/;
-const SHANK_CHAIN = /patella|tibia|fibula|interosseous membrane of leg|talus|calcaneus|navicular|cuboid|cuneiform|metatarsal|toe|sesamoid|plantar ligament/;
+const LEG_CHAIN = /femur|patella|tibia|fibula|interosseous membrane of leg|talus|calcaneus|navicular|cuboid|cuneiform|metatarsal|toe|sesamoid|plantar ligament|meniscus/;
+const SHANK_CHAIN = /patella|tibia|fibula|interosseous membrane of leg|talus|calcaneus|navicular|cuboid|cuneiform|metatarsal|toe|sesamoid|plantar ligament|meniscus/;
 const FOOT_CHAIN = /talus|calcaneus|navicular|cuboid|cuneiform|metatarsal|toe|sesamoid|plantar ligament/;
-const SHOULDER_SOFT = /deltoid|supraspinatus|infraspinatus|teres|subscapularis|pectoralis major|latissimus dorsi|coracobrachialis/;
-const HIP_SOFT = /psoas|iliacus|piriformis|obturator|gemellus|quadratus femoris|gluteus|tensor fasciae|pectineus/;
+const SHOULDER_SOFT = /deltoid|supraspinatus|infraspinatus|teres|subscapularis|pectoralis major|latissimus dorsi|coracobrachialis|glenohumeral|coracohumeral|transverse humeral|axillary nerve/;
+const HIP_SOFT = /psoas|iliacus|piriformis|obturator|gemellus|quadratus femoris|gluteus|tensor fasciae|pectineus|iliofemoral|pubofemoral|ischiofemoral|ligament of head of femur/;
 
 const isHard = (p) => p.sys === 'bone' || p.sys === 'joint';
-const isSoft = (p) => p.sys === 'muscle' || p.sys === 'tendon';
+// info.soft marks other parts that should bend with the limb: the peripheral nerves.
+const isSoft = (p) => p.sys === 'muscle' || p.sys === 'tendon' || !!p.info.soft;
 const positions = (p) => p.mesh.geometry.attributes.position.array;
 const find = (en) => app.parts.find((p) => p.en === en);
 

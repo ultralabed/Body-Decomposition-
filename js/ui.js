@@ -132,20 +132,24 @@ function outwardDir(parts) {
 }
 
 // Select + reveal + fade everything else + fly there.
-function spotlight(parts, focus) {
+// `extra` parts are shown alongside in their own colour without being
+// selected (the nerve itself, next to the muscles it supplies).
+function spotlight(parts, focus, extra = []) {
   if (!parts.length) return;
   setMode('normal');
   core.pushUndo();
-  core.reveal(parts);
+  core.reveal(parts.concat(extra));
   const ids = new Set(parts.map((p) => p.id));
+  const keep = new Set(extra.map((p) => p.id));
   const soft = parts.every(isSoft);
   for (const p of app.parts) {
-    if (ids.has(p.id)) p.user = NORMAL;
+    if (ids.has(p.id) || keep.has(p.id)) p.user = NORMAL;
     else if (soft && isHard(p)) p.user = p.user === HIDDEN ? HIDDEN : NORMAL;
     else if (p.user !== HIDDEN) p.user = GHOST;
   }
   if (soft && !app.state.groups.bone.on) { app.state.groups.bone.on = true; core.emit('groups'); }
   core.select([...ids]);
+  if (extra.length) core.setThrough(extra.map((p) => p.id));
   const f = focus || parts.filter((p) => p.side !== 'L');
   core.focusParts(f.length ? f : parts, outwardDir(f.length ? f : parts), { pad: 1.9 });
 }
@@ -216,10 +220,17 @@ $('#views').addEventListener('click', (e) => {
 
 // ---------------------------------------------------------------- search
 
+// One word for what a part is. "Tendon / ligament / fascia" is a single
+// category in the data, so pick the word that fits this part's name.
+function sysWord(p) {
+  const words = L(SYS[p.sys]).split(/[／/]/).map((w) => w.trim());
+  if (p.sys !== 'tendon') return words[0];
+  return /ligament/.test(p.key) ? words[1] : /retinaculum|aponeurosis|fascia|tract|linea/.test(p.key) ? words[2] : words[0];
+}
 function buildSearchIndex() {
   searchIndex = [...app.byKey.entries()].map(([key, parts]) => ({
     key, zh: parts[0].info.zh, en: key.toLowerCase(), sys: parts[0].sys, color: '#' + parts[0].color.getHexString(),
-    tag: L(SYS[parts[0].sys]).split(/[／/]/)[0].trim() + (parts[0].layer ? ' · ' + L(LAYER[parts[0].layer]) : ''),
+    tag: sysWord(parts[0]) + (parts[0].layer ? ' · ' + L(LAYER[parts[0].layer]) : ''),
   }));
 }
 function setupSearch() {
@@ -376,6 +387,7 @@ function groupParts(item) {
 }
 let groupView = 'func'; // func | nerve | root
 const nerveParts = (id) => app.parts.filter((p) => p.info.nv?.includes(id));
+const nervePaths = (id) => app.parts.filter((p) => p.info.np?.includes(id)); // the 3D nerve itself
 const rootParts = (r) => app.parts.filter((p) => p.info.rt?.includes(r));
 const countKeys = (parts) => new Set(parts.map((p) => p.key)).size;
 const nerveById = (id) => NERVES.flatMap((c) => c.items).find((n) => n.id === id);
@@ -388,7 +400,7 @@ function groupsHtml() {
       NERVES.map((c) => `<div class="h3">${esc(L(c.cat))}</div>` + c.items.map((n) => {
         const k = countKeys(nerveParts(n.id));
         return k ? `<button class="card-btn" data-act="nerve" data-id="${n.id}"><b>${esc(L(n.name))}</b><em>${t('{n} 條肌肉', { n: k })}</em><small>${esc(n.name[other])}</small></button>` : '';
-      }).join('')).join('') + `<p class="fine">${t('模型裡沒有神經本身的 3D 形狀，所以這裡顯示的是「這條神經支配哪些肌肉」，不是神經走的路線。')}</p>`;
+      }).join('')).join('') + `<p class="fine">${t('黃色的線是這條神經走的路線（有 3D 形狀的才會出現），粗細只是示意，不是真實比例。')}</p>`;
   }
   if (groupView === 'root') {
     const chip = (r) => { const k = countKeys(rootParts(r)); return k ? `<button class="btn" data-act="root" data-id="${r}">${r}<em style="font-style:normal;opacity:.6;font-weight:500;margin-left:4px">${k}</em></button>` : ''; };
@@ -735,6 +747,7 @@ function aboutHtml() {
     ${tx.kid ? `<div class="kid" data-lead="${lead}">${esc(tx.kid)}</div>` : ''}
     ${facts}
     ${isSoft(p) ? relatedHtml(p) : ''}
+    ${p.info.np?.length ? suppliesHtml(p) : ''}
     ${tx.d ? `<div class="note">${esc(tx.d)}</div>` : ''}
     ${tx.c ? `<div class="note"><b>${t('臨床重點')}　</b>${esc(tx.c)}</div>` : ''}
     <div class="grid2" style="margin:10px 0">${actions}</div>
@@ -754,8 +767,15 @@ function relatedHtml(p) {
       (inf.nv || []).map((id) => `<button class="chip" data-act="nerve" data-id="${id}">${esc(L(nerveById(id).name))} · ${countKeys(nerveParts(id))}</button>`).join('') +
       (inf.rt || []).map((r) => `<button class="chip" data-act="root" data-id="${r}">${r}</button>`).join('') + '</div>';
   }
-  html += `<button class="btn wide" data-act="iview" data-v="train" style="margin-top:12px">${icon('motion')}${t('看它參與的動作和怎麼鍛鍊')}</button>`;
+  // Ligaments and other passive tissue take part in no movement demo.
+  if (p.sys === 'muscle' || motionRoles.has(key)) html += `<button class="btn wide" data-act="iview" data-v="train" style="margin-top:12px">${icon('motion')}${t('看它參與的動作和怎麼鍛鍊')}</button>`;
   return html;
+}
+// On a nerve's card: jump to the muscles it supplies.
+function suppliesHtml(p) {
+  const chips = p.info.np.filter((id) => nerveParts(id).length).map((id) =>
+    `<button class="chip" data-act="nerve" data-id="${id}">${esc(L(nerveById(id).name))} · ${countKeys(nerveParts(id))}</button>`).join('');
+  return chips ? `<div class="h3">${t('這條神經管的肌肉（點一下全部亮起來）')}</div><div class="chips">${chips}</div>` : '';
 }
 function attachLegend() {
   return `<div class="legend"><span><i style="background:var(--origin)"></i>${t('紅色＝起點')}</span><span><i style="background:var(--insert)"></i>${t('藍色＝止點')}</span><span><i style="background:var(--both)"></i>${t('紫色＝兩端都在這塊骨頭')}</span></div>
@@ -959,12 +979,13 @@ const actions = {
     const it = MUSCLE_GROUPS[el.dataset.c].items[el.dataset.i];
     const parts = groupParts(it);
     spotlight(parts);
-    toast(t('{name}：亮起來的就是（共 {n} 條）', { name: L(it.name), n: new Set(parts.map((p) => p.key)).size }));
+    const msg = parts.every((p) => p.sys === 'tendon') ? '{name}：亮起來的就是（共 {n} 種）' : '{name}：亮起來的就是（共 {n} 條）';
+    toast(t(msg, { name: L(it.name), n: new Set(parts.map((p) => p.key)).size }));
   },
   gview: (el) => { groupView = el.dataset.v; render(); sheetBody.scrollTop = 0; },
   nerve: (el) => {
     const n = nerveById(el.dataset.id), parts = nerveParts(n.id);
-    spotlight(parts);
+    spotlight(parts, null, nervePaths(n.id));
     toast(t('{name}：亮起來的就是（共 {n} 條）', { name: L(n.name), n: countKeys(parts) }));
   },
   root: (el) => {
