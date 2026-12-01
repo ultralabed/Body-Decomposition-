@@ -221,13 +221,15 @@ function spotlightKey(key) {
   if (desktop.matches) openTab('info');
 }
 
+// "long head of biceps brachii" belongs to "biceps brachii"; a name like
+// "ligament of head of femur" is a structure of its own, not a part of the femur.
+const familySplit = (key) => { const m = /^(.*?)\b(?:head|part|belly) of (.+)$/.exec(key); return m && !/\bof $/.test(m[1]) ? m[2] : null; };
 function familyKeys(key) {
-  const m = /\b(?:head|part|belly) of (.+)$/.exec(key);
-  const base = m ? m[1] : key;
-  const out = [...app.byKey.keys()].filter((k) => k === base || (k.endsWith(' of ' + base) && /\b(head|part|belly) of /.test(k)));
+  const base = familySplit(key) ?? key;
+  const out = [...app.byKey.keys()].filter((k) => k === base || familySplit(k) === base);
   return out.length ? out : [key];
 }
-const familyBase = (key) => key.replace(/^.*\b(?:head|part|belly) of /, '');
+const familyBase = (key) => familySplit(key) ?? key;
 function commonPrefix(list) {
   if (!list.length) return '';
   let p = list[0];
