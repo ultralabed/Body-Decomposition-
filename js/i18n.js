@@ -100,7 +100,7 @@ const EN = {
   '右邊': 'Right', '左邊': 'Left',
   '主要出力的肌肉（金色）': 'Prime movers (gold)', '幫忙的肌肉（青色）': 'Helpers (teal)',
   '其他肌肉變淡': 'Fade other muscles', '只留下有出力的肌肉，比較好看清楚': 'Keep only the working muscles so they are easy to see',
-  '結束這個動作': 'End this movement', '結束動作': 'End movement', '結束測驗': 'End quiz',
+  '結束這個動作': 'End this movement', '結束動作': 'End movement', '肩胛骨': 'the shoulder blade', '手指': 'the fingers', '腳趾': 'the toes', '前臂旋轉': 'forearm rotation', '腳掌內外翻': 'turning the sole in and out', '這個動作主要是{part}在動，模型還不能動{part}，所以用肌肉一亮一暗表示正在出力。': 'In this exercise the movement is mostly {part}, which the model cannot move yet, so the working muscles glow on and off to show the effort.', '這是「撐住不動」的動作：關節不動，亮起來的肌肉一直在出力。': 'This is a hold: the joints stay still while the glowing muscles keep working.', '結束測驗': 'End quiz',
   '動作是用「彎曲變形」模擬的示意動畫，肌肉在關節附近的形狀只是近似，不是精確的生物力學模擬。': 'The movement is an illustrative animation made with a bend deformer. Muscle shapes near the joint are approximate; this is not a precise biomechanical simulation.',
   // info card
   '還沒選東西。在模型上點一塊肌肉或骨頭，這裡就會出現它的說明。': 'Nothing selected yet. Tap a muscle or bone on the model and its description appears here.',

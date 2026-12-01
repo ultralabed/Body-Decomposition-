@@ -393,3 +393,79 @@ EXERCISES.push(
   E('neck-side', 'core', false, ['頸側彎等長收縮', 'Isometric neck side-bend'], ['手放在頭側，頭往旁邊頂手但不動，練脖子側邊。', 'Hand on the side of the head, press sideways into the hand without moving to work the side of the neck.'], 'front',
     ['scalenus', 'sternocleidomastoid'], ['levator scapulae', 'splenius capitis', 'descending part of trapezius'], [], ['nk-side']),
 );
+
+// How each training exercise moves. Steps are listed far end of the limb
+// first (ankle before knee before hip, elbow before shoulder), the trunk
+// last; `on` says which side a step is for ('first' = the side being
+// trained, 'other', 'both'). `pose` lays the body down, `plant` keeps a
+// hand or foot on the floor or bar. `iso: true` marks holds where nothing
+// should move: the working muscles pulse instead. `still` names a joint
+// the model cannot move yet (shoulder blade, fingers, toes, forearm turn),
+// so that exercise also pulses.
+const A = (joint, axis, from, to, on) => ({ joint, axis, from, to, ...(on ? { on } : {}) });
+const ANIM = {
+  bss: { plant: { limb: 'leg', on: 'first' }, limbsFree: true, steps: [
+    A('ankle', 'flex', 0, 20, 'first'), A('knee', 'flex', 0, 95, 'first'), A('hip', 'flex', 0, 85, 'first'),
+    A('knee', 'flex', 75, 105, 'other'), A('hip', 'flex', -20, -5, 'other')] },
+  ohp: { steps: [A('elbow', 'flex', 115, 10, 'first'), A('shoulder', 'abd', 80, 165, 'first')] },
+  sldl: { plant: { limb: 'leg', on: 'first' }, limbsFree: true, steps: [
+    A('knee', 'flex', 0, 15, 'first'), A('hip', 'flex', 0, 80, 'first'), A('shoulder', 'flex', 0, 65, 'both')] },
+  bench: { pose: 'supine', steps: [A('elbow', 'flex', 100, 0, 'first'), A('shoulder', 'flex', 30, 90, 'first')] },
+  row: { limbsFree: true, steps: [
+    A('elbow', 'flex', 0, 95, 'first'), A('shoulder', 'flex', 70, -10, 'first'), A('shoulder', 'flex', 70, 70, 'other'),
+    A('knee', 'flex', 15, 15, 'both'), A('trunk', 'flex', 70, 70)] },
+  squat: { plant: { limb: 'leg', on: 'first' }, steps: [
+    A('ankle', 'flex', 0, 25), A('knee', 'flex', 0, 110), A('hip', 'flex', 0, 97), A('shoulder', 'flex', 0, 80)] },
+  deadlift: { plant: { limb: 'leg', on: 'first' }, steps: [
+    A('ankle', 'flex', 0, 12), A('knee', 'flex', 0, 30), A('hip', 'flex', 0, 85), A('shoulder', 'flex', 0, 67)] },
+  bridge: { plant: { limb: 'leg', on: 'first' }, steps: [A('knee', 'flex', 135, 110), A('hip', 'flex', 45, 0)] },
+  'hip-abd': { pose: 'side', steps: [A('hip', 'abd', 0, 40, 'first')] },
+  clamshell: { pose: 'side', limbsFree: true, steps: [
+    A('knee', 'flex', 90, 90, 'both'), A('hip', 'rot', 0, 40, 'first'), A('hip', 'flex', 45, 45, 'both')] },
+  adductor: { pose: 'supine', steps: [A('knee', 'flex', 90, 90), A('hip', 'abd', 18, 0), A('hip', 'flex', 50, 50)] },
+  'leg-ext': { view: 'side', steps: [A('knee', 'flex', 90, 5), A('hip', 'flex', 90, 90)] },
+  'leg-curl': { pose: 'prone', steps: [A('knee', 'flex', 0, 110)] },
+  'calf-raise': { view: 'side', plant: { limb: 'leg', on: 'first', at: 'toe' }, steps: [A('ankle', 'flex', 0, -35)] },
+  'toe-raise': { view: 'side', steps: [A('ankle', 'flex', 0, 22)] },
+  'knee-raise': { view: 'side', steps: [A('knee', 'flex', 0, 90), A('hip', 'flex', 0, 95), A('shoulder', 'flex', 170, 170)] },
+  eversion: { iso: true, still: 'foot', steps: [] },
+  'short-foot': { iso: true, steps: [] },
+  'push-up': { pose: 'prone', plant: { limb: 'arm', on: 'first', at: 'wrist' }, steps: [
+    A('elbow', 'flex', 0, 95), A('shoulder', 'flex', 90, 35)] },
+  'pull-up': { plant: { limb: 'arm', on: 'first', at: 'wrist' }, steps: [A('elbow', 'flex', 5, 120), A('shoulder', 'abd', 165, 70)] },
+  'lateral-raise': { steps: [A('elbow', 'flex', 10, 10), A('shoulder', 'abd', 5, 90)] },
+  'reverse-fly': { limbsFree: true, steps: [
+    A('elbow', 'flex', 15, 15, 'both'), A('shoulder', 'abd', 0, 75, 'both'), A('shoulder', 'flex', 70, 70, 'both'),
+    A('knee', 'flex', 15, 15, 'both'), A('trunk', 'flex', 70, 70)] },
+  'ext-rot': { steps: [A('elbow', 'flex', 90, 90), A('shoulder', 'rot', -20, 60)] },
+  'int-rot': { steps: [A('elbow', 'flex', 90, 90), A('shoulder', 'rot', 30, -65)] },
+  shrug: { iso: true, still: 'scapula', steps: [] },
+  'push-up-plus': { pose: 'prone', iso: true, still: 'scapula', steps: [A('shoulder', 'flex', 90, 90)] },
+  'prone-y': { pose: 'prone', steps: [A('elbow', 'flex', 5, 5), A('shoulder', 'flex', 140, 175)] },
+  curl: { view: 'side', steps: [A('elbow', 'flex', 0, 135)] },
+  'triceps-ext': { view: 'side', steps: [A('elbow', 'flex', 130, 5), A('shoulder', 'flex', 170, 170)] },
+  'wrist-curl': { view: 'side', steps: [A('wrist', 'flex', -40, 60), A('elbow', 'flex', 90, 90)] },
+  'rev-wrist-curl': { view: 'side', steps: [A('wrist', 'flex', 40, -55), A('elbow', 'flex', 90, 90)] },
+  grip: { iso: true, still: 'fingers', steps: [A('elbow', 'flex', 90, 90)] },
+  'pro-sup': { iso: true, still: 'forearm', steps: [A('elbow', 'flex', 90, 90)] },
+  'finger-band': { iso: true, still: 'fingers', steps: [A('elbow', 'flex', 90, 90)] },
+  'towel-curl': { iso: true, still: 'toes', steps: [] },
+  crunch: { pose: 'supine', limbsFree: true, steps: [
+    A('knee', 'flex', 90, 90, 'both'), A('hip', 'flex', 45, 45, 'both'), A('trunk', 'flex', 0, 35)] },
+  plank: { pose: 'prone', iso: true, steps: [A('elbow', 'flex', 90, 90), A('shoulder', 'flex', 90, 90)] },
+  'side-plank': { pose: 'side-down', iso: true, limbsFree: true, steps: [
+    A('elbow', 'flex', 90, 90, 'first'), A('shoulder', 'abd', 90, 90, 'first')] },
+  twist: { limbsFree: true, steps: [
+    A('elbow', 'flex', 30, 30, 'both'), A('shoulder', 'flex', 80, 80, 'both'), A('trunk', 'rot', -35, 35)] },
+  'bird-dog': { pose: 'prone', limbsFree: true, steps: [
+    A('shoulder', 'flex', 90, 175, 'first'), A('shoulder', 'flex', 90, 90, 'other'),
+    A('knee', 'flex', 90, 90, 'first'), A('hip', 'flex', 90, 90, 'first'),
+    A('knee', 'flex', 90, 0, 'other'), A('hip', 'flex', 90, -5, 'other')] },
+  'back-ext': { pose: 'prone', steps: [A('trunk', 'flex', 0, -25)] },
+  breathing: { iso: true, steps: [] },
+  kegel: { iso: true, steps: [] },
+  'chin-tuck': { steps: [A('neck', 'flex', 0, 12)] },
+  'neck-ext': { iso: true, steps: [] },
+  'neck-side': { iso: true, steps: [] },
+};
+for (const ex of EXERCISES) ex.anim = ANIM[ex.id] || null;

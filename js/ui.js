@@ -149,7 +149,7 @@ function setMode(m) {
   if (mode === 'attach') attach.clearAttachments();
   if (mode === 'motion') { stopPlayer(); motion.stopMotion(); activeMotion = null; }
   if (mode === 'quiz') quiz.stop();
-  if (mode === 'exercise') activeExercise = null;
+  if (mode === 'exercise') { stopPlayer(); motion.stopMotion(); clearPulse(); activeExercise = null; }
   app.state.overlay = null;
   core.setExtraLabels([]);
   mode = m;
@@ -598,8 +598,24 @@ function startMotion(m, both) {
   sheetBody.scrollTop = 0;
 }
 const easeInOut = (x) => x * x * (3 - 2 * x);
+// Holds (plank, kegel…) and moves of joints the model cannot bend yet
+// (shoulder blade, fingers, toes) show effort as a slow glow on the
+// muscles doing the work instead of a joint turning.
+let pulseClock = 0;
+function pulseOn() { return mode === 'exercise' && activeExercise?.anim?.iso; }
+function pulseTick(dt) {
+  pulseClock += dt;
+  const k = 0.5 - 0.5 * Math.cos(pulseClock * Math.PI * 2 / 1.6);
+  for (const p of exSets.prime) {
+    const mat = p.mesh.material; if (!mat.emissive) continue;
+    mat.emissive.copy(PRIME).multiplyScalar(0.12 + 0.55 * k);
+  }
+  core.requestRender();
+}
+function clearPulse() { pulseClock = 0; }
 function playerTick(dt) {
   if (!playing) return;
+  if (pulseOn()) { pulseTick(dt); return; }
   if (playHold > 0) { playHold -= dt; return; }
   playT += playDir * dt / 1.7;
   if (playT >= 1) { playT = 1; playDir = -1; playHold = 0.7; }
@@ -608,7 +624,7 @@ function playerTick(dt) {
   const s = $('#motion-t'); if (s) { s.value = Math.round(playT * 100); const o = $('#motion-o'); if (o) o.textContent = Math.round(playT * 100) + '%'; }
 }
 function startPlayer() { playing = true; core.addFrameHook(playerTick); }
-function stopPlayer() { playing = false; core.removeFrameHook(playerTick); motion.settleMotion(); }
+function stopPlayer() { playing = false; core.removeFrameHook(playerTick); motion.settleMotion(); if (pulseOn()) core.refresh(); }
 
 // ---- training exercises (which muscles work in a lift)
 let motionView = 'joint'; // joint | exercise
@@ -648,10 +664,27 @@ function startExercise(ex) {
   app.state.overlay = exerciseOverlay;
   openVideo = null;
   loadGuides();
+  const sides = ex.both ? ['R', 'L'] : [exSide];
+  if (ex.anim) motion.startMotion(ex.anim, sides);
   core.refresh();
   const sx = exSide === 'R' ? -1 : 1;
-  const dir = ex.view === 'side' ? new THREE.Vector3(sx, 0.08, 0.45) : ex.view === 'back' ? new THREE.Vector3(sx * 0.45, 0.1, -1) : new THREE.Vector3(sx * 0.45, 0.1, 1);
-  core.focusParts([...prime, ...assist], dir, { pad: 1.2 });
+  const pose = ex.anim?.pose;
+  // Lying down, look square-on to the length of the body: from the side
+  // for lying on the back or front, from the front for lying on one side.
+  const view = ex.anim?.view || ex.view;
+  const dir = pose === 'supine' || pose === 'prone' ? new THREE.Vector3(sx, 0.4, 0.06)
+    : pose ? new THREE.Vector3(0.06, 0.45, 1)
+    : view === 'side' ? new THREE.Vector3(sx, 0.08, 0.45) : view === 'back' ? new THREE.Vector3(sx * 0.45, 0.1, -1) : new THREE.Vector3(sx * 0.45, 0.1, 1);
+  // Frame what moves over the whole exercise: the whole body when a big
+  // joint moves or the body lies down, else the working muscles plus room
+  // for the forearm, hand, foot or head that swings.
+  const small = ex.anim && !pose && ex.anim.steps.every((st) => ['elbow', 'wrist', 'ankle', 'neck'].includes(st.joint));
+  const whole = ex.anim && !small;
+  let box = whole ? app.bounds.clone() : core.boxOfParts([...prime, ...assist]);
+  if (small) box.expandByScalar(0.18);
+  if (ex.anim) box = motion.sweptBox(box);
+  if (!box.isEmpty()) core.frameBox(box, dir, { pad: whole ? 1.05 : 1.2 });
+  if (ex.anim) { playT = 0; playDir = 1; playHold = 0.4; pulseClock = 0; startPlayer(); }
   render();
   sheetBody.scrollTop = 0;
 }
@@ -721,8 +754,16 @@ function exerciseHtml() {
     ${exSets.stab.size ? `<div class="h3">${t('負責穩住身體的肌肉（藍色）')}</div><div class="chips">${chips(exSets.stab, 'stab')}</div>` : ''}
     ${ex.note ? `<div class="note"><b>${t('重點')}　</b>${esc(L(ex.note))}</div>` : ''}
     ${joints.length ? `<div class="h3">${t('裡面包含的關節動作（點一下看示範）')}</div><div class="chips">${joints.map((j) => `<button class="chip" data-act="ex-joint" data-id="${j.m.id}">▶ ${esc(L(j.m.name))}</button>`).join('')}</div>` : ''}`;
+  const an = ex.anim;
+  const STILL = { scapula: t('肩胛骨'), fingers: t('手指'), toes: t('腳趾'), forearm: t('前臂旋轉'), foot: t('腳掌內外翻') };
+  const player = !an ? '' : an.iso
+    ? `<div class="player"><button class="btn primary" data-act="motion-play" aria-label="${playing ? t('暫停') : t('播放')}">${icon(playing ? 'pause' : 'play')}</button>
+        <p class="hint" style="margin:0">${an.still ? t('這個動作主要是{part}在動，模型還不能動{part}，所以用肌肉一亮一暗表示正在出力。', { part: STILL[an.still] }) : t('這是「撐住不動」的動作：關節不動，亮起來的肌肉一直在出力。')}</p></div>`
+    : `<div class="player"><button class="btn primary" data-act="motion-play" aria-label="${playing ? t('暫停') : t('播放')}">${icon(playing ? 'pause' : 'play')}</button>
+        <input id="motion-t" type="range" min="0" max="100" value="${Math.round(playT * 100)}" data-act="motion-t" aria-label="${t('動作進度')}"><output id="motion-o">${Math.round(playT * 100)}%</output></div>`;
   return `<div class="info"><h3>${esc(L(ex.name))}</h3><div class="en">${esc(ex.name[other])}</div></div>
     <div class="kid" data-lead="${t('簡單說：')}">${esc(L(ex.kid))}</div>
+    ${player}
     <div class="seg" style="margin:10px 0">${[['muscles', t('用到的肌肉')], ['guide', t('教學與影片')]].map(([v, label]) => `<button data-act="ex-view" data-v="${v}" aria-pressed="${exView === v}">${label}</button>`).join('')}</div>
     ${exView === 'guide' ? guideHtml(ex) : musclesBlock}
     <div class="opt" style="margin-top:10px"><div class="txt"><b>${t('其他肌肉變淡')}</b><small>${t('只留下有出力的肌肉，比較好看清楚')}</small></div>

@@ -56,6 +56,12 @@ export function landmarks(side) {
   L.hip = centroidWhere(fem, (x, y) => y > top - 0.05 && (side === 'R' ? x > cut : x < cut));
   L.knee = centroidWhere(fem, (x, y) => y < fem.box.min.y + 0.03);
   L.ankle = talus.center.clone(); L.ankle.y = talus.box.max.y - 0.012;
+  // ball of the foot: just behind the front of the metatarsals, on the sole
+  const foot = app.parts.filter((p) => p.side === side && /metatarsal/.test(p.key));
+  if (foot.length) {
+    const b = new THREE.Box3(); for (const p of foot) b.union(p.box);
+    L.toe = new V(L.ankle.x, b.min.y, b.max.z - 0.025);
+  } else L.toe = L.ankle.clone().add(new V(0, -0.06, 0.14));
   return (landmarkCache[side] = L);
 }
 
@@ -170,12 +176,37 @@ function buildJoint(name, side, axisName) {
 
 let rig = null;
 
+// A whole-body pose for exercises done lying down. The body turns about the
+// middle of the pelvis; "side" lies on the other side so `side` faces up,
+// "side-down" lies on `side` itself.
+export function poseMatrix(pose, side = 'R') {
+  if (!pose) return new THREE.Matrix4();
+  const P = app.bounds.getCenter(new V());
+  const s = side === 'R' ? 1 : -1;
+  const [axis, deg] = { supine: [new V(1, 0, 0), -90], prone: [new V(1, 0, 0), 90], side: [new V(0, 0, 1), -90 * s], 'side-down': [new V(0, 0, 1), 90 * s] }[pose];
+  return rotationAbout(P, axis, deg * Math.PI / 180);
+}
+
+const LIMB_OF = { shoulder: 'arm', elbow: 'arm', wrist: 'arm', hip: 'leg', knee: 'leg', ankle: 'leg' };
+
+// A step bends one joint. Exercises may say which side a step is for:
+// on: 'first' (the side being trained), 'other', or 'both'.
+// motion.plant says what stays put on the floor or the bar:
+//   { limb: 'leg' | 'arm', on: 'first' | 'both', at: 'whole' | 'ankle' | 'toe' | 'wrist' }
+// 'whole' keeps the foot's orientation too (squat); a point keeps only its position.
 export function startMotion(motion, sides) {
   stopMotion();
   const steps = [];
   const sideless = motion.steps.some((s) => s.joint === 'trunk' || s.joint === 'neck');
-  for (const side of sideless ? [sides[0]] : sides) {
-    for (const s of motion.steps) steps.push({ ...buildJoint(s.joint, side, s.axis), from: s.from, to: s.to, side });
+  const other = sides[0] === 'R' ? 'L' : 'R';
+  for (const s of motion.steps) {
+    let list;
+    if (s.joint === 'trunk' || s.joint === 'neck') list = [sides[0]];
+    else if (s.on === 'first') list = [sides[0]];
+    else if (s.on === 'other') list = [other];
+    else if (s.on === 'both') list = ['R', 'L'];
+    else list = sideless && !motion.limbsFree ? [sides[0]] : sides;
+    for (const side of list) steps.push({ ...buildJoint(s.joint, side, s.axis), from: s.from, to: s.to, side, joint: s.joint });
   }
   const affected = new Map(); // part -> { rest, restN, steps: [[step, w]] }
   for (const st of steps) {
@@ -190,7 +221,17 @@ export function startMotion(motion, sides) {
       affected.get(p).steps.push([st, w]);
     }
   }
-  rig = { motion, steps, affected, t: 0, planted: motion.planted ? steps.filter((s) => s.side === sides[0]) : null };
+  let plant = null;
+  if (motion.planted) plant = { limb: 'leg', side: sides[0], at: 'whole' };
+  else if (motion.plant) {
+    const pl = motion.plant;
+    plant = { limb: pl.limb, side: pl.on === 'other' ? other : sides[0], at: pl.at || 'whole' };
+  }
+  if (plant) {
+    plant.chain = steps.filter((s) => s.side === plant.side && LIMB_OF[s.joint] === plant.limb);
+    if (plant.at !== 'whole') plant.point = landmarks(plant.side)[plant.at].clone();
+  }
+  rig = { motion, steps, affected, t: 0, plant, base: poseMatrix(motion.pose, sides[0]) };
   setMotionT(0);
   return rig;
 }
@@ -239,17 +280,31 @@ export function setMotionT(t) {
     g.attributes.normal.needsUpdate = true;
   }
 
-  // Feet stay on the floor: move the whole body by the inverse of the
-  // foot's motion (used for the squat).
-  if (rig.planted) {
-    const foot = new THREE.Matrix4();
-    for (const st of rig.planted) foot.premultiply(rotationAbout(st.C, st.axis, st.angle));
-    app.root.matrix.copy(foot).invert();
-  } else {
-    app.root.matrix.identity();
+  // What touches the floor (or the bar) stays put: move the whole body by
+  // the inverse of that limb's motion. Steps are listed far end first, so
+  // the limb's transform is the product of its steps in list order.
+  const body = new THREE.Matrix4();
+  if (rig.plant) {
+    const limb = new THREE.Matrix4();
+    for (const st of rig.plant.chain) limb.premultiply(rotationAbout(st.C, st.axis, st.angle));
+    if (rig.plant.point) {
+      const moved = rig.plant.point.clone().applyMatrix4(limb);
+      body.makeTranslation(rig.plant.point.x - moved.x, rig.plant.point.y - moved.y, rig.plant.point.z - moved.z);
+    } else body.copy(limb).invert();
   }
+  app.root.matrix.copy(rig.base).multiply(body);
   app.root.matrixWorldNeedsUpdate = true;
   requestRender();
+}
+
+// Where a box of the body ends up over the whole movement (start, middle,
+// end), so the camera can frame everything that moves.
+export function sweptBox(box) {
+  if (!rig) return box.clone();
+  const t0 = rig.t, out = new THREE.Box3();
+  for (const t of [0, 0.5, 1]) { setMotionT(t); out.union(box.clone().applyMatrix4(app.root.matrix)); }
+  setMotionT(t0);
+  return out;
 }
 
 // Keep picking accurate after the pose changed.
