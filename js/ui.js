@@ -376,6 +376,15 @@ function updateSelbar() {
       ${parts.every(isSoft) ? btn('train', 'motion', t('動作訓練')) : ''}${btn('hide', 'eye-off', t('隱藏'))}${btn('ghost', 'ghost', t('變透明'))}${btn('isolate', 'target', t('只看這個'))}
       ${btn('fade-others', 'contrast', t('其他變淡'))}${btn('focus', 'pin', t('靠近看'))}${btn('multi', 'multi', t('多選'), app.state.multi)}
     </div>`;
+  fitSubtitle();
+}
+// The second-language name beside the title is a bonus: when only a sliver of it
+// would fit (a lone "右"), leave it out rather than show a misleading fragment.
+function fitSubtitle() {
+  const small = selbar.querySelector('.sel-name small');
+  if (!small) return;
+  small.style.display = '';
+  if (small.clientWidth < 34) small.style.display = 'none';
 }
 
 selbar.addEventListener('click', (e) => {
@@ -1202,7 +1211,7 @@ tabs.addEventListener('click', (e) => {
 });
 $('#sheet-close').addEventListener('click', closeSheet);
 desktop.addEventListener('change', syncLayout);
-window.addEventListener('resize', syncLayout);
+window.addEventListener('resize', () => { syncLayout(); fitSubtitle(); });
 
 document.addEventListener('keydown', (e) => {
   if (e.target.matches('input, textarea')) return;
