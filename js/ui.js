@@ -291,9 +291,34 @@ function sysWord(p) {
   if (p.sys !== 'tendon') return words[0];
   return /ligament/.test(p.key) ? words[1] : /retinaculum|aponeurosis|fascia|tract|linea/.test(p.key) ? words[2] : words[0];
 }
+// The short names clinicians actually type. Matched whole (or as the start of
+// a longer alias), so "acl" finds the ACL but "a" does not.
+const SEARCH_ALIASES = {
+  'anterior cruciate ligament': ['acl'],
+  'posterior cruciate ligament': ['pcl'],
+  'tibial collateral ligament': ['mcl', 'medial collateral ligament'],
+  'fibular collateral ligament': ['lcl', 'lateral collateral ligament'],
+  'anterior talofibular ligament': ['atfl'],
+  'calcaneofibular ligament': ['cfl'],
+  'posterior talofibular ligament': ['ptfl'],
+  'iliotibial tract': ['it band', 'itb', 'iliotibial band', 'it 束'],
+  'flexor retinaculum of wrist': ['carpal tunnel', 'transverse carpal ligament', '腕隧道', '腕管'],
+  'calcaneal tendon': ['achilles', 'achilles tendon'],
+  'plantar aponeurosis': ['plantar fascia', '足底筋膜'],
+  'plantar calcaneonavicular ligament': ['spring ligament'],
+  'ulnar collateral ligament of elbow': ['ucl'],
+  'radial collateral ligament of elbow': ['rcl'],
+  'anterior longitudinal ligament': ['all'],
+  'posterior longitudinal ligament': ['pll'],
+  'anterior interosseous nerve': ['ain'],
+  'posterior interosseous nerve': ['pin'],
+};
+// Lower case, one kind of dash, and "disc" spelt the way the data spells it.
+const searchNorm = (s) => s.toLowerCase().replace(/[‐-―−/]/g, '-').replace(/\s*-\s*/g, '-').replace(/\bdiscs?\b/g, 'disk');
 function buildSearchIndex() {
   searchIndex = [...app.byKey.entries()].map(([key, parts]) => ({
-    key, zh: parts[0].info.zh, en: key.toLowerCase(), sys: parts[0].sys, color: '#' + parts[0].color.getHexString(),
+    key, zh: searchNorm(parts[0].info.zh), en: searchNorm(key), alias: SEARCH_ALIASES[key] || [],
+    sys: parts[0].sys, color: '#' + parts[0].color.getHexString(),
     tag: sysWord(parts[0]) + (parts[0].layer ? ' · ' + L(LAYER[parts[0].layer]) : ''),
   }));
 }
@@ -303,11 +328,12 @@ function setupSearch() {
     const raw = input.value.trim();
     clear.hidden = !raw;
     if (!raw) { results.hidden = true; return; }
-    const q = raw.toLowerCase().replace(/^[左右]|^(left|right)\s+/, '') || raw.toLowerCase();
+    const q = searchNorm(raw).replace(/^[左右]|^(left|right)\s+/, '') || searchNorm(raw);
     const scored = [];
     for (const e of searchIndex) {
       let s = -1;
-      if (e.zh === q || e.en === q) s = 0;
+      if (e.zh === q || e.en === q || e.alias.includes(q)) s = 0;
+      else if (q.length >= 3 && e.alias.some((a) => a.startsWith(q))) s = 1;
       else if (e.zh.startsWith(q) || e.en.startsWith(q)) s = 1;
       else if (e.zh.includes(q)) s = 2;
       else if (e.en.includes(q)) s = 3;
