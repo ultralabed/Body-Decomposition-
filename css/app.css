@@ -171,6 +171,7 @@ button:disabled { opacity: 0.38; cursor: default; }
    stays stuck to the bottom of the panel instead of hiding below the fold. */
 .cta { position: sticky; bottom: -18px; z-index: 2; margin: 10px -14px -18px; padding: 12px 14px 12px; background: linear-gradient(to bottom, transparent, var(--panel-solid) 10px); }
 .cta .feedback { margin: 0 0 8px; }
+.attach-btn { margin: 2px 0 12px; }
 /* Way out of a movement / attachment view / quiz: always in sight. */
 .mode-exit {
   flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 0 12px 0 8px; border-radius: 999px;
@@ -220,7 +221,7 @@ button:disabled { opacity: 0.38; cursor: default; }
 .row { display: flex; align-items: center; gap: 10px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; padding: 6px 14px; border-radius: 10px; background: var(--raise); font-weight: 600; font-size: 14px; }
 a.btn { text-decoration: none; color: var(--text); }
-.btn:hover:not(:disabled) { background: var(--raise2); }
+.btn:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--raise2); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); }
 .btn.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); }
 .btn.wide { width: 100%; }

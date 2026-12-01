@@ -108,7 +108,7 @@ const EN = {
   '關閉起點／止點': 'Hide origin / insertion', '在骨頭上顯示起點／止點': 'Show origin / insertion on the bones',
   '左右兩側': 'Both sides', '右側': 'Right', '左側': 'Left',
   '起點': 'Origin', '止點': 'Insertion', '動作': 'Action', '神經支配': 'Innervation', '血液供應': 'Blood supply',
-  '關閉起止點': 'Hide attachments', '看起點／止點': 'Origin / insertion',
+  '關閉起止點': 'Hide attachments', '看起點／止點': 'Origin / insertion', '在骨頭上看起點／止點': 'Show origin / insertion on the bone',
   '只選右邊': 'Right side only', '左右一起選': 'Select both sides',
   '選整塊肌肉（{n} 部分）': 'Whole muscle ({n} parts)',
   '唸出英文名稱': 'Say the English name', '臨床重點': 'Clinical note',

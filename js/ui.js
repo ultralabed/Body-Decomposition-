@@ -826,7 +826,6 @@ function aboutHtml() {
   const both = app.byKey.get(key).length > 1;
   const note = store.get('notes', {})[key] || '';
   const actions = [
-    isSoft(p) ? `<button class="btn" data-act="attach" aria-pressed="${mode === 'attach'}">${icon('pin')}${mode === 'attach' ? t('關閉起止點') : t('看起點／止點')}</button>` : '',
     both ? `<button class="btn" data-act="info-both">${parts.length > 1 ? t('只選右邊') : t('左右一起選')}</button>` : '',
     fam.length > 1 ? `<button class="btn" data-act="info-family" data-key="${esc(key)}">${t('選整塊肌肉（{n} 部分）', { n: fam.length })}</button>` : '',
     `<button class="btn" data-act="info-focus">${icon('target')}${t('靠近看')}</button>`,
@@ -837,12 +836,12 @@ function aboutHtml() {
     <div class="chips">${chips}</div>
     ${tx.kid ? `<div class="kid" data-lead="${lead}">${esc(tx.kid)}</div>` : ''}
     ${facts}
+    ${isSoft(p) ? `<button class="btn wide attach-btn" data-act="attach" aria-pressed="${mode === 'attach'}">${icon('pin')}${mode === 'attach' ? t('關閉起止點') : t('在骨頭上看起點／止點')}</button>${mode === 'attach' ? attachLegend() : ''}` : ''}
     ${isSoft(p) ? relatedHtml(p) : ''}
     ${p.info.np?.length ? suppliesHtml(p) : ''}
     ${tx.d ? `<div class="note">${esc(tx.d)}</div>` : ''}
     ${tx.c ? `<div class="note"><b>${t('臨床重點')}　</b>${esc(tx.c)}</div>` : ''}
     <div class="grid2" style="margin:10px 0">${actions}</div>
-    ${mode === 'attach' ? attachLegend() : ''}
     <div class="h3">${t('我的筆記（只存在這台裝置）')}</div>
     <textarea data-act="note" data-key="${esc(key)}" placeholder="${t('例如：觸診位置、牽拉方式、上課重點…')}">${esc(note)}</textarea>
     <p class="fine">${t('模型編號')} ${parts.map((x) => x.id).join(', ')}</p>
