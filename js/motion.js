@@ -143,7 +143,10 @@ function buildJoint(name, side, axisName) {
       if (p.side !== side) return null;
       if (isHard(p)) return FOOT_CHAIN.test(p.key) ? 1 : null;
       if (!isSoft(p) || !['leg', 'foot'].includes(p.region)) return null;
-      return perVertex(p, (x, y, z) => Math.max(smooth(-0.04, 0, C.y - y), smooth(0.015, 0.045, z - C.z)));
+      // Below the ankle everything follows the foot; in front of it only what
+      // sits close above the joint does (the top of the foot), not structures
+      // that are merely further forward higher up, such as the knee's retinacula.
+      return perVertex(p, (x, y, z) => Math.max(smooth(-0.04, 0, C.y - y), smooth(0.015, 0.045, z - C.z) * (1 - smooth(0.04, 0.12, y - C.y))));
     };
   } else { // trunk / neck: one bend zone across the whole body
     const s = spineLevels();
