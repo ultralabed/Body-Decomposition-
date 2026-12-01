@@ -726,6 +726,11 @@ function updateLabels() {
     labelPool.push(el);
   }
   const w = canvas.clientWidth, h = canvas.clientHeight;
+  // The view buttons (left) and the peel column (right) float over the model;
+  // treat them as walls so a label never slides underneath them.
+  const stage = canvas.getBoundingClientRect();
+  const walls = [document.getElementById('views'), document.getElementById('peel')]
+    .filter((e) => e && !e.hidden && e.offsetWidth).map((e) => { const r = e.getBoundingClientRect(); return { l: r.left - stage.left, r: r.right - stage.left, t: r.top - stage.top, b: r.bottom - stage.top }; });
   labelPool.forEach((el, i) => {
     const it = items[i];
     if (!it) { el.hidden = true; return; }
@@ -733,8 +738,24 @@ function updateLabels() {
     if (projected.z > 1) { el.hidden = true; return; }
     el.hidden = false;
     el.dataset.cls = it.cls || '';
-    el.lastChild.textContent = it.text ?? it.part.name;
-    el.style.transform = `translate(${((projected.x + 1) / 2 * w).toFixed(1)}px, ${((1 - projected.y) / 2 * h).toFixed(1)}px)`;
+    const text = it.text ?? it.part.name;
+    if (el.lastChild.textContent !== text) { el.lastChild.textContent = text; el._w = 0; }
+    if (!el._w) { el.lastChild.style.maxWidth = ''; el._w = el.lastChild.scrollWidth + 2; } // once per text
+    const x = (projected.x + 1) / 2 * w, y = (1 - projected.y) / 2 * h;
+    // Keep the label on screen and clear of the side columns: right of its dot
+    // if it fits, else left of it, else on the roomier side with an ellipsis.
+    let limL = 6, limR = w - 6;
+    for (const k of walls) {
+      if (y - 32 > k.b || y - 6 < k.t) continue; // the label's row misses this column
+      if (k.r <= x) limL = Math.max(limL, k.r + 4);
+      else if (k.l >= x) limR = Math.min(limR, k.l - 4);
+    }
+    const roomR = limR - (x + 12), roomL = x - 12 - limL;
+    const flip = el._w > roomR && (el._w <= roomL || roomL > roomR);
+    el.toggleAttribute('data-flip', flip);
+    const room = Math.max(40, Math.floor(flip ? roomL : roomR));
+    el.lastChild.style.maxWidth = el._w > room ? room + 'px' : '';
+    el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
   });
 }
 

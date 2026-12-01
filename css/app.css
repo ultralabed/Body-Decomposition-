@@ -94,6 +94,8 @@ button:disabled { opacity: 0.38; cursor: default; }
   position: absolute; left: 12px; top: -30px; white-space: nowrap; padding: 2px 9px; border-radius: 999px;
   background: rgba(8, 14, 20, 0.86); color: #fff; font-size: 12.5px; font-weight: 600; border: 1px solid rgba(255, 255, 255, 0.22);
 }
+.label3d span { max-width: min(62vw, 300px); overflow: hidden; text-overflow: ellipsis; }
+.label3d[data-flip] span { left: auto; right: 12px; }
 .label3d[data-cls="good"] i { box-shadow: 0 0 0 2px var(--good); }
 .label3d[data-cls="warn"] i { box-shadow: 0 0 0 2px var(--warn); }
 
