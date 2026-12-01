@@ -21,7 +21,7 @@ const store = {
 
 const root = document.documentElement;
 const sheet = $('#sheet'), sheetBody = $('#sheet-body'), sheetTitle = $('#sheet-title');
-const modeExitBtn = $('#mode-exit'), modeBar = $('#modebar');
+const modeExitBtn = $('#mode-exit'), modeBar = $('#modebar'), fxBar = $('#fxbar');
 const selbar = $('#selbar'), tabs = $('#tabs'), peelEl = $('#peel'), toastEl = $('#toast'), langBtn = $('#lang-btn');
 const desktop = window.matchMedia('(min-width: 900px)');
 
@@ -91,12 +91,42 @@ function syncModeExit() {
   modeExitBtn.hidden = !m || !open;
   modeBar.hidden = !m || open;
   root.classList.toggle('modebar-on', !modeBar.hidden);
+  syncFx();
   if (!m) return;
   modeExitBtn.innerHTML = `${icon('x')}<span>${esc(m.label)}</span>`;
   modeBar.innerHTML = `${icon('x')}<span>${esc(m.label)}</span>${m.name ? `<small>${esc(m.name)}</small>` : ''}`;
   const full = m.name ? `${m.label}：${m.name}` : m.label;
   modeExitBtn.setAttribute('aria-label', full); modeBar.setAttribute('aria-label', full);
 }
+// X-ray, the section plane and the exploded view change the whole picture and
+// their switches live far down the Tools panel, so while any of them is on
+// (and Tools is not the open panel) a pill offers to turn them off.
+function activeEffects() {
+  const s = app.state, list = [];
+  if (s.xray) list.push(t('X 光'));
+  if (s.clip.on) list.push(t('切面'));
+  if (s.explode > 0.001) list.push(t('分解圖'));
+  return list;
+}
+function syncFx() {
+  const list = app.ready ? activeEffects() : [];
+  fxBar.hidden = !list.length || tab === 'tools';
+  root.classList.toggle('fxbar-on', !fxBar.hidden);
+  if (fxBar.hidden) return;
+  const label = t('關掉：{list}', { list: list.join('・') });
+  fxBar.innerHTML = `${icon('x')}<span>${esc(label)}</span>`;
+  fxBar.setAttribute('aria-label', label);
+}
+function clearEffects() {
+  const s = app.state;
+  if (!s.xray && !s.clip.on && !(s.explode > 0.001)) return false;
+  s.xray = false; s.clip.on = false;
+  if (s.explode) core.setExplode(0);
+  core.refresh();
+  return true;
+}
+fxBar.addEventListener('click', () => { clearEffects(); render(); toast(t('畫面恢復正常了')); });
+
 function exitMode() {
   if (mode === 'normal') return;
   setMode('normal');
@@ -247,7 +277,7 @@ $('#views').addEventListener('click', (e) => {
   if (b.dataset.view) core.setView(b.dataset.view);
   else if (b.dataset.act === 'reset') core.resetView();
   else if (b.dataset.act === 'undo') { if (mode !== 'normal') setMode('normal'); core.undo(); render(); }
-  else if (b.dataset.act === 'showall') { setMode('normal'); core.showAll(); core.select([]); regionOnly = false; render(); toast(t('全部都回來了')); }
+  else if (b.dataset.act === 'showall') { setMode('normal'); core.showAll(); clearEffects(); core.select([]); regionOnly = false; render(); toast(t('全部都回來了')); }
 });
 
 // ---------------------------------------------------------------- search

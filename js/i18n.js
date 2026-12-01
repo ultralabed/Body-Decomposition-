@@ -73,7 +73,7 @@ const EN = {
   '{name}（{n} 個部分）': '{name} ({n} parts)',
   '已選 {n} 個構造': '{n} structures selected',
   '、': ', ', '：': ': ',
-  '全部都回來了': 'Everything is back',
+  '全部都回來了': 'Everything is back', 'X 光': 'X-ray', '切面': 'Section', '分解圖': 'Exploded', '關掉：{list}': 'Off: {list}', '畫面恢復正常了': 'Back to the normal view',
   '找不到，換個字試試（例如「二頭」或 biceps）': 'Nothing found. Try another word, for example "biceps".',
   '其他構造已變淡。按左邊的「全部顯示」可以恢復': 'Everything else is faded. Tap "Show everything" on the left to bring it back.',
   '隱藏': 'Hide', '變透明': 'Fade', '只看這個': 'Isolate', '其他變淡': 'Fade rest', '靠近看': 'Zoom in', '多選': 'Multi',
