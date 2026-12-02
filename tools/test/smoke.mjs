@@ -205,6 +205,18 @@ try {
   const nextQ = await p.evaluate(() => document.querySelector('.quiz-bar span')?.textContent || '');
   check('quiz: flashcards flip and move on', card.facts >= 2 && /2/.test(nextQ), `${card.name}: ${card.facts} facts; ${nextQ}`);
   if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
+  // quiz: bony landmarks (a dot on a bone, pick its name)
+  if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
+  if ((await p.getAttribute('[data-tab="quiz"]', 'aria-pressed')) !== 'true') { await p.click('[data-tab="quiz"]'); await p.waitForTimeout(200); }
+  await p.click('[data-act="quiz-set"][data-k="kind"][data-v="landmark"]');
+  await p.waitForFunction(() => /\b[1-9]\d*\b/.test(document.querySelector('#sheet-body p.hint[style]')?.textContent || ''), null, { timeout: 10000 }).catch(() => {});
+  await p.click('[data-act="quiz-start"]'); await p.waitForTimeout(900);
+  const lq = await p.evaluate(() => ({ q: document.querySelector('.quiz-q')?.childNodes[0]?.textContent || '', opts: document.querySelectorAll('[data-act="quiz-opt"]').length, dot: [...document.querySelectorAll('.label3d[data-cls="lm"]')].find((x) => !x.hidden)?.textContent || '' }));
+  await p.click('[data-act="quiz-opt"]'); await p.waitForTimeout(300);
+  const lqa = await p.evaluate(() => ({ verdict: document.querySelector('.feedback')?.textContent || '', dot: [...document.querySelectorAll('.label3d[data-cls="lm"]')].find((x) => !x.hidden)?.textContent || '' }));
+  check('quiz: bony landmarks', lq.opts === 4 && lq.dot === '?' && lqa.verdict && lqa.dot.length > 1, `"${lq.q}" dot "${lq.dot}" → ${lqa.verdict}; dot now "${lqa.dot}"`);
+  await p.shot('desktop-en-quiz-landmark');
+  if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
   // compare two structures
   await p.evaluate(() => { const b = window.__bd; const a1 = b.app.parts.find((x) => x.en === 'right supraspinatus'); const a2 = b.app.parts.find((x) => x.en === 'right infraspinatus muscle'); b.select([a1.id, a2.id]); });
   await p.evaluate(() => document.querySelector('#selbar [data-act="info"]')?.click());

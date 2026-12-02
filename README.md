@@ -58,7 +58,7 @@ the model files unless the page comes from a small server like the one above.)
 | Home exercise sheet | Add exercises and stretches to a sheet, then print it (steps, common mistakes, blank lines for reps and sets, a link back to the site) or copy it as text for a message. Each exercise and stretch also has a "Share a link" button that opens straight on it |
 | How-to and videos | Every exercise has step-by-step instructions, common mistakes, an easier and a harder version, and YouTube tutorials in English and Chinese that play inside the page, plus a button to search YouTube for more |
 | Movements and training for a muscle | Tap a muscle, then **Train**: the joint movements it takes part in, the exercises that train it most directly, the ones that also work it, and its synergists and antagonists, and how to stretch it (32 stretches with steps, cautions and videos) |
-| Quiz | Six ways to practise — name it, find it on the model, which nerve supplies it, which movement it produces, a mix, or flashcards (flip to see origin, insertion, action and nerve, then mark "I knew it" or "Not yet") — with a choice of range, a saved best score, and a "My misses" list that brings back what you got wrong |
+| Quiz | Seven ways to practise — name it, find it on the model, which nerve supplies it, which movement it produces, which bony landmark a yellow dot marks, a mix, or flashcards (flip to see origin, insertion, action and nerve, then mark "I knew it" or "Not yet") — with a choice of range, a saved best score, and a "My misses" list that brings back what you got wrong |
 | Section plane | Cut the body open left–right, top–bottom or front–back |
 | Exploded view | Spread all the parts apart |
 | X-ray mode | Make everything see-through |

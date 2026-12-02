@@ -206,6 +206,8 @@ const EN = {
   '可以摸到的骨頭標記（觸診）': 'Bony landmarks you can feel (palpation)',
   '接在這裡：': 'Attached here:',
   '在模型上標出位置': 'Mark it on the model',
+  '黃點是哪一個骨頭標記？': 'Which bony landmark is the yellow dot?',
+  '骨頭標記測驗只考骨頭（「考什麼」只看「答錯過的」）。': 'The landmark quiz asks about bones only (of "What", only "My misses" changes it).',
   '這個標記附近找不到接在它上面的構造，模型上標不出來。': 'Nothing attached to this landmark lies close enough to place it on the model.',
   '已在模型上標出：{name}': 'Marked on the model: {name}',
   '這個伸展還沒有教學內容。': 'There is no how-to for this stretch yet.',

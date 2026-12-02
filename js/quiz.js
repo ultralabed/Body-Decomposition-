@@ -3,6 +3,7 @@
 
 import * as THREE from '../vendor/three.module.min.js';
 import { app, refresh, focusParts, frameBox, boxOfParts, viewDir, setExtraLabels, text } from './core.js';
+import { landmarkPoint } from './attach.js';
 import { SYS, NERVES, MOTIONS } from './catalog.js';
 import { t, L, keyName, keyAlt, getLang } from './i18n.js';
 
@@ -27,8 +28,10 @@ const AREAS = [
 const KINDS = [
   { id: 'name', name: ['看圖選名字', 'Name it'] }, { id: 'find', name: ['在模型上找', 'Find it'] },
   { id: 'nerve', name: ['神經支配', 'Nerve'] }, { id: 'action', name: ['負責動作', 'Action'] }, { id: 'mix', name: ['混合', 'Mixed'] },
-  { id: 'card', name: ['翻面字卡', 'Flashcards'] },
+  { id: 'card', name: ['翻面字卡', 'Flashcards'] }, { id: 'landmark', name: ['骨頭標記', 'Landmarks'] },
 ];
+// Palpable bony landmarks (data/landmarks.json), loaded when that kind is chosen.
+let landmarks = null, landmarksLoading = false;
 const NERVE_LIST = NERVES.flatMap((c) => c.items.map((n) => ({ ...n, cat: c.cat[1] })));
 const nerveOf = (id) => NERVE_LIST.find((n) => n.id === id);
 const MOTION_LIST = MOTIONS.flatMap((c) => c.items);
@@ -52,6 +55,7 @@ const canAsk = {
   nerve: (p) => p.sys === 'muscle' && !!p.info.nv?.length,
   action: (p) => p.sys === 'muscle' && primeOf(p.key).length > 0,
   card: () => true,
+  landmark: (p) => p.sys === 'bone' && !!landmarks?.[p.key]?.length,
 };
 
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -69,7 +73,7 @@ export function createQuiz(api) {
     const missed = api.store.get('quizMissed', {});
     const keys = new Map();
     for (const p of app.parts) {
-      if (!sc.test(p, missed)) continue;
+      if (cfg.kind === 'landmark' ? (cfg.scope === 'missed' && !(p.key in missed)) : !sc.test(p, missed)) continue;
       if (canAsk[cfg.kind] && !canAsk[cfg.kind](p)) continue;
       if (ar.regions && !ar.regions.includes(p.region)) continue;
       if (!keys.has(p.key) || p.side === 'R') keys.set(p.key, p);
@@ -111,6 +115,19 @@ export function createQuiz(api) {
       q.right = right;
       q.opts = shuffle([mine, ...near.concat(far).slice(0, 3)]).map((x) => ({ id: x.id, name: x.name }));
     }
+    if (kind === 'landmark') {
+      // One landmark of this bone, shown as a dot; three other landmark names,
+      // first from the same bone, then from bones of the same region.
+      const list = landmarks[target.key], i = Math.floor(Math.random() * list.length), id = (k, j) => `${k}#${j}`;
+      const others = (keys) => shuffle(keys.flatMap((k) => landmarks[k].map((x, j) => ({ id: id(k, j), name: [x.zh, x.en] }))));
+      const sameBone = shuffle(list.map((x, j) => ({ id: id(target.key, j), name: [x.zh, x.en] })).filter((o) => o.id !== id(target.key, i)));
+      const region = others(st.all.filter((p) => p.key !== target.key && p.region === target.region).map((p) => p.key));
+      const rest = others(st.all.filter((p) => p.key !== target.key && p.region !== target.region).map((p) => p.key));
+      q.right = [id(target.key, i)];
+      q.opts = shuffle([{ id: id(target.key, i), name: [list[i].zh, list[i].en] }, ...sameBone.concat(region, rest).slice(0, 3)]);
+      q.lm = list[i];
+      q.pt = landmarkPoint(target, list[i].attach, list[i].near);
+    }
     if (kind === 'name') {
       const same = st.all.filter((p) => p.key !== target.key);
       const near = shuffle(same.filter((p) => p.region === target.region));
@@ -119,7 +136,10 @@ export function createQuiz(api) {
     }
     st.q = q;
     applyOverlay();
-    if (kind !== 'find') focusParts([target], api.outwardDir([target]), { pad: 2.1 });
+    if (kind === 'landmark' && q.pt) {
+      const front = viewDir('front'), dir = (q.pt.normal || front).clone().add(front.multiplyScalar(0.35)).normalize();
+      frameBox(new THREE.Box3().setFromCenterAndSize(q.pt.at.clone().add(target.mesh.position), new THREE.Vector3(0.16, 0.16, 0.16)), dir);
+    } else if (kind !== 'find') focusParts([target], api.outwardDir([target]), { pad: 2.1 });
     api.rerender();
   }
 
@@ -136,13 +156,15 @@ export function createQuiz(api) {
         if (softT) return soft ? { visible: true, opacity: 1, pickable: !q.answered } : hard ? { visible: true, opacity: 1, pickable: false } : { visible: false };
         return hard ? { visible: true, opacity: 1, pickable: !q.answered && p.sys === 'bone' } : { visible: false };
       }
+      if (q.kind === 'landmark') return p === tg ? { visible: true, opacity: 1, pickable: false } : p.sys === 'skin' ? { visible: false } : { visible: p.sys === 'bone' || p.sys === 'joint' || p.sys === 'muscle', opacity: p.sys === 'muscle' ? 0.06 : 0.25, pickable: false };
       if (p.key === tg.key && (p === tg || !tg.side)) return { visible: true, opacity: 1, tint: q.answered ? GOOD : ASK, pickable: false };
       if (p.sys === 'skin') return { visible: false };
       if (softT) return soft ? { visible: true, opacity: 0.07, pickable: false } : hard ? { visible: true, opacity: 1, pickable: false } : { visible: false };
       if (tg.sys === 'bone') return hard ? { visible: true, opacity: 0.2, pickable: false } : { visible: false };
       return p.sys === tg.sys ? { visible: true, opacity: 0.16, pickable: false } : hard ? { visible: true, opacity: 0.12, pickable: false } : { visible: false };
     };
-    setExtraLabels(q.answered ? [{ part: tg, cls: 'good' }] : []);
+    if (q.kind === 'landmark') setExtraLabels(q.pt ? [{ part: tg, at: q.pt.at, text: q.answered ? L([q.lm.zh, q.lm.en]) : '?', cls: 'lm' }] : []);
+    else setExtraLabels(q.answered ? [{ part: tg, cls: 'good' }] : []);
     refresh();
   }
 
@@ -174,12 +196,18 @@ export function createQuiz(api) {
   function html() {
     const seg = (name, list, cur) => `<div class="seg" style="margin-bottom:8px">${list.map((o) => `<button data-act="quiz-set" data-k="${name}" data-v="${o.id}" aria-pressed="${o.id === cur}">${esc(L(o.name))}</button>`).join('')}</div>`;
     if (st.phase === 'setup') {
+      if (cfg.kind === 'landmark' && !landmarks && !landmarksLoading) {
+        landmarksLoading = true;
+        fetch('data/landmarks.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+          .then((d) => { landmarks = d; }).catch(() => { landmarks = {}; }).finally(() => { landmarksLoading = false; api.rerender(); });
+      }
       const best = api.store.get('quizBest', {})[`${cfg.scope}.${cfg.area}`];
       return `<p class="hint">${t('選好範圍就開始。答錯沒關係，答完會告訴你正確答案在哪裡。')}</p>
         <div class="h3">${t('考什麼')}</div>${seg('scope', SCOPES, cfg.scope)}
         <div class="h3">${t('哪個部位')}</div>${seg('area', AREAS, cfg.area)}
         <div class="h3">${t('怎麼考')}</div>${seg('kind', KINDS, cfg.kind).replace('class="seg"', 'class="seg seg-3"')}
         <div class="h3">${t('幾題')}</div>${seg('n', [5, 10, 20].map((n) => ({ id: n, name: [n + ' 題', String(n)] })), cfg.n)}
+        ${cfg.kind === 'landmark' ? `<p class="hint">${t('骨頭標記測驗只考骨頭（「考什麼」只看「答錯過的」）。')}</p>` : ''}
         <p class="hint" style="margin-top:10px">${t('這個範圍共有 {n} 個構造', { n: pool().length })}${best !== undefined ? '　·　' + t('你的最高紀錄 {n} 分', { n: best }) : ''}</p>
         <div class="cta"><button class="btn primary wide" data-act="quiz-start">${t('開始測驗')}</button></div>`;
     }
@@ -203,6 +231,14 @@ export function createQuiz(api) {
           <div class="cta"><div class="grid2"><button class="btn" data-act="quiz-know" data-v="0">${t('還不熟')}</button><button class="btn primary" data-act="quiz-know" data-v="1">${t('記得了')}</button></div></div>`
         : `<p class="hint">${soft ? t('先想想它的起點、止點、動作和神經，再翻面對答案。') : t('先想想它是什麼、在哪裡，再翻面對答案。')}</p>
           <div class="cta"><button class="btn primary wide" data-act="quiz-flip">${t('翻面看答案')}</button></div>`}`;
+    }
+    if (q.kind === 'landmark') {
+      const verdict = q.correct ? t('答對了！') : t('答案是「{name}」', { name: L([q.lm.zh, q.lm.en]) });
+      return `${head}<div class="quiz-q">${t('黃點是哪一個骨頭標記？')}<small>${esc(tg.name)}　·　${esc(tg.alt)}</small></div>
+        ${q.opts.map((o) => {
+          const cls = q.answered ? (q.right.includes(o.id) ? 'right' : o.id === q.picked ? 'wrong' : '') : '';
+          return `<button class="choice ${cls}" data-act="quiz-opt" data-id="${esc(o.id)}" ${q.answered ? 'disabled' : ''}><b>${esc(L(o.name))}</b><small>${esc(o.name[getLang() === 'en' ? 0 : 1])}</small></button>`;
+        }).join('')}${q.answered ? `<p class="hint" style="margin-top:8px">${esc(q.lm.how[getLang()] || q.lm.how.zh)}</p><div class="cta"><div class="feedback ${q.correct ? 'good' : 'bad'}">${esc(verdict)}</div><button class="btn primary wide" data-act="quiz-next">${st.i + 1 >= st.order.length ? t('看成績') : t('下一題')}</button></div>` : ''}`;
     }
     if (q.kind === 'nerve' || q.kind === 'action') {
       const rightNames = q.right.map((id) => L((q.kind === 'nerve' ? nerveOf(id) : MOTION_LIST.find((m) => m.id === id)).name));
