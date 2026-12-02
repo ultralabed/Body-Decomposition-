@@ -128,6 +128,21 @@ try {
   await p.shot('desktop-en-guide');
   const missing = await p.evaluate('[...(globalThis.__i18nMissing || [])]');
   check('no missing English strings', !missing.length, missing.slice(0, 8).join(' | '));
+  // quiz: nerve and action questions
+  for (const kind of ['nerve', 'action']) {
+    if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
+    if ((await p.getAttribute('[data-tab="quiz"]', 'aria-pressed')) !== 'true') { await p.click('[data-tab="quiz"]'); await p.waitForTimeout(200); }
+    await p.click('[data-act="quiz-set"][data-k="scope"][data-v="mall"]');
+    await p.click(`[data-act="quiz-set"][data-k="kind"][data-v="${kind}"]`);
+    await p.click('[data-act="quiz-set"][data-k="n"][data-v="5"]');
+    const poolText = await p.evaluate(() => document.querySelector('#sheet-body p.hint[style]')?.textContent || '');
+    await p.click('[data-act="quiz-start"]'); await p.waitForTimeout(900);
+    const q = await p.evaluate(() => ({ text: document.querySelector('.quiz-q')?.childNodes[0]?.textContent, opts: document.querySelectorAll('[data-act="quiz-opt"]').length }));
+    await p.click('[data-act="quiz-opt"]'); await p.waitForTimeout(300);
+    const verdict = await p.evaluate(() => document.querySelector('.feedback')?.textContent || '');
+    check(`quiz: ${kind} questions`, q.opts === 4 && verdict.length > 0, `${poolText.trim()} | "${q.text}" → ${verdict}`);
+    await p.shot(`desktop-en-quiz-${kind}`);
+  }
   check('no errors on desktop', !p.errors.length, p.errors.slice(0, 3).join(' | '));
 
   // ---------- phone, Chinese: layout checks

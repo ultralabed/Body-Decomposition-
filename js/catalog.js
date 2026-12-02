@@ -124,7 +124,7 @@ export const MOTIONS = [
   ] },
   { cat: ['手肘與手腕', 'Elbow & wrist'], items: [
     M('el-flex', ['肘屈曲', 'Elbow flexion'], ['0–150°', '0–150°'], ['把手肘彎起來，像把食物送到嘴邊。', 'Bend the elbow, like bringing food to your mouth.'],
-      [S('elbow', 'flex', 135)], 'side', ['brachialis', 'biceps brachii', 'brachioradialis'], ['pronator teres']),
+      [S('elbow', 'flex', 135)], 'side', ['^brachialis$', 'biceps brachii', 'brachioradialis'], ['pronator teres']),
     M('el-ext', ['肘伸展', 'Elbow extension'], ['從屈曲回到 0°', 'From flexion back to 0°'], ['把彎著的手肘伸直，像把東西推開。', 'Straighten the bent elbow, like pushing something away.'],
       [S('elbow', 'flex', 0, 130)], 'side', ['triceps brachii'], ['anconeus']),
     M('wr-flex', ['腕屈曲', 'Wrist flexion'], ['0–80°', '0–80°'], ['手掌往手心方向彎下去。', 'Bend the hand toward the palm side.'],
@@ -488,7 +488,7 @@ export const STRETCHES = [
   ST('cross-body', '手臂橫過胸前伸展', 'Cross-body shoulder stretch', ['spinal part of deltoid', 'infraspinatus', 'teres minor']),
   ST('subscap', '肩內旋肌伸展（門框外旋）', 'Shoulder internal rotator stretch', ['subscapularis']),
   ST('rhomboid', '上背伸展（抱樹式）', 'Upper back stretch (hug a tree)', ['rhomboid', 'transverse part of trapezius']),
-  ST('biceps', '肱二頭肌伸展', 'Biceps stretch', ['biceps brachii', 'brachialis']),
+  ST('biceps', '肱二頭肌伸展', 'Biceps stretch', ['biceps brachii', '^brachialis$']),
   ST('triceps', '肱三頭肌伸展（過頭）', 'Overhead triceps stretch', ['triceps brachii']),
   ST('wrist-flex', '前臂屈肌伸展', 'Wrist flexor stretch', ['flexor carpi', 'palmaris longus', 'flexor digitorum (superficialis|profundus)', 'pronator teres']),
   ST('wrist-ext', '前臂伸肌伸展', 'Wrist extensor stretch', ['extensor carpi', '^extensor digitorum$', 'brachioradialis']),

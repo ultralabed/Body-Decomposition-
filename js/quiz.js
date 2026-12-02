@@ -1,9 +1,10 @@
-// Quiz mode: "what is this?" (4 choices) and "find it" (tap the model).
+// Quiz mode: "what is this?" (4 choices), "find it" (tap the model),
+// "which nerve supplies it?" and "what movement does it produce?".
 
 import * as THREE from '../vendor/three.module.min.js';
 import { app, refresh, focusParts, frameBox, boxOfParts, viewDir, setExtraLabels, text } from './core.js';
-import { SYS } from './catalog.js';
-import { t, L, keyName, keyAlt } from './i18n.js';
+import { SYS, NERVES, MOTIONS } from './catalog.js';
+import { t, L, keyName, keyAlt, getLang } from './i18n.js';
 
 const ASK = new THREE.Color('#ffd23f');
 const GOOD = new THREE.Color('#3ddc97');
@@ -23,7 +24,33 @@ const AREAS = [
   { id: 'trunk', name: ['軀幹', 'Trunk'], regions: ['chest', 'abdomen', 'back', 'pelvis'] },
   { id: 'head', name: ['頭頸', 'Head'], regions: ['head', 'neck'] },
 ];
-const KINDS = [{ id: 'name', name: ['看圖選名字', 'Name it'] }, { id: 'find', name: ['在模型上找', 'Find it'] }, { id: 'mix', name: ['混合', 'Mixed'] }];
+const KINDS = [
+  { id: 'name', name: ['看圖選名字', 'Name it'] }, { id: 'find', name: ['在模型上找', 'Find it'] },
+  { id: 'nerve', name: ['神經支配', 'Nerve'] }, { id: 'action', name: ['負責動作', 'Action'] }, { id: 'mix', name: ['混合', 'Mixed'] },
+];
+const NERVE_LIST = NERVES.flatMap((c) => c.items.map((n) => ({ ...n, cat: c.cat[1] })));
+const nerveOf = (id) => NERVE_LIST.find((n) => n.id === id);
+const MOTION_LIST = MOTIONS.flatMap((c) => c.items);
+// key -> ids of the movements where that muscle is a prime mover
+let primeIndex = null;
+function primeOf(key) {
+  if (!primeIndex || !primeIndex.ready) {
+    primeIndex = new Map();
+    primeIndex.ready = app.ready; // rebuild once the model has loaded
+    const keys = [...app.byKey.keys()];
+    for (const m of MOTION_LIST) for (const spec of m.prime) {
+      const re = new RegExp(spec.replace(/^[RL]:/, ''));
+      for (const k of keys) if (re.test(k)) { if (!primeIndex.has(k)) primeIndex.set(k, new Set()); primeIndex.get(k).add(m.id); }
+    }
+  }
+  return [...(primeIndex.get(key) || [])];
+}
+const canAsk = {
+  name: () => true,
+  find: (p) => (p.sys === 'muscle' && p.layer === 1) || p.sys === 'bone',
+  nerve: (p) => p.sys === 'muscle' && !!p.info.nv?.length,
+  action: (p) => p.sys === 'muscle' && primeOf(p.key).length > 0,
+};
 
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -41,6 +68,7 @@ export function createQuiz(api) {
     const keys = new Map();
     for (const p of app.parts) {
       if (!sc.test(p, missed)) continue;
+      if (canAsk[cfg.kind] && !canAsk[cfg.kind](p)) continue;
       if (ar.regions && !ar.regions.includes(p.region)) continue;
       if (!keys.has(p.key) || p.side === 'R') keys.set(p.key, p);
     }
@@ -60,9 +88,24 @@ export function createQuiz(api) {
   function next() {
     if (st.i >= st.order.length) return finish();
     const target = st.order[st.i];
-    const canFind = (target.sys === 'muscle' && target.layer === 1) || target.sys === 'bone';
-    const kind = cfg.kind === 'mix' ? (canFind && Math.random() < 0.45 ? 'find' : 'name') : cfg.kind === 'find' && canFind ? 'find' : 'name';
+    let kind = cfg.kind;
+    if (kind === 'mix') {
+      const options = ['name', 'name', 'find', 'nerve', 'action'].filter((k) => canAsk[k](target));
+      kind = options[Math.floor(Math.random() * options.length)];
+    } else if (!canAsk[kind]?.(target)) kind = 'name';
     const q = { target, kind, answered: false, tapped: null };
+    if (kind === 'nerve' || kind === 'action') {
+      // q.right: every correct answer; q.opts: one correct + three wrong ones
+      const right = kind === 'nerve' ? target.info.nv : primeOf(target.key);
+      const all = kind === 'nerve' ? NERVE_LIST : MOTION_LIST;
+      const mine = all.find((x) => x.id === right[Math.floor(Math.random() * right.length)]);
+      const wrong = all.filter((x) => !right.includes(x.id));
+      // prefer distractors from the same body area so the question is not too easy
+      const near = shuffle(wrong.filter((x) => (kind === 'nerve' ? x.cat === mine.cat : MOTIONS.find((c) => c.items.includes(x)) === MOTIONS.find((c) => c.items.includes(mine)))));
+      const far = shuffle(wrong.filter((x) => !near.includes(x)));
+      q.right = right;
+      q.opts = shuffle([mine, ...near.concat(far).slice(0, 3)]).map((x) => ({ id: x.id, name: x.name }));
+    }
     if (kind === 'name') {
       const same = st.all.filter((p) => p.key !== target.key);
       const near = shuffle(same.filter((p) => p.region === target.region));
@@ -71,7 +114,7 @@ export function createQuiz(api) {
     }
     st.q = q;
     applyOverlay();
-    if (kind === 'name') focusParts([target], api.outwardDir([target]), { pad: 2.1 });
+    if (kind !== 'find') focusParts([target], api.outwardDir([target]), { pad: 2.1 });
     api.rerender();
   }
 
@@ -147,6 +190,17 @@ export function createQuiz(api) {
     // The verdict rides with the Next button so both stay in sight on a small phone.
     const after = q.answered ? `${kid ? `<div class="kid" data-lead="${t('簡單說：')}" style="margin-top:10px">${esc(kid)}</div>` : ''}
       <div class="cta"><div class="feedback ${q.correct ? 'good' : 'bad'}">${q.correct ? t('答對了！') : t('答案是「{name}」', { name: esc(tg.name) })}</div><button class="btn primary wide" data-act="quiz-next">${st.i + 1 >= st.order.length ? t('看成績') : t('下一題')}</button></div>` : '';
+    if (q.kind === 'nerve' || q.kind === 'action') {
+      const rightNames = q.right.map((id) => L((q.kind === 'nerve' ? nerveOf(id) : MOTION_LIST.find((m) => m.id === id)).name));
+      const verdict = q.correct ? t('答對了！') + (rightNames.length > 1 ? ' ' + t('（也可以是：{list}）', { list: rightNames.join(t('、')) }) : '')
+        : t('答案是「{name}」', { name: rightNames.join(t('、')) });
+      const afterOpt = q.answered ? `<div class="cta"><div class="feedback ${q.correct ? 'good' : 'bad'}">${esc(verdict)}</div><button class="btn primary wide" data-act="quiz-next">${st.i + 1 >= st.order.length ? t('看成績') : t('下一題')}</button></div>` : '';
+      return `${head}<div class="quiz-q">${q.kind === 'nerve' ? t('黃色的肌肉由哪一條神經支配？') : t('黃色的肌肉主要負責哪一個動作？')}<small>${esc(tg.name)}　·　${esc(tg.alt)}</small></div>
+        ${q.opts.map((o) => {
+          const cls = q.answered ? (q.right.includes(o.id) ? 'right' : o.id === q.picked ? 'wrong' : '') : '';
+          return `<button class="choice ${cls}" data-act="quiz-opt" data-id="${esc(o.id)}" ${q.answered ? 'disabled' : ''}><b>${esc(L(o.name))}</b><small>${esc(o.name[getLang() === 'en' ? 0 : 1])}</small></button>`;
+        }).join('')}${afterOpt}`;
+    }
     if (q.kind === 'find') {
       return `${head}<div class="quiz-q">${t('請在模型上點出：{name}', { name: esc(keyName(tg.key)) })}<small>${esc(keyAlt(tg.key))}　·　${t('可以轉動、放大模型來找（左右邊都算對）')}</small></div>
         ${q.answered ? after : `<button class="btn wide" data-act="quiz-skip">${t('不知道，看答案')}</button>`}`;
@@ -167,6 +221,9 @@ export function createQuiz(api) {
     else if (name === 'quiz-pick') {
       const q = st.q; const c = q.choices.find((p) => p.key === el.dataset.key);
       answer(c.key === q.target.key, c);
+    } else if (name === 'quiz-opt') {
+      const q = st.q; q.picked = el.dataset.id;
+      answer(q.right.includes(el.dataset.id), null);
     } else if (name === 'quiz-skip') answer(false, null);
     else if (name === 'quiz-next') { st.i++; next(); }
     else if (name === 'quiz-exit') { stop(); api.leave(); api.rerender(); }

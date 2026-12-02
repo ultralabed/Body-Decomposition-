@@ -55,7 +55,7 @@ the model files unless the page comes from a small server like the one above.)
 | Training exercises | 46 exercises in four groups (my training, lower body, upper body, core and neck): main movers in gold, helpers in teal, stabilisers in blue |
 | How-to and videos | Every exercise has step-by-step instructions, common mistakes, and YouTube tutorials in English and Chinese that play inside the page, plus a button to search YouTube for more |
 | Movements and training for a muscle | Tap a muscle, then **Train**: the joint movements it takes part in, the exercises that train it most directly, the ones that also work it, and its synergists and antagonists, and how to stretch it (32 stretches with steps, cautions and videos) |
-| Quiz | "Name it" and "Find it on the model" questions, a choice of range, a saved best score, and a "My misses" list that brings back what you got wrong |
+| Quiz | Five question types — name it, find it on the model, which nerve supplies it, which movement it produces, or a mix — with a choice of range, a saved best score, and a "My misses" list that brings back what you got wrong |
 | Section plane | Cut the body open left–right, top–bottom or front–back |
 | Exploded view | Spread all the parts apart |
 | X-ray mode | Make everything see-through |
