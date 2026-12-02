@@ -40,7 +40,7 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 ## To do (top = next)
 
 1. [ ] **Quiz: more question types**: "which nerve supplies…?" and "which muscle does … (action)?" using the existing nerve tags and movement table.
-2. [ ] **Exercise videos that do not match exactly**: single-arm bench press (zh video is two-arm), single-arm shoulder press (zh: kneeling / kettlebell), banded side step and adductor ball squeeze (no video yet); five exercises have no Chinese video (wrist curl, reverse wrist curl, finger spread, isometric neck extension, isometric neck side-bend). Search again.
+2. [ ] **Exercise videos that do not match exactly**: single-arm bench press (zh video is two-arm), single-arm shoulder press (zh: kneeling / kettlebell), banded side step and adductor ball squeeze (no video yet); five exercises have no Chinese video (wrist curl, reverse wrist curl, finger spread, isometric neck extension, isometric neck side-bend); four stretches have no Chinese video (neck extensor, cross-body shoulder, internal rotator, open book). Search again.
 3. [ ] **Performance check**: 1,136 meshes means about 1,100 draw calls; measure in the headless browser and consider merging hidden/static groups if frame time is high. Real-phone testing is still needed (owner).
 4. [ ] **Muscles without any exercise** (71, mostly face, hyoid and small spinal muscles): decide whether a few simple ones are worth adding (e.g. jaw, chin tuck variants).
 5. [ ] **Accessibility pass**: keyboard focus order in panels, labels on icon buttons, colour contrast in light theme.
