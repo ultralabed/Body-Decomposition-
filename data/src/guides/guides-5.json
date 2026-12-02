@@ -1,0 +1,209 @@
+{
+  "facial": {
+    "steps": {
+      "zh": [
+        "坐在鏡子前，肩膀與臉部放鬆，練習的動作與次數請依照治療師的建議。",
+        "慢慢抬起眉毛，再輕輕皺眉，接著先輕閉眼、再用力閉眼。",
+        "皺鼻子，然後微笑、嘟嘴、鼓起臉頰，每個動作都慢慢做並稍微停留。",
+        "看著鏡子，讓左右兩側盡量對稱，健側不要用力過頭。",
+        "每個動作做完都完全放鬆臉部，自然呼吸後再做下一個。"
+      ],
+      "en": [
+        "Sit in front of a mirror with your shoulders and face relaxed; follow your therapist's advice on which movements to do and how many.",
+        "Slowly raise your eyebrows, then gently frown, then close your eyes gently and then tightly.",
+        "Wrinkle your nose, then smile, pucker your lips and puff out your cheeks, doing each one slowly with a short hold.",
+        "Watch the mirror and keep both sides as even as you can, without letting the stronger side overwork.",
+        "Fully relax your face after each movement and breathe normally before the next one."
+      ]
+    },
+    "mistakes": {
+      "zh": [
+        "動作做得又快又用力，容易讓臉部出現不自然的連動；應放慢速度、用小而可控制的力量。",
+        "健側用力過度把臉拉歪；應看著鏡子，讓健側配合患側的幅度，保持對稱。",
+        "自行增加強度或使用電刺激等方法；應依照治療師的評估與建議調整練習內容。"
+      ],
+      "en": [
+        "Moving fast and forcefully, which can cause unwanted linked movements; slow down and use small, controlled effort.",
+        "Letting the stronger side overpower and pull the face; watch the mirror and match the stronger side to the weaker side's range.",
+        "Increasing intensity or adding things like electrical stimulation on your own; adjust the program only as your treating therapist advises."
+      ]
+    },
+    "videos": [
+      { "url": "https://www.youtube.com/watch?v=I1IHWCgObsk", "title": "Facial Exercises for Stroke, Bell's Palsy, & Parkinson's Disease", "lang": "en" },
+      { "url": "https://www.youtube.com/watch?v=t03NzFOC0Og", "title": "Facial Paralysis: 5 exercises to recover faster", "lang": "en" },
+      { "url": "https://www.youtube.com/watch?v=r2QQEO1jKm0", "title": "顏面神經麻痺！快好的自救臉部運動！- 神經很有事 x 鄭淳予醫師", "lang": "zh" },
+      { "url": "https://www.youtube.com/watch?v=islAHTn-lD8", "title": "'19.11.20【名醫On Call】武俊傑醫師談「顏面神經麻痺的臉部復健」", "lang": "zh" }
+    ]
+  },
+  "jaw-open": {
+    "steps": {
+      "zh": [
+        "坐直或站直，頭頸放正，下巴與肩膀放鬆。",
+        "舌尖輕輕抵在上排門牙後方的上顎，嘴唇微閉、上下牙齒不要咬合。",
+        "舌頭保持貼住上顎，慢慢張開嘴巴，只張到舌頭快要離開上顎為止。",
+        "慢慢閉上嘴巴，可對著鏡子確認下巴直上直下、沒有往左右偏。",
+        "全程自然用鼻子呼吸，結束時讓下巴放鬆休息。"
+      ],
+      "en": [
+        "Sit or stand tall with your head straight and your jaw and shoulders relaxed.",
+        "Rest the tip of your tongue on the roof of your mouth just behind your upper front teeth, lips lightly closed and teeth apart.",
+        "Keeping your tongue on the roof of your mouth, slowly open your mouth only as far as you can before the tongue starts to lift off.",
+        "Slowly close again, using a mirror to check that your chin moves straight down and up without shifting sideways.",
+        "Breathe normally through your nose throughout, and let your jaw rest when you finish."
+      ]
+    },
+    "mistakes": {
+      "zh": [
+        "嘴巴張太大讓舌頭離開上顎；應只張到舌頭仍能貼住上顎的範圍。",
+        "張口時下巴往一側偏移；應放慢速度並看著鏡子，讓下巴走直線。",
+        "張口時出現疼痛或卡住仍硬撐；應縮小幅度，若持續不適請告知治療師。"
+      ],
+      "en": [
+        "Opening too wide so the tongue leaves the roof of the mouth; open only as far as the tongue can stay in place.",
+        "Letting the jaw drift to one side when opening; slow down and watch a mirror so the chin travels in a straight line.",
+        "Pushing through pain or catching; make the movement smaller and tell your therapist if discomfort continues."
+      ]
+    },
+    "videos": [
+      { "url": "https://www.youtube.com/watch?v=M75FvPkyRgE", "title": "TMJ Controlled Opening", "lang": "en" },
+      { "url": "https://www.youtube.com/watch?v=OOqUf88wIOo", "title": "Rocabado 6x6 Exercises", "lang": "en" },
+      { "url": "https://www.youtube.com/watch?v=Q4TraO8L8C8", "title": "下巴卡住、張嘴困難、常發出喀喀聲？物理治療師教你5個顳顎關節復健動作 @dsssssh2", "lang": "zh" },
+      { "url": "https://www.youtube.com/watch?v=psmgCsZZzNg", "title": "顳顎關節(牙骹)練習 TMJ Exercises", "lang": "zh" }
+    ]
+  },
+  "shaker": {
+    "steps": {
+      "zh": [
+        "平躺在床上或墊子上，不用枕頭，雙手放在身體兩側，停留時間與次數請依照語言治療師的建議。",
+        "肩膀保持貼地，只把頭抬起來，眼睛看向自己的腳尖。",
+        "抬頭停留一段時間（持續抬頭），過程中保持自然呼吸、不要憋氣。",
+        "慢慢把頭放回床面休息，再依治療師指示做反覆抬頭放下的練習。"
+      ],
+      "en": [
+        "Lie flat on your back on a bed or mat without a pillow, arms by your sides; follow your speech-language pathologist's advice on hold times and repetitions.",
+        "Keep your shoulders on the surface and lift only your head to look at your toes.",
+        "Hold the head up for the sustained hold, breathing normally without holding your breath.",
+        "Slowly lower your head back down to rest, then do the repeated lift-and-lower part as your therapist instructed."
+      ]
+    },
+    "mistakes": {
+      "zh": [
+        "抬頭時連肩膀也一起離地；應讓肩膀貼地，只抬起頭部看腳尖。",
+        "用力時憋氣；應保持規律呼吸，覺得太累就先放下休息。",
+        "自行增加時間或次數，或在頸部疼痛、頭暈時仍繼續；應依照治療師的建議進行，出現不適立即停止並告知治療師。"
+      ],
+      "en": [
+        "Lifting the shoulders along with the head; keep the shoulders down and lift only the head to look at the toes.",
+        "Holding your breath while straining; keep breathing steadily and lower your head to rest if it gets too tiring.",
+        "Adding time or repetitions on your own, or continuing with neck pain or dizziness; follow your therapist's advice and stop and tell them if you feel unwell."
+      ]
+    },
+    "videos": [
+      { "url": "https://www.youtube.com/watch?v=XsFnLeVH1KI", "title": "How To Do a Shaker Maneuver", "lang": "en" },
+      { "url": "https://www.youtube.com/watch?v=8yXIXxGv3Ww", "title": "The Shaker Exercise - video from Clinical Management of Swallowing Disorders, 4th Ed", "lang": "en" }
+    ]
+  },
+  "rib-breath": {
+    "steps": {
+      "zh": [
+        "坐直或仰躺，肩膀放鬆，雙手放在身體兩側的下肋骨上。",
+        "用鼻子慢慢吸氣，讓肋骨向兩側張開，把雙手往外推。",
+        "吸氣時肩膀不要聳起，肚子也不要刻意鼓出來。",
+        "用嘴巴慢慢吐氣，感覺肋骨往內收回、雙手跟著回到原位。"
+      ],
+      "en": [
+        "Sit tall or lie on your back with relaxed shoulders, and place your hands on the sides of your lower ribs.",
+        "Breathe in slowly through your nose, letting your ribs widen sideways and push your hands outward.",
+        "Keep your shoulders from lifting and don't push your belly out on purpose as you breathe in.",
+        "Breathe out slowly through your mouth, feeling the ribs draw back in and your hands return."
+      ]
+    },
+    "mistakes": {
+      "zh": [
+        "吸氣時聳肩、胸口往上提；應放鬆肩頸，把空氣引導到下肋骨兩側。",
+        "只用肚子鼓起呼吸，肋骨沒動；應專心感覺雙手被肋骨往外推。",
+        "吸吐太快太用力而頭暈；應放慢速度，覺得頭暈就恢復平常呼吸休息。"
+      ],
+      "en": [
+        "Shrugging the shoulders and lifting the chest when breathing in; relax the neck and shoulders and direct the air to the sides of the lower ribs.",
+        "Breathing only into the belly so the ribs don't move; focus on feeling the ribs push your hands outward.",
+        "Breathing too fast or hard and getting light-headed; slow down and return to normal breathing to rest if dizzy."
+      ]
+    },
+    "videos": [
+      { "url": "https://www.youtube.com/watch?v=4qjHop94ZFQ", "title": "Lateral Costal Breathing", "lang": "en" },
+      { "url": "https://www.youtube.com/watch?v=A_U3r_cIKFI", "title": "Lateral Costal Breathing aka Ribcage Breathing", "lang": "en" },
+      { "url": "https://www.youtube.com/watch?v=F-o-yHGC5Gk", "title": "護理部31病房衛教影片(9)胸廓運動", "lang": "zh" }
+    ]
+  },
+  "toe-spread": {
+    "steps": {
+      "zh": [
+        "坐在椅子上，赤腳平放地面，腳跟和腳掌都貼地。",
+        "把所有腳趾盡量往外張開，停留一下再放鬆。",
+        "其他四根腳趾壓住地面，只把大拇趾往上抬起，再放下。",
+        "反過來，大拇趾壓住地面，把其他四根腳趾抬起，再放下。",
+        "動作慢慢做、保持自然呼吸，熟練後可改成站姿練習。"
+      ],
+      "en": [
+        "Sit on a chair with bare feet flat on the floor, heels and the balls of your feet down.",
+        "Spread all your toes as wide apart as you can, hold briefly, then relax.",
+        "Keep the four small toes pressed down and lift only your big toe, then lower it.",
+        "Reverse it: press the big toe down and lift the four small toes, then lower them.",
+        "Move slowly and breathe normally; once it gets easier you can practice standing."
+      ]
+    },
+    "mistakes": {
+      "zh": [
+        "腳趾往下抓地或捲曲；應讓腳趾伸直貼地，再往外張開或抬起。",
+        "抬腳趾時整個腳掌或腳踝跟著翻起；應保持腳跟和腳掌貼地，只動腳趾。",
+        "一開始做不到就用力硬撐導致抽筋；可先用手輕扶腳趾協助，慢慢練習控制。"
+      ],
+      "en": [
+        "Curling or gripping the toes into the floor; keep the toes long and flat before spreading or lifting them.",
+        "Rolling the whole foot or ankle when lifting the toes; keep the heel and ball of the foot down and move only the toes.",
+        "Straining hard when you can't do it yet and getting a cramp; use your hand to gently guide the toes and build control gradually."
+      ]
+    },
+    "videos": [
+      { "url": "https://www.youtube.com/watch?v=zDUipW0cB5g", "title": "Toe Yoga - Physical Therapy Exercise", "lang": "en" },
+      { "url": "https://www.youtube.com/watch?v=bUoTjK0tQEw", "title": "Toe Yoga? A Physical Therapist Explains and Demonstrates", "lang": "en" },
+      { "url": "https://www.youtube.com/watch?v=yNMfgCEuKOs", "title": "膝蓋痛、足底筋膜炎老是好不了？「動動腳趾」5分鐘，讓膝關節多撐幾十年！｜鍾孟修 職能治療師【早安健康 × 健康大頭條】", "lang": "zh" }
+    ]
+  },
+  "thumb": {
+    "steps": {
+      "zh": [
+        "坐好，手背或手腕輕放在桌上，手掌朝上、手指放鬆。",
+        "拇指指尖依序碰觸食指、中指、無名指、小指的指尖，每次都圍成一個圓圓的「O」。",
+        "把橡皮筋套在拇指和其他手指外側（或用另一手拉住），手掌平放。",
+        "拇指慢慢往遠離手掌的方向打開，對抗橡皮筋的阻力，再慢慢回到原位。",
+        "動作過程保持自然呼吸，結束後甩甩手放鬆。"
+      ],
+      "en": [
+        "Sit with the back of your hand or wrist resting on a table, palm up and fingers relaxed.",
+        "Touch the tip of your thumb to the tip of your index, middle, ring and little finger in turn, making a round \"O\" each time.",
+        "Loop a rubber band around the outside of your thumb and fingers (or hold the other end with your free hand), keeping the hand flat.",
+        "Slowly move your thumb away from your palm against the band's resistance, then slowly bring it back.",
+        "Breathe normally throughout and gently shake out your hand when you finish."
+      ]
+    },
+    "mistakes": {
+      "zh": [
+        "拇指只碰到手指側面、圍不成圓形；應讓拇指轉向，用指腹對指腹碰成「O」。",
+        "回收時讓橡皮筋把拇指彈回去；應慢慢控制回到原位。",
+        "選太緊的橡皮筋造成疼痛；應改用較鬆的橡皮筋，以不痛為原則。"
+      ],
+      "en": [
+        "Touching only the side of the finger so no circle forms; rotate the thumb so the pads meet in an \"O\".",
+        "Letting the band snap the thumb back; return slowly with control.",
+        "Using a band that is too tight and causes pain; switch to a looser band and stay pain-free."
+      ]
+    },
+    "videos": [
+      { "url": "https://www.youtube.com/watch?v=H5qap5Ktrlk", "title": "Thumb Opposition", "lang": "en" },
+      { "url": "https://www.youtube.com/watch?v=uOzePcQ14Rs", "title": "Thumb Strengthening Exercises", "lang": "en" },
+      { "url": "https://www.youtube.com/watch?v=cR1B0sQJG6U", "title": "職能治療居家復健系列 腕、手指", "lang": "zh" }
+    ]
+  }
+}

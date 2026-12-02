@@ -297,6 +297,7 @@ export const EXERCISE_CATS = [
   { id: 'lower', name: ['下肢', 'Lower body'] },
   { id: 'upper', name: ['上肢與肩胛', 'Upper body & shoulder blade'] },
   { id: 'core', name: ['核心與頸部', 'Core & neck'] },
+  { id: 'face', name: ['臉、下顎與吞嚥', 'Face, jaw & swallowing'] },
 ];
 for (const x of EXERCISES) x.cat = 'mine';
 const E = (id, cat, both, name, kid, view, prime, assist = [], stab = [], joints = []) => ({ id, cat, both, name, kid, view, prime, assist, stab, joints });
@@ -468,6 +469,54 @@ const ANIM = {
   'neck-ext': { iso: true, steps: [] },
   'neck-side': { iso: true, steps: [] },
 };
+// Exercises for the small muscles that the list above did not cover
+// (face, jaw, swallowing, ribs, hand and foot).
+EXERCISES.push(
+  E('facial', 'face', true, ['臉部表情運動（顏面神經麻痺復健）', 'Facial expression exercises (facial palsy rehab)'],
+    ['對著鏡子，慢慢做抬眉、皺眉、閉眼、微笑、嘟嘴、鼓臉頰，兩邊要一樣。', 'In front of a mirror, slowly raise the eyebrows, frown, close the eyes, smile, pucker and puff the cheeks, keeping both sides even.'], 'front',
+    ['frontalis', 'orbicularis oculi', 'zygomaticus major', 'orbicularis oris'],
+    ['corrugator supercilii', 'procerus', 'nasalis', 'zygomaticus minor', 'levator labii superioris', 'levator anguli oris', 'risorius', 'buccinator', 'depressor anguli oris', 'depressor labii inferioris', 'mentalis', 'platysma', 'depressor septi nasi', 'occipitalis', 'temporoparietalis'],
+    [], []),
+  E('jaw-open', 'face', true, ['控制張口運動（顳顎關節）', 'Controlled jaw opening (TMJ exercise)'],
+    ['舌頭輕貼上顎，慢慢把嘴巴直直張開再闔上，下巴不要歪向一邊。', 'With the tongue resting on the roof of the mouth, slowly open and close the mouth in a straight line without the jaw drifting sideways.'], 'side',
+    ['head of lateral pterygoid', 'anterior belly of digastric', 'geniohyoid', 'mylohyoid'],
+    ['part of masseter', 'temporalis', 'medial pterygoid', 'posterior belly of digastric', 'stylohyoid'],
+    [], []),
+  E('shaker', 'face', true, ['抬頭運動（Shaker 吞嚥訓練）', 'Head lift (Shaker exercise for swallowing)'],
+    ['躺平，只把頭抬起來看腳尖，肩膀不離開床，練吞嚥時把喉嚨往上拉的肌肉。', 'Lying flat, lift only your head to look at your toes, shoulders down, to train the muscles that lift the throat when you swallow.'], 'side',
+    ['mylohyoid', 'geniohyoid', 'anterior belly of digastric', 'thyrohyoid'],
+    ['longus colli', 'longus capitis', 'sternocleidomastoid', 'sternohyoid', 'sternothyroid', 'omohyoid', 'rectus capitis anterior'],
+    ['rectus abdominis'], ['nk-flex']),
+  E('rib-breath', 'core', true, ['胸廓擴張呼吸', 'Thoracic expansion breathing'],
+    ['雙手放在下面的肋骨上，用鼻子吸氣把肋骨往兩邊撐開，再慢慢吐氣。', 'With your hands on your lower ribs, breathe in through the nose and widen the ribs into your hands, then breathe out slowly.'], 'front',
+    ['external intercostal', 'levatores costarum'],
+    ['internal intercostal', 'innermost intercostal', 'transversus thoracis', 'serratus posterior superior', 'serratus posterior inferior', 'scalenus', '^diaphragm$'],
+    [], []),
+  E('toe-spread', 'lower', true, ['腳趾張開（腳趾瑜伽）', 'Toe spread and toe yoga'],
+    ['把腳趾一根一根張開；再試著只抬大拇趾、其他腳趾踩著不動，然後反過來。', 'Spread your toes apart; then lift only the big toe while the others stay down, and then the other way round.'], 'side',
+    ['dorsal interossei of foot', 'abductor hallucis', 'abductor digiti minimi of foot'],
+    ['extensor digitorum brevis', 'extensor hallucis brevis', 'plantar interosseous of foot', 'flexor digiti minimi brevis of foot', 'opponens digiti minimi of foot', 'head of adductor hallucis', 'extensor hallucis longus'],
+    [], []),
+  E('thumb', 'upper', true, ['拇指對指與外展', 'Thumb opposition and abduction'],
+    ['用大拇指的指尖去碰每一根手指的指尖，圍成一個「O」；再套橡皮筋把大拇指往外推開。', 'Touch the tip of your thumb to each fingertip to make an "O"; then put a rubber band around the hand and push the thumb away from the palm.'], 'front',
+    ['opponens pollicis', 'abductor pollicis brevis', 'flexor pollicis brevis'],
+    ['abductor pollicis longus', 'extensor pollicis brevis', 'extensor pollicis longus', 'opponens digiti minimi of hand', 'abductor digiti minimi of hand', 'flexor digiti minimi brevis of hand'],
+    [], []),
+);
+// Small spinal muscles that steady each segment work in the deep-core holds.
+for (const ex of EXERCISES) {
+  if (ex.id === 'bird-dog') ex.stab.push('interspinales', 'intertransversari');
+  if (ex.id === 'neck-ext') ex.assist.push('longissimus cervicis', 'spinalis cervicis');
+  if (ex.id === 'neck-side') ex.assist.push('rectus capitis lateralis', 'cervical intertransversarii');
+}
+Object.assign(ANIM, {
+  facial: { iso: true, steps: [] },
+  'jaw-open': { iso: true, steps: [] },
+  shaker: { pose: 'supine', steps: [A('neck', 'flex', 0, 35)] },
+  'rib-breath': { iso: true, steps: [] },
+  'toe-spread': { iso: true, still: 'toes', steps: [] },
+  thumb: { iso: true, still: 'fingers', steps: [A('elbow', 'flex', 90, 90)] },
+});
 for (const ex of EXERCISES) ex.anim = ANIM[ex.id] || null;
 
 // Stretches. `targets` are regular expressions on the English muscle name;
