@@ -865,7 +865,7 @@ function landmarkHtml(key) {
   return `<div class="h3">${t('可以摸到的骨頭標記（觸診）')}</div><div class="landmarks">` + list.map((x, i) => `<div class="landmark">
       <b>${esc(lang === 'en' ? x.en : x.zh)}</b> <small>${esc(lang === 'en' ? x.zh : x.en)}</small>
       <p>${esc(x.how[lang] || x.how.zh)}</p>
-      ${x.attach.length ? `<button class="btn" data-act="landmark-show" data-key="${esc(key)}" data-i="${i}" aria-pressed="${shownLandmark?.key === key && shownLandmark.i === i}">${icon('pin')}${t('在模型上標出位置')}</button>` : ''}
+      ${x.attach.length || x.near ? `<button class="btn" data-act="landmark-show" data-key="${esc(key)}" data-i="${i}" aria-pressed="${shownLandmark?.key === key && shownLandmark.i === i}">${icon('pin')}${t('在模型上標出位置')}</button>` : ''}
       ${x.attach.length ? `<div class="chips"><span class="fine">${t('接在這裡：')}</span>${x.attach.map((k) => `<button class="chip" data-act="tree-go" data-key="${esc(k)}">${esc(keyName(k))}</button>`).join('')}</div>` : ''}
     </div>`).join('') + '</div>';
 }

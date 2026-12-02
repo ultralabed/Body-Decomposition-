@@ -223,7 +223,8 @@
         "zh": "在手腕背側、橈骨遠端中間摸到的小骨突，約與第三掌骨同一直線。",
         "en": "A small bump on the back of the distal radius, roughly in line with the third metacarpal."
       },
-      "attach": []
+      "attach": [],
+      "near": "bottom back"
     },
     {
       "zh": "橈骨莖突",
@@ -284,7 +285,8 @@
         "zh": "從尺骨頭往後內側稍遠端摸，可摸到一個小尖突。",
         "en": "Just distal and posteromedial to the ulnar head, feel a small pointed tip."
       },
-      "attach": []
+      "attach": [],
+      "near": "bottom medial"
     }
   ],
   "scaphoid": [
@@ -295,7 +297,8 @@
         "zh": "拇指伸直讓鼻煙壺凹陷出現，在凹陷底部按壓，手腕尺偏時骨頭會更明顯。",
         "en": "Extend the thumb to form the snuffbox and press into its floor; ulnar deviation pushes the bone up into your finger."
       },
-      "attach": []
+      "attach": [],
+      "near": "lateral back"
     },
     {
       "zh": "舟狀骨結節",
@@ -347,7 +350,8 @@
         "zh": "沿第四、五掌骨背側往近端摸，到底部後再往近端一點的凹陷處即是。",
         "en": "Follow the fourth and fifth metacarpals proximally on the back of the hand; the bone just past their bases is the hamate."
       },
-      "attach": []
+      "attach": [],
+      "near": "back"
     }
   ],
   "trapezium": [
@@ -372,7 +376,8 @@
         "zh": "沿第一掌骨往近端摸到底部，再往近端的小凹陷，拇指畫圈時可感覺到關節活動。",
         "en": "Follow the first metacarpal proximally to its base; the small gap just beyond moves when the person circles the thumb."
       },
-      "attach": []
+      "attach": [],
+      "near": "bottom"
     }
   ],
   "first metacarpal bone": [
@@ -406,7 +411,8 @@
         "zh": "拇指彎曲時，在拇指掌指關節背側形成的圓形突起。",
         "en": "Flex the thumb; the rounded knuckle at the back of the thumb's metacarpophalangeal joint is the head."
       },
-      "attach": []
+      "attach": [],
+      "near": "bottom"
     }
   ],
   "manubrium": [
@@ -443,7 +449,8 @@
         "zh": "從頸靜脈切跡往下約5公分摸到的橫向骨脊，兩側連接第二肋骨。",
         "en": "About 5 cm below the jugular notch, feel a horizontal ridge where the second ribs join on each side."
       },
-      "attach": []
+      "attach": [],
+      "near": "bottom front"
     }
   ],
   "body of sternum": [
@@ -477,7 +484,8 @@
         "zh": "沿胸骨往下摸到兩側肋弓交會的頂點，那個小橫脊就是胸骨體下端。",
         "en": "Follow the sternum down to the apex where the two costal margins meet; the small transverse ridge there is the lower end of the body."
       },
-      "attach": []
+      "attach": [],
+      "near": "bottom front"
     }
   ],
   "xiphoid process": [
@@ -620,7 +628,8 @@
         "zh": "沿正中薦骨嵴往下摸到尾骨上方的小凹陷，兩側有薦角。",
         "en": "Follow the median crest down to a small depression above the coccyx, flanked by the sacral cornua."
       },
-      "attach": []
+      "attach": [],
+      "near": "bottom back"
     }
   ],
   "femur": [
@@ -676,7 +685,8 @@
         "zh": "屈膝90度，在髕骨兩側往下摸到股骨髁的下緣與脛骨之間的凹陷。",
         "en": "With the knee at 90 degrees, follow both sides of the patella down to the gap between the femoral condyles and the tibia."
       },
-      "attach": []
+      "attach": [],
+      "near": "bottom"
     }
   ],
   "patella": [
@@ -702,7 +712,8 @@
         "zh": "膝蓋骨下方的尖端，髕韌帶由此往下延伸。",
         "en": "The pointed lower end of the kneecap where the patellar tendon begins."
       },
-      "attach": []
+      "attach": [],
+      "near": "bottom front"
     },
     {
       "zh": "髕骨內、外側緣",
@@ -727,7 +738,8 @@
         "zh": "從髕骨尖沿髕韌帶往下約一指半，脛骨前方的大骨突。",
         "en": "Follow the patellar tendon down from the patella to the large bump on the front of the tibia."
       },
-      "attach": []
+      "attach": [],
+      "near": "front top"
     },
     {
       "zh": "Gerdy 結節",
@@ -834,7 +846,8 @@
         "zh": "拇指與食指放在內外踝前方，被動內外翻足部，兩指間最平衡的位置即可摸到距骨頭。",
         "en": "Place thumb and finger just in front of both malleoli and invert and evert the foot; the head feels centered between them in neutral."
       },
-      "attach": []
+      "attach": [],
+      "near": "front"
     },
     {
       "zh": "距骨滑車（距骨頂）",
@@ -843,7 +856,8 @@
         "zh": "足踝蹠屈時，在踝關節前方、脛骨下緣遠端可摸到距骨頂部。",
         "en": "With the ankle plantarflexed, feel the dome just below the front edge of the tibia."
       },
-      "attach": []
+      "attach": [],
+      "near": "top"
     },
     {
       "zh": "距骨頸外側",
@@ -944,7 +958,8 @@
         "zh": "從距骨頭往遠端沿足背內側摸到的骨面，在足部外翻時較明顯。",
         "en": "Move distally from the talar head along the dorsomedial foot; eversion makes it easier to feel."
       },
-      "attach": []
+      "attach": [],
+      "near": "top"
     }
   ],
   "cuboid bone": [
@@ -955,7 +970,8 @@
         "zh": "沿第五蹠骨往近端摸過其粗隆，後方的凹陷與骨面即為骰骨。",
         "en": "Follow the fifth metatarsal back past its tuberosity; the bone in the dip just behind it is the cuboid."
       },
-      "attach": []
+      "attach": [],
+      "near": "lateral top"
     },
     {
       "zh": "骰骨足底面（腓骨長肌溝）",
@@ -990,7 +1006,8 @@
         "zh": "沿第一蹠骨往近端摸到底部，與內側楔狀骨之間的小縫隙。",
         "en": "Follow the first metatarsal back to its base and feel the narrow gap between it and the medial cuneiform."
       },
-      "attach": []
+      "attach": [],
+      "near": "front"
     }
   ],
   "first metatarsal bone": [
@@ -1024,7 +1041,8 @@
         "zh": "大腳趾根部內側的圓形突起，屈曲大腳趾時更明顯。",
         "en": "The rounded bump at the inner base of the big toe, clearer when the toe is flexed."
       },
-      "attach": []
+      "attach": [],
+      "near": "front"
     }
   ],
   "fifth metatarsal bone": [
@@ -1063,7 +1081,8 @@
         "zh": "小趾根部外側的圓形突起。",
         "en": "The rounded bump on the outer side at the base of the little toe."
       },
-      "attach": []
+      "attach": [],
+      "near": "front"
     }
   ],
   "mandible": [
@@ -1320,7 +1339,8 @@
         "zh": "沿眼眶外側骨緣往上摸到與額骨的交界。",
         "en": "Trace the outer rim of the eye socket upward to where it meets the frontal bone."
       },
-      "attach": []
+      "attach": [],
+      "near": "top"
     },
     {
       "zh": "顴骨顳突（顴弓前段）",
@@ -1792,7 +1812,7 @@
         "en": "It is the most rounded part on each side of the forehead, about 3 cm above the eyebrow."
       },
       "attach": [],
-      "near": "front"
+      "near": "front top"
     },
     {
       "zh": "額骨顴突與顳線",
