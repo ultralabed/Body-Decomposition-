@@ -700,6 +700,54 @@ function startExercise(ex) {
 }
 const exerciseById = (id) => EXERCISES.find((x) => x.id === id);
 
+// ---- home-exercise sheet: exercises and stretches collected for a patient
+const sheetItems = () => store.get('homeSheet', []);
+const inSheet = (type, id) => sheetItems().some((x) => x.type === type && x.id === id);
+function toggleSheet(type, id) {
+  const list = sheetItems(), i = list.findIndex((x) => x.type === type && x.id === id);
+  if (i >= 0) list.splice(i, 1); else list.push({ type, id });
+  store.set('homeSheet', list);
+  toast(i >= 0 ? t('已從居家運動單移除') : t('已加入居家運動單（在「工具」裡）'));
+}
+const sheetBtn = (type, id) => `<button class="btn wide" data-act="sheet-toggle" data-type="${type}" data-id="${id}" aria-pressed="${inSheet(type, id)}" style="margin:8px 0">${icon('bookmark')}${inSheet(type, id) ? t('已在居家運動單（點一下移除）') : t('加入居家運動單')}</button>`;
+async function sheetData() {
+  const get = async (url) => { try { const r = await fetch(url); return r.ok ? r.json() : {}; } catch { return {}; } };
+  const [g, st] = await Promise.all([guides || get('data/guides.json'), stretches || get('data/stretches.json')]);
+  const lang = getLang();
+  return sheetItems().map(({ type, id }) => {
+    const def = type === 'ex' ? exerciseById(id) : STRETCHES.find((x) => x.id === id);
+    const d = (type === 'ex' ? g : st)[id];
+    if (!def) return null;
+    return { type, name: L(def.name), alt: def.name[lang === 'en' ? 0 : 1], steps: d?.steps?.[lang] || d?.steps?.zh || [],
+      notes: (type === 'ex' ? d?.mistakes : d?.caution)?.[lang] || [] };
+  }).filter(Boolean);
+}
+const siteLink = () => location.origin + location.pathname + `?lang=${getLang()}`;
+async function sheetText() {
+  const items = await sheetData();
+  const lines = [t('居家運動單'), new Date().toLocaleDateString(getLang() === 'en' ? 'en' : 'zh-TW'), ''];
+  items.forEach((x, i) => {
+    const kind = x.type === 'ex' ? t('訓練') : t('伸展');
+    lines.push(`${i + 1}. ${x.name} ${getLang() === 'en' ? `(${kind})` : `（${kind}）`}`);
+    x.steps.forEach((s, j) => lines.push(`   ${j + 1}) ${s}`));
+    if (x.notes.length) lines.push(`   ${x.type === 'ex' ? t('常見錯誤') : t('注意')}${t('：')}${x.notes.join(' ')}`);
+    lines.push('');
+  });
+  lines.push(t('動作示範與影片：{url}', { url: siteLink() }));
+  lines.push(t('這是一般性的參考，請依照治療師給你的次數和強度做；有疼痛就停下來。'));
+  return lines.join('\n');
+}
+async function printSheet() {
+  const items = await sheetData();
+  const box = $('#print-sheet');
+  box.innerHTML = `<h1>${t('居家運動單')}</h1><p class="ps-date">${esc(new Date().toLocaleDateString(getLang() === 'en' ? 'en' : 'zh-TW'))}</p>` +
+    items.map((x, i) => `<section><h2>${i + 1}. ${esc(x.name)} <small>${esc(x.alt)}</small></h2><ol>${x.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
+      ${x.notes.length ? `<p><b>${x.type === 'ex' ? t('常見錯誤') : t('注意')}${t('：')}</b>${x.notes.map(esc).join(' ')}</p>` : ''}
+      <p class="ps-dose">${t('次數／組數：')}＿＿＿＿　${t('每天：')}＿＿＿＿</p></section>`).join('') +
+    `<p class="ps-foot">${esc(t('動作示範與影片：{url}', { url: siteLink() }))}<br>${esc(t('這是一般性的參考，請依照治療師給你的次數和強度做；有疼痛就停下來。'))}</p>`;
+  window.print();
+}
+
 // How-to text and YouTube videos for the exercises (data/guides.json),
 // fetched the first time an exercise is opened.
 let guides = null, guidesFailed = false, exView = 'muscles', openVideo = null;
@@ -770,6 +818,7 @@ function stretchHtml(list) {
         : `<ol class="steps">${li(d.steps[lang] || d.steps.zh)}</ol>
           <div class="note"><b>${t('注意')}　</b>${(d.caution[lang] || d.caution.zh).map(esc).join(' ')}</div>
           ${d.videos.length ? videoList(d.videos) : ''}
+          ${sheetBtn('st', st.id)}
           <a class="btn wide" href="${search}" target="_blank" rel="noopener" style="margin-bottom:8px">${icon('search')}${t('在 YouTube 搜尋更多影片')}</a>`;
     }
     return `<div class="stretch${open ? ' open' : ''}"><button class="card-btn" data-act="stretch" data-id="${st.id}" aria-expanded="${open}"><b>${esc(L(st.name))}</b><em>${esc(st.name[other])}</em></button>${body}</div>`;
@@ -811,6 +860,7 @@ function exerciseHtml() {
     ${player}
     <div class="seg" style="margin:10px 0">${[['muscles', t('用到的肌肉')], ['guide', t('教學與影片')]].map(([v, label]) => `<button data-act="ex-view" data-v="${v}" aria-pressed="${exView === v}">${label}</button>`).join('')}</div>
     ${exView === 'guide' ? guideHtml(ex) : musclesBlock}
+    ${sheetBtn('ex', ex.id)}
     <div class="opt" style="margin-top:10px"><div class="txt"><b>${t('其他肌肉變淡')}</b><small>${t('只留下有出力的肌肉，比較好看清楚')}</small></div>
       <button class="switch" role="switch" aria-checked="${exFocus}" aria-label="${t('其他肌肉變淡')}" data-act="ex-focus"></button></div>
     <button class="btn wide" data-act="ex-exit" style="margin-top:12px">${t('結束這個動作')}</button>
@@ -1068,6 +1118,11 @@ function toolsHtml() {
     <div class="h3">${t('分解圖（把零件散開）')}</div>
     <input type="range" min="0" max="100" value="${Math.round(s.explode * 100)}" data-act="explode" aria-label="${t('分解程度')}">
 
+    <div class="h3">${t('居家運動單')}（${sheetItems().length}）</div>
+    ${sheetItems().length ? sheetItems().map((x, i) => { const def = x.type === 'ex' ? exerciseById(x.id) : STRETCHES.find((s) => s.id === x.id); return def ? `<div class="saved"><button data-act="${x.type === 'ex' ? 'exercise' : 'sheet-open-stretch'}" data-id="${x.id}">${i + 1}. ${esc(L(def.name))}</button><button class="icon-btn" data-act="sheet-toggle" data-type="${x.type}" data-id="${x.id}" aria-label="${t('刪除')}">${icon('x')}</button></div>` : ''; }).join('')
+      + `<div class="grid2" style="margin-top:6px">${window.claude ? '' : `<button class="btn" data-act="sheet-print">${icon('help')}${t('列印')}</button>`}<button class="btn" data-act="sheet-copy">${icon('share')}${t('複製文字')}</button></div>`
+      : `<p class="hint">${t('在訓練動作或伸展的說明裡按「加入居家運動單」，就可以把它們整理成一張單子列印或複製給病人。')}</p>`}
+
     <div class="h3">${t('儲存與分享')}</div>
     <div class="grid3">
       <button class="btn" data-act="shot">${icon('camera')}${t('截圖')}</button>
@@ -1251,6 +1306,19 @@ const actions = {
       if (navigator.share) await navigator.share({ title: 'Body Decomposition', url });
       else { await navigator.clipboard.writeText(url); toast(t('連結已複製，貼給別人就能看到同一個畫面')); }
     } catch { history.replaceState(null, '', url); toast(t('連結已放到網址列，可以直接複製')); }
+  },
+  'sheet-toggle': (el) => { toggleSheet(el.dataset.type, el.dataset.id); render(); },
+  'sheet-print': () => printSheet(),
+  'sheet-copy': async () => {
+    const text = await sheetText();
+    try { await navigator.clipboard.writeText(text); toast(t('已複製，可以貼到訊息或文件裡')); }
+    catch { modal(`<h2>${t('居家運動單')}</h2><textarea readonly style="width:100%;min-height:50vh">${esc(text)}</textarea><button class="btn primary wide" data-close>${t('關閉')}</button>`); }
+  },
+  'sheet-open-stretch': (el) => {
+    const st = STRETCHES.find((x) => x.id === el.dataset.id); if (!st) return;
+    const part = app.parts.find((p) => isSoft(p) && st.targets.some((sp) => new RegExp(sp).test(p.key)) && p.side !== 'L');
+    if (!part) return;
+    spotlight([part]); infoView = 'train'; openStretch = st.id; openTab('info');
   },
   'save-view': () => {
     const views = savedViews();

@@ -211,6 +211,15 @@ const EN = {
   '（也可以是：{list}）': '(also correct: {list})',
   // screen reader
   '已選：{name}': 'Selected: {name}', '。': '. ', '沒有選取任何構造': 'Nothing selected',
+  // home-exercise sheet
+  '居家運動單': 'Home exercise sheet', '加入居家運動單': 'Add to home exercise sheet', '已在居家運動單（點一下移除）': 'On the home sheet (tap to remove)',
+  '已加入居家運動單（在「工具」裡）': 'Added to the home exercise sheet (in Tools)', '已從居家運動單移除': 'Removed from the home exercise sheet',
+  '訓練': 'exercise', '伸展': 'stretch', '列印': 'Print', '複製文字': 'Copy text',
+  '已複製，可以貼到訊息或文件裡': 'Copied. Paste it into a message or a document.',
+  '在訓練動作或伸展的說明裡按「加入居家運動單」，就可以把它們整理成一張單子列印或複製給病人。': 'Tap "Add to home exercise sheet" on an exercise or a stretch to collect them into one sheet you can print or copy for a patient.',
+  '動作示範與影片：{url}': 'Demonstrations and videos: {url}',
+  '這是一般性的參考，請依照治療師給你的次數和強度做；有疼痛就停下來。': 'This is general guidance: follow the amount and intensity your therapist gives you, and stop if it hurts.',
+  '次數／組數：': 'Reps / sets: ', '每天：': 'Per day: ',
   // quiz
   '這個範圍的題目太少，換一個範圍試試': 'Too few structures in this range. Try another one.',
   '選好範圍就開始。答錯沒關係，答完會告訴你正確答案在哪裡。': 'Choose what to practise and start. Wrong answers are fine: you are shown the right one each time.',

@@ -128,6 +128,19 @@ try {
   const guide = await p.evaluate(() => ({ steps: document.querySelectorAll('ol.steps li').length, videos: document.querySelectorAll('.video-row').length }));
   check('exercise how-to and videos show', guide.steps >= 3 && guide.videos > 0, JSON.stringify(guide));
   await p.shot('desktop-en-guide');
+  // home exercise sheet: add this exercise, then print view and copy text
+  await p.click('[data-act="sheet-toggle"]'); await p.waitForTimeout(200);
+  await p.evaluate(() => { window.print = () => { window.__printed = true; }; });
+  if ((await p.getAttribute('[data-tab="tools"]', 'aria-pressed')) !== 'true') await p.click('[data-tab="tools"]');
+  await p.waitForTimeout(300);
+  const listed = await p.evaluate(() => [...document.querySelectorAll('#sheet-body .saved')].filter((r) => r.querySelector('[data-act="sheet-toggle"]')).length);
+  await p.click('[data-act="sheet-print"]'); await p.waitForTimeout(500);
+  const printed = await p.evaluate(() => ({ called: !!window.__printed, steps: document.querySelectorAll('#print-sheet ol li').length, title: document.querySelector('#print-sheet h2')?.textContent || '' }));
+  check('home exercise sheet: list and print view', listed === 1 && printed.called && printed.steps >= 3, `${listed} item; print: ${printed.title} (${printed.steps} steps)`);
+  await p.click('[data-act="sheet-copy"]'); await p.waitForTimeout(500);
+  const copied = await p.evaluate(() => document.querySelector('.modal textarea')?.value || document.querySelector('#toast')?.textContent || '');
+  check('home exercise sheet: copy text', copied.length > 10, copied.slice(0, 60).replace(/\n/g, ' / '));
+  await p.evaluate(() => document.querySelector('.modal')?.remove());
   const missing = await p.evaluate('[...(globalThis.__i18nMissing || [])]');
   check('no missing English strings', !missing.length, missing.slice(0, 8).join(' | '));
   // quiz: nerve and action questions

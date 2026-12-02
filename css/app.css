@@ -421,3 +421,18 @@ dl.facts dd { margin: 0; user-select: text; -webkit-user-select: text; }
 
 /* Text only for screen readers (VoiceOver / TalkBack). */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Home-exercise sheet: hidden on screen, the only thing printed. */
+#print-sheet { display: none; }
+@media print {
+  body > *:not(#print-sheet) { display: none !important; }
+  html, body { overflow: visible !important; height: auto !important; background: #fff !important; }
+  #print-sheet { display: block; color: #000; font: 12pt/1.5 system-ui, -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  #print-sheet h1 { font-size: 18pt; margin: 0; }
+  #print-sheet h2 { font-size: 13pt; margin: 14pt 0 4pt; }
+  #print-sheet h2 small { font-weight: 400; color: #444; font-size: 10pt; }
+  #print-sheet section { break-inside: avoid; }
+  #print-sheet ol { margin: 0 0 4pt 18pt; padding: 0; }
+  #print-sheet .ps-date, #print-sheet .ps-foot { color: #444; font-size: 10pt; }
+  #print-sheet .ps-dose { margin: 4pt 0; }
+}
