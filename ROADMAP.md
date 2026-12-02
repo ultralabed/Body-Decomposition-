@@ -36,6 +36,7 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 - 53 training exercises (scapular depression added 2026-12-02; 46 animated; the 6 face / jaw / breathing / hand / foot ones added 2026-12-02 pulse the working muscles, the Shaker head lift moves); muscles used, how-to steps, common mistakes, 191 YouTube videos playing inline (banded side step, adductor ball squeeze and finger-band videos added 2026-12-02).
 - Muscle "Train" view: movements it takes part in, exercises that train it, synergists, antagonists, and 32 stretches (steps, cautions, 114 videos) matched to the muscle.
 - Every exercise has an easier and a harder version (data/src/progressions, merged into data/guides.json), shown in the how-to and on the home exercise sheet.
+- Palpable bony landmarks (2026-12-02): 33 main bones carry 102 landmarks (`data/src/landmarks.json` → `data/landmarks.json`, checked by `tools/02-build-data.mjs`), each with its name in both languages, one sentence on how to find it, and buttons for the muscles, tendons and ligaments attached there. Shown on a bone's card under "Bony landmarks you can feel".
 - Compare: when exactly two different structures are selected, the info panel shows a side-by-side table (muscles: origin, insertion, action, nerve, blood supply; others: summary and key points). "Compare with another" on a card turns on multi-select.
 - Links to one exercise or stretch: `#ex=<id>` / `#st=<id>` (plus `lang`), from a "Share a link" button on each; hidden in the Claude card. Fix on the way: on desktop the start-up code opened Layers after a shared link, hiding the linked card.
 - Home exercise sheet (Tools): exercises and stretches added from their cards; print view (`#print-sheet`, print-only CSS) and copy as text. Printing is hidden in the Claude card, which cannot print; copy works there.
@@ -49,17 +50,15 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 
 1. [ ] **Videos still missing** (searched twice on 2026-12-02, nothing suitable): Chinese single-arm bench press and standing single-arm shoulder press (current zh videos are two-arm / kneeling / kettlebell); Chinese adductor ball squeeze; Chinese videos for wrist curl, reverse wrist curl (only a Cantonese 6-exercise compilation, `seTU7Ojr28U`, skipped), isometric neck extension and side-bend, cross-body shoulder stretch and open-book stretch; Shaker head lift (no Taiwan video found). Try again later or accept English only.
 2. [ ] **Performance on real phones** (owner needed): headless measurements (`node tools/test/perf.mjs`): default view 834 draw calls / 1.0 M triangles, every layer on 1,136 / 1.35 M; the app only redraws when something changes. Since 2026-12-02 the picture is drawn at pixel ratio 1 instead of 2 while the camera moves and sharp again 0.2 s after it stops; headless Chromium cannot show whether this helps. If phones still stutter while rotating, next steps: merge the meshes of hidden layers out of the scene, or merge small parts per layer into fewer draw calls (keeping picking per part).
-
-
-
-
-3. [ ] **Bony landmarks to palpate**: for the main bones, list the landmarks a therapist palpates (text in both languages) and link each to the muscles attached there.
+3. [ ] **Show a landmark on the model**: a tap on a landmark could put a dot on the bone where it is (needs a 3D point per landmark: pick the closest vertex by hand or from the attachment maps in `js/attach.js`).
+4. [ ] **More bones with landmarks**: vertebrae (C7 spinous process, T-spine, L4–L5 level from the iliac crest), ribs, carpals besides scaphoid / pisiform / hamate / trapezium, the skull bones not yet covered.
 
 ## Known limits
 
 - All 219 muscles appear in at least one of the 53 exercises (scapular depression, added 2026-12-02, covers subclavius).
 - Flaky smoke check found and fixed (2026-12-02): "lower resolution only while moving" failed when one frame took longer than the 0.2 s settle time (slow headless rendering, and slow phones), so the camera counted as still. The camera now counts as moving if it changed at any time since the previous frame.
 - One more intermittent smoke failure on 2026-12-02 08:05 (16 checks passed, then a click timed out, so it was in the quiz part; 6 reruns passed). Its locator was not kept. Always run `node tools/test/smoke.mjs 2>&1 | grep -E 'FAIL|passed'` so the failing line is kept.
+- Landmarks: the model has no patellar ligament, so the tibial tuberosity and the apex of the patella list no attachment; Lister's tubercle, the ulnar styloid and the anatomical snuffbox list none either. On the cuboid only tibialis posterior is listed (flexor hallucis brevis left out). The text was written by AI from standard palpation textbooks and has not been checked by a therapist.
 - Quiz "which movement" only knows the 29 joint movements, so it covers 76 muscles; "which nerve" covers every muscle with a nerve tag (219).
 
 ## Waiting for the owner

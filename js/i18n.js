@@ -203,6 +203,8 @@ const EN = {
   // stretches
   '怎麼伸展它（點一下看步驟）': 'How to stretch it (tap for steps)',
   '伸展清單裡沒有專門伸展它的動作。': 'The stretch list has nothing aimed at it.',
+  '可以摸到的骨頭標記（觸診）': 'Bony landmarks you can feel (palpation)',
+  '接在這裡：': 'Attached here:',
   '這個伸展還沒有教學內容。': 'There is no how-to for this stretch yet.',
   '注意': 'Caution',
   // quiz: nerve and action questions

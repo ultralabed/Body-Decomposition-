@@ -205,6 +205,14 @@ try {
   const cmp = await p.evaluate(() => ({ cols: document.querySelectorAll('.compare thead th').length, rows: document.querySelectorAll('.compare tbody tr').length, head: [...document.querySelectorAll('.compare thead th')].map((x) => x.childNodes[0]?.textContent || '').join(' | ') }));
   check('compare two muscles side by side', cmp.cols === 3 && cmp.rows === 5, `${cmp.head} (${cmp.rows} rows)`);
   await p.shot('desktop-en-compare');
+  // a bone's card lists palpable landmarks; a chip jumps to an attached muscle
+  await p.evaluate(() => { const b = window.__bd; const bone = b.app.parts.find((x) => x.key === 'scapula'); b.select([bone.id]); });
+  await p.evaluate(() => document.querySelector('#selbar [data-act="info"]')?.click());
+  await p.waitForSelector('.landmark .chip', { timeout: 10000 }).catch(() => {});
+  const lm = await p.evaluate(() => ({ n: document.querySelectorAll('.landmark').length, first: document.querySelector('.landmark b')?.textContent || '', chip: document.querySelector('.landmark .chip')?.textContent || '' }));
+  await p.evaluate(() => document.querySelector('.landmark .chip')?.click()); await p.waitForTimeout(400);
+  const jumped = await p.evaluate(() => window.__bd.selectedParts().map((x) => x.sys));
+  check('bone card: palpable landmarks link to muscles', lm.n >= 2 && jumped.length > 0 && jumped.every((x) => x === 'muscle' || x === 'tendon'), `${lm.n} landmarks, first "${lm.first}", chip "${lm.chip}" -> ${jumped.join(',')}`);
   check('no errors on desktop', !p.errors.length, p.errors.slice(0, 3).join(' | '));
 
   // a link to one exercise opens it directly

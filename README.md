@@ -46,6 +46,7 @@ the model files unless the page comes from a small server like the one above.)
 | Selection tools | Hide, fade, isolate, fade the rest, multi-select, undo, show everything |
 | Info card | Name in both languages, plain summary, origin, insertion, action, innervation, blood supply, clinical note, spoken English name, personal notes |
 | Compare | Select two structures (or tap "Compare with another") to see origin, insertion, action, nerve and blood supply side by side |
+| Bony landmarks | A bone's card lists the landmarks you can feel through the skin (102 on 33 main bones: ASIS, greater trochanter, acromion, medial epicondyle, malleoli…), how to find each one, and buttons for the muscles attached there |
 | Origin / insertion maps | Paints the bone where the muscle attaches: red for origin, blue for insertion |
 | Search | English or Chinese, for example `biceps` or 「二頭」; an empty search box lists the last 8 structures, exercises and stretches you opened |
 | Regions | 12 quick jumps (shoulder, elbow, back, hip, knee, ankle…), with an option to show only that region |
@@ -84,6 +85,7 @@ data/text-zh.json     Chinese descriptions (built from data/src)
 data/text-en.json     English descriptions (built from data/src/en)
 data/guides.json      exercise how-to text and YouTube links (built from data/src/guides)
 data/stretches.json   stretch how-to text and YouTube links (built from data/src/stretches)
+data/landmarks.json   palpable bony landmarks (built from data/src/landmarks.json)
 data/src/*.json       source files for the Chinese descriptions
 data/src/en/*.json    source files for the English descriptions
 models/*.glb          compressed 3D models (skeleton, muscles, everything else; extra = ligaments, joint cartilage and nerves)

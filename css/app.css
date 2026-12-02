@@ -449,3 +449,10 @@ dl.facts dd { margin: 0; user-select: text; -webkit-user-select: text; }
   #print-sheet .ps-date, #print-sheet .ps-foot { color: #444; font-size: 10pt; }
   #print-sheet .ps-dose { margin: 4pt 0; }
 }
+
+/* palpable bony landmarks on a bone's card */
+.landmarks { display: grid; gap: 8px; }
+.landmark { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.landmark small { color: var(--dim); }
+.landmark p { margin: 4px 0 6px; }
+.landmark .chips { align-items: center; }

@@ -849,6 +849,26 @@ function videoList(videos) {
   return order.map(([c, title]) => group(c, title)).join('');
 }
 
+// ---- palpable bony landmarks (data/landmarks.json, loaded the first time a bone is opened)
+let landmarks = null, landmarksFailed = false;
+function loadLandmarks() {
+  if (landmarks || landmarksFailed) return;
+  fetch('data/landmarks.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((d) => { landmarks = d; if (tab === 'info') render(); })
+    .catch(() => { landmarksFailed = true; });
+}
+function landmarkHtml(key) {
+  loadLandmarks();
+  const list = landmarks?.[key];
+  if (!list?.length) return '';
+  const lang = getLang();
+  return `<div class="h3">${t('可以摸到的骨頭標記（觸診）')}</div><div class="landmarks">` + list.map((x) => `<div class="landmark">
+      <b>${esc(lang === 'en' ? x.en : x.zh)}</b> <small>${esc(lang === 'en' ? x.zh : x.en)}</small>
+      <p>${esc(x.how[lang] || x.how.zh)}</p>
+      ${x.attach.length ? `<div class="chips"><span class="fine">${t('接在這裡：')}</span>${x.attach.map((k) => `<button class="chip" data-act="tree-go" data-key="${esc(k)}">${esc(keyName(k))}</button>`).join('')}</div>` : ''}
+    </div>`).join('') + '</div>';
+}
+
 // ---- stretches (data/stretches.json, loaded the first time it is needed)
 let stretches = null, stretchesFailed = false, openStretch = null;
 function loadStretches() {
@@ -1057,6 +1077,7 @@ function aboutHtml() {
     ${isSoft(p) ? `<button class="btn wide attach-btn" data-act="attach" aria-pressed="${mode === 'attach'}">${icon('pin')}${mode === 'attach' ? t('關閉起止點') : t('在骨頭上看起點／止點')}</button>${mode === 'attach' ? attachLegend() : ''}` : ''}
     ${isSoft(p) ? relatedHtml(p) : ''}
     ${p.info.np?.length ? suppliesHtml(p) : ''}
+    ${p.sys === 'bone' ? landmarkHtml(key) : ''}
     ${tx.d ? `<div class="note">${esc(tx.d)}</div>` : ''}
     ${tx.c ? `<div class="note"><b>${t('臨床重點')}　</b>${esc(tx.c)}</div>` : ''}
     <div class="grid2" style="margin:10px 0">${actions}</div>

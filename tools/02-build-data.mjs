@@ -167,6 +167,22 @@ if (fs.existsSync(stretchDir)) {
   console.log(`${Object.keys(out).length} stretches, ${Object.values(out).reduce((n, g) => n + g.videos.length, 0)} videos`);
 }
 
+// Palpable bony landmarks: data/src/landmarks.json -> data/landmarks.json
+const landmarkFile = path.join(src, 'landmarks.json');
+if (fs.existsSync(landmarkFile)) {
+  const out = {};
+  for (const [bone, list] of Object.entries(readJson(landmarkFile))) {
+    if (!info[bone] || info[bone].sys !== 'bone') { problems.push(`landmarks: ${bone} is not a bone`); continue; }
+    out[bone] = list.map((x) => {
+      const attach = (x.attach || []).filter((k) => { const ok = info[k] && ['muscle', 'tendon'].includes(info[k].sys); if (!ok) problems.push(`landmark ${bone} / ${x.en}: unknown ${k}`); return ok; });
+      if (!(x.zh && x.en && x.how?.zh && x.how?.en)) problems.push(`landmark ${bone} / ${x.en}: missing text`);
+      return { zh: x.zh, en: x.en, how: x.how, attach };
+    });
+  }
+  fs.writeFileSync(path.join(root, 'data', 'landmarks.json'), JSON.stringify(out));
+  console.log(`${Object.keys(out).length} bones with ${Object.values(out).reduce((n, l) => n + l.length, 0)} palpable landmarks`);
+}
+
 const count = {};
 for (const p of parts) count[info[p.key].sys] = (count[info[p.key].sys] || 0) + 1;
 console.log(`${parts.length} meshes, ${Object.keys(info).length} structures`, count);
