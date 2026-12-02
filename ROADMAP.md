@@ -51,9 +51,11 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 
 1. [ ] **Videos still missing** (searched three times on 2026-12-02; the third search added a Chinese inner-thigh video for the adductor squeeze, `xnIkMu6R_tg`, and a physiotherapist's thoracic-rotation video for the open-book stretch, `a4TlFx5WNrc`): Chinese single-arm bench press and standing single-arm shoulder press (current zh videos are two-arm / kneeling / kettlebell); Chinese videos for wrist curl, reverse wrist curl (only a Cantonese 6-exercise compilation, `seTU7Ojr28U`, skipped), isometric neck extension and side-bend, cross-body shoulder stretch; Shaker head lift (no Taiwan video found). Accept English only unless the owner wants the Cantonese one.
 2. [ ] **Performance on real phones** (owner needed): headless measurements (`node tools/test/perf.mjs`): default view 834 draw calls / 1.0 M triangles, every layer on 1,136 / 1.35 M; the app only redraws when something changes. Since 2026-12-02 the picture is drawn at pixel ratio 1 instead of 2 while the camera moves and sharp again 0.2 s after it stops; headless Chromium cannot show whether this helps. If phones still stutter while rotating, next steps: merge the meshes of hidden layers out of the scene, or merge small parts per layer into fewer draw calls (keeping picking per part).
-3. [ ] **Ask the owner** whether the landmark text and tours are useful before adding more (e.g. tours for the pelvis floor or the TMJ).
+3. [ ] **Asked the owner** (2026-12-02 12:10) whether the landmark text and tours are useful before adding more (e.g. tours for the pelvic floor or the TMJ), and whether to add the Cantonese wrist-curl video; no answer yet.
 
 ## Known limits
+
+- Content fixed on the owner's word (2026-12-02): iliacus root levels L2–L3 → L2–L4; humeral head of flexor carpi ulnaris C7–C8 → C7–T1 (now matches the ulnar head); piriformis figure-4 stretch described with abduction instead of adduction. Flexor digitorum superficialis was left at C7–T1 (both heads already agree, the common textbook version; some books give C8–T1). Root tags (`rt`) follow automatically, so L4 now lights iliacus and T1 the humeral head of flexor carpi ulnaris.
 
 - All 219 muscles appear in at least one of the 53 exercises (scapular depression, added 2026-12-02, covers subclavius).
 - Flaky smoke check found and fixed (2026-12-02): "lower resolution only while moving" failed when one frame took longer than the 0.2 s settle time (slow headless rendering, and slow phones), so the camera counted as still. The camera now counts as moving if it changed at any time since the previous frame.
@@ -65,10 +67,5 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 
 ## Waiting for the owner
 
-- **Possible content errors** found while translating, not changed yet:
-  iliacus root levels (text says L2–L3, many textbooks L2–L4);
-  humeral head of flexor carpi ulnaris (C7–C8 vs C8–T1);
-  radial head of flexor digitorum superficialis (C7–T1 vs C8–T1);
-  piriformis stretch described as hip flexion **adduction** + external rotation (the figure-4 stretch is usually described with abduction).
 - **Old branches** can be deleted on GitHub (all merged into `main`): `claude/3d-anatomy-layers-p1keq1`, `gh-pages`, `always-visible-exit`, `exercise-motion`, `ligaments-nerves`.
 - **Real phone test** and a look at a few YouTube videos (they were picked from titles; nobody has watched them).
