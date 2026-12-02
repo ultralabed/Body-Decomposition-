@@ -200,6 +200,11 @@ const EN = {
   '這個動作還沒有教學內容。': 'There is no how-to for this exercise yet.',
   '還沒有挑到合適的影片，可以用下面的按鈕自己搜尋。': 'No suitable video picked yet. Use the button below to search yourself.',
   '影片是別人拍的 YouTube 內容，從搜尋結果挑選，不代表本站立場；影片可能被作者下架。': 'The videos are third-party YouTube content picked from search results; they do not represent this site and may be taken down by their owners.',
+  // stretches
+  '怎麼伸展它（點一下看步驟）': 'How to stretch it (tap for steps)',
+  '伸展清單裡沒有專門伸展它的動作。': 'The stretch list has nothing aimed at it.',
+  '這個伸展還沒有教學內容。': 'There is no how-to for this stretch yet.',
+  '注意': 'Caution',
   // quiz
   '這個範圍的題目太少，換一個範圍試試': 'Too few structures in this range. Try another one.',
   '選好範圍就開始。答錯沒關係，答完會告訴你正確答案在哪裡。': 'Choose what to practise and start. Wrong answers are fine: you are shown the right one each time.',

@@ -5,7 +5,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import * as core from './core.js';
 import { app, on, NORMAL, GHOST, HIDDEN } from './core.js';
-import { GROUPS, PEEL, SYS, LAYER, REGION, REGION_ORDER, REGIONS, MUSCLE_GROUPS, MOTIONS, OPPOSITE, NERVES, ROOTS, EXERCISES, EXERCISE_CATS } from './catalog.js';
+import { GROUPS, PEEL, SYS, LAYER, REGION, REGION_ORDER, REGIONS, MUSCLE_GROUPS, MOTIONS, OPPOSITE, NERVES, ROOTS, EXERCISES, EXERCISE_CATS, STRETCHES } from './catalog.js';
 import * as motion from './motion.js';
 import * as attach from './attach.js';
 import { createQuiz } from './quiz.js';
@@ -710,7 +710,18 @@ function guideHtml(ex) {
   const g = guides[ex.id];
   if (!g) return `<p class="hint">${t('這個動作還沒有教學內容。')}</p>` + searchBtn;
   const li = (list) => list.map((x) => `<li>${esc(x)}</li>`).join('');
-  const canEmbed = !window.claude; // the Claude viewer cannot embed other sites
+  return `<div class="h3">${t('怎麼做')}</div><ol class="steps">${li(g.steps[lang] || g.steps.zh)}</ol>
+    <div class="h3">${t('常見錯誤')}</div><ul class="steps">${li(g.mistakes[lang] || g.mistakes.zh)}</ul>
+    <div class="h3">${t('教學影片')}</div>
+    ${g.videos.length ? videoList(g.videos) : `<p class="hint">${t('還沒有挑到合適的影片，可以用下面的按鈕自己搜尋。')}</p>`}
+    <div style="margin-top:10px">${searchBtn}</div>
+    <p class="fine">${t('影片是別人拍的 YouTube 內容，從搜尋結果挑選，不代表本站立場；影片可能被作者下架。')}</p>`;
+}
+// YouTube videos grouped by language (current language first). A tapped
+// video plays inline, except in the Claude viewer, which cannot embed sites.
+function videoList(videos) {
+  const lang = getLang();
+  const canEmbed = !window.claude;
   const row = (v) => {
     const id = videoId(v.url);
     if (canEmbed && openVideo === id) {
@@ -721,14 +732,38 @@ function guideHtml(ex) {
       ? `<button class="video-row" data-act="video" data-id="${id}">${icon('play')}<span>${esc(v.title)}</span></button>`
       : `<a class="video-row" href="${esc(v.url)}" target="_blank" rel="noopener">${icon('play')}<span>${esc(v.title)}</span></a>`;
   };
-  const group = (code, title) => { const vs = g.videos.filter((v) => v.lang === code); return vs.length ? `<div class="tree-sub" style="padding-left:0">${title}</div>${vs.map(row).join('')}` : ''; };
+  const group = (code, title) => { const vs = videos.filter((v) => v.lang === code); return vs.length ? `<div class="tree-sub" style="padding-left:0">${title}</div>${vs.map(row).join('')}` : ''; };
   const order = lang === 'en' ? [['en', t('英文影片')], ['zh', t('中文影片')]] : [['zh', t('中文影片')], ['en', t('英文影片')]];
-  return `<div class="h3">${t('怎麼做')}</div><ol class="steps">${li(g.steps[lang] || g.steps.zh)}</ol>
-    <div class="h3">${t('常見錯誤')}</div><ul class="steps">${li(g.mistakes[lang] || g.mistakes.zh)}</ul>
-    <div class="h3">${t('教學影片')}</div>
-    ${g.videos.length ? order.map(([c, title]) => group(c, title)).join('') : `<p class="hint">${t('還沒有挑到合適的影片，可以用下面的按鈕自己搜尋。')}</p>`}
-    <div style="margin-top:10px">${searchBtn}</div>
-    <p class="fine">${t('影片是別人拍的 YouTube 內容，從搜尋結果挑選，不代表本站立場；影片可能被作者下架。')}</p>`;
+  return order.map(([c, title]) => group(c, title)).join('');
+}
+
+// ---- stretches (data/stretches.json, loaded the first time it is needed)
+let stretches = null, stretchesFailed = false, openStretch = null;
+function loadStretches() {
+  if (stretches || stretchesFailed) return;
+  fetch('data/stretches.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+    .then((d) => { stretches = d; if (tab === 'info') render(); })
+    .catch(() => { stretchesFailed = true; if (tab === 'info') render(); });
+}
+const stretchesFor = (keys) => STRETCHES.filter((st) => st.targets.some((spec) => { const re = new RegExp(spec); return keys.some((k) => re.test(k)); }));
+function stretchHtml(list) {
+  if (!list.length) return `<p class="hint">${t('伸展清單裡沒有專門伸展它的動作。')}</p>`;
+  loadStretches();
+  const lang = getLang(), other = lang === 'en' ? 0 : 1;
+  return list.map((st) => {
+    const open = openStretch === st.id, d = stretches?.[st.id];
+    let body = '';
+    if (open) {
+      const li = (xs) => xs.map((x) => `<li>${esc(x)}</li>`).join('');
+      const search = `https://www.youtube.com/results?search_query=${encodeURIComponent(L(st.name).replace(/（.*?）|\(.*?\)/g, '') + (lang === 'en' ? ' how to' : ' 伸展 教學'))}`;
+      body = !d ? `<p class="hint">${stretchesFailed ? t('教學內容載入失敗，請檢查網路。') : stretches ? t('這個伸展還沒有教學內容。') : t('正在載入教學…')}</p>`
+        : `<ol class="steps">${li(d.steps[lang] || d.steps.zh)}</ol>
+          <div class="note"><b>${t('注意')}　</b>${(d.caution[lang] || d.caution.zh).map(esc).join(' ')}</div>
+          ${d.videos.length ? videoList(d.videos) : ''}
+          <a class="btn wide" href="${search}" target="_blank" rel="noopener" style="margin-bottom:8px">${icon('search')}${t('在 YouTube 搜尋更多影片')}</a>`;
+    }
+    return `<div class="stretch${open ? ' open' : ''}"><button class="card-btn" data-act="stretch" data-id="${st.id}" aria-expanded="${open}"><b>${esc(L(st.name))}</b><em>${esc(st.name[other])}</em></button>${body}</div>`;
+  }).join('');
 }
 function exerciseCard(ex, role) {
   const other = getLang() === 'en' ? 0 : 1;
@@ -850,6 +885,8 @@ function trainHtml(sel) {
     ${stab ? `<div class="h3">${t('這些動作裡它負責穩定')}</div>${stab}` : ''}
     ${partners.syn.length ? `<div class="h3">${t('一起出力的夥伴（協同肌）')}</div><div class="chips">${list(partners.syn)}</div>` : ''}
     ${partners.ant.length ? `<div class="h3">${t('做相反動作的對手（拮抗肌）')}</div><div class="chips">${list(partners.ant)}</div>` : ''}
+    <div class="h3">${t('怎麼伸展它（點一下看步驟）')}</div>
+    ${stretchHtml(stretchesFor(keys))}
     <p class="fine">${t('訓練動作是一般性的參考，不是個人化的運動處方。有傷或疼痛時請先給專業人員評估。')}</p>`;
 }
 
@@ -1153,6 +1190,7 @@ const actions = {
   'ex-side': (el) => { exSide = el.dataset.v; startExercise(activeExercise); },
   'ex-view': (el) => { exView = el.dataset.v; openVideo = null; render(); },
   video: (el) => { openVideo = el.dataset.id; render(); },
+  stretch: (el) => { openStretch = openStretch === el.dataset.id ? null : el.dataset.id; openVideo = null; render(); },
   'ex-focus': () => { exFocus = !exFocus; core.refresh(); render(); },
   'ex-exit': exitMode,
   'ex-muscle': (el) => { const p = app.byId.get(el.dataset.id); const both = activeExercise?.both; setMode('normal'); spotlight(both ? app.byKey.get(p.key) : [p]); openTab('info'); },

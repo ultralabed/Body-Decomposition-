@@ -33,18 +33,17 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 - Groups: 32 functional muscle groups, 8 ligament groups, 33 nerves (drawn in yellow), spinal roots C1–S5.
 - 29 animated joint movements with prime movers, helpers and antagonists.
 - 46 training exercises, all animated; muscles used, how-to steps, common mistakes, 168 YouTube videos (92 en / 76 zh) playing inline.
-- Muscle "Train" view: movements it takes part in, exercises that train it, synergists, antagonists.
+- Muscle "Train" view: movements it takes part in, exercises that train it, synergists, antagonists, and 32 stretches (steps, cautions, videos) matched to the muscle.
 - Quiz: name it / find it, ranges, best score, "my misses".
 - `tools/test/smoke.mjs` end-to-end test; `tools/build-card.py` card builder.
 
 ## To do (top = next)
 
-1. [ ] **Stretching**: add "how to stretch it" for the main muscles to the Train view (steps + cautions, both languages), with a few videos from real search results.
-2. [ ] **Quiz: more question types**: "which nerve supplies…?" and "which muscle does … (action)?" using the existing nerve tags and movement table.
-3. [ ] **Exercise videos that do not match exactly**: single-arm bench press (zh video is two-arm), single-arm shoulder press (zh: kneeling / kettlebell), banded side step and adductor ball squeeze (no video yet); five exercises have no Chinese video (wrist curl, reverse wrist curl, finger spread, isometric neck extension, isometric neck side-bend). Search again.
-4. [ ] **Performance check**: 1,136 meshes means about 1,100 draw calls; measure in the headless browser and consider merging hidden/static groups if frame time is high. Real-phone testing is still needed (owner).
-5. [ ] **Muscles without any exercise** (71, mostly face, hyoid and small spinal muscles): decide whether a few simple ones are worth adding (e.g. jaw, chin tuck variants).
-6. [ ] **Accessibility pass**: keyboard focus order in panels, labels on icon buttons, colour contrast in light theme.
+1. [ ] **Quiz: more question types**: "which nerve supplies…?" and "which muscle does … (action)?" using the existing nerve tags and movement table.
+2. [ ] **Exercise videos that do not match exactly**: single-arm bench press (zh video is two-arm), single-arm shoulder press (zh: kneeling / kettlebell), banded side step and adductor ball squeeze (no video yet); five exercises have no Chinese video (wrist curl, reverse wrist curl, finger spread, isometric neck extension, isometric neck side-bend). Search again.
+3. [ ] **Performance check**: 1,136 meshes means about 1,100 draw calls; measure in the headless browser and consider merging hidden/static groups if frame time is high. Real-phone testing is still needed (owner).
+4. [ ] **Muscles without any exercise** (71, mostly face, hyoid and small spinal muscles): decide whether a few simple ones are worth adding (e.g. jaw, chin tuck variants).
+5. [ ] **Accessibility pass**: keyboard focus order in panels, labels on icon buttons, colour contrast in light theme.
 
 ## Waiting for the owner
 

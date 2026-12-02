@@ -469,3 +469,42 @@ const ANIM = {
   'neck-side': { iso: true, steps: [] },
 };
 for (const ex of EXERCISES) ex.anim = ANIM[ex.id] || null;
+
+// Stretches. `targets` are regular expressions on the English muscle name;
+// the how-to text and videos live in data/stretches.json (built from
+// data/src/stretches/*.json by tools/02-build-data.mjs).
+const ST = (id, zh, en, targets) => ({ id, name: [zh, en], targets });
+export const STRETCHES = [
+  ST('upper-trap', '上斜方肌伸展', 'Upper trapezius stretch', ['descending part of trapezius']),
+  ST('levator', '提肩胛肌伸展', 'Levator scapulae stretch', ['levator scapulae']),
+  ST('scalene', '斜角肌伸展', 'Scalene stretch', ['scalenus']),
+  ST('scm', '胸鎖乳突肌伸展', 'Sternocleidomastoid stretch', ['sternocleidomastoid']),
+  ST('suboccipital', '枕下肌伸展（收下巴點頭）', 'Suboccipital stretch (chin-tuck nod)', ['rectus capitis posterior', 'obliquus capitis']),
+  ST('neck-ext', '頸後肌伸展（低頭）', 'Neck extensor stretch (chin to chest)', ['splenius', 'semispinalis capitis', 'semispinalis cervicis']),
+  ST('pec-major', '門框胸大肌伸展', 'Doorway pectoralis major stretch', ['pectoralis major']),
+  ST('pec-minor', '胸小肌伸展', 'Pectoralis minor stretch', ['pectoralis minor']),
+  ST('lat', '背闊肌伸展', 'Latissimus dorsi stretch', ['latissimus dorsi', 'teres major']),
+  ST('sleeper', '睡姿伸展（肩後側）', 'Sleeper stretch (back of the shoulder)', ['infraspinatus', 'teres minor']),
+  ST('cross-body', '手臂橫過胸前伸展', 'Cross-body shoulder stretch', ['spinal part of deltoid', 'infraspinatus', 'teres minor']),
+  ST('subscap', '肩內旋肌伸展（門框外旋）', 'Shoulder internal rotator stretch', ['subscapularis']),
+  ST('rhomboid', '上背伸展（抱樹式）', 'Upper back stretch (hug a tree)', ['rhomboid', 'transverse part of trapezius']),
+  ST('biceps', '肱二頭肌伸展', 'Biceps stretch', ['biceps brachii', 'brachialis']),
+  ST('triceps', '肱三頭肌伸展（過頭）', 'Overhead triceps stretch', ['triceps brachii']),
+  ST('wrist-flex', '前臂屈肌伸展', 'Wrist flexor stretch', ['flexor carpi', 'palmaris longus', 'flexor digitorum (superficialis|profundus)', 'pronator teres']),
+  ST('wrist-ext', '前臂伸肌伸展', 'Wrist extensor stretch', ['extensor carpi', '^extensor digitorum$', 'brachioradialis']),
+  ST('lower-back', '下背伸展（抱膝／嬰兒式）', "Lower back stretch (knees to chest / child's pose)", ['iliocostalis', 'longissimus thoracis', 'multifidus']),
+  ST('ql', '腰方肌與側腹伸展（站姿側彎）', 'Quadratus lumborum and side stretch', ['quadratus lumborum', 'external oblique', 'internal oblique']),
+  ST('open-book', '胸椎旋轉伸展（開書式）', 'Thoracic rotation stretch (open book)', ['rotator', 'external oblique', 'internal oblique']),
+  ST('abs', '腹肌伸展（眼鏡蛇式）', 'Abdominal stretch (cobra)', ['rectus abdominis']),
+  ST('hip-flexor', '跪姿髖屈肌伸展', 'Kneeling hip flexor stretch', ['^iliacus$', 'psoas major', 'rectus femoris']),
+  ST('quad', '站姿股四頭肌伸展', 'Standing quadriceps stretch', ['rectus femoris', 'vastus']),
+  ST('hamstring', '膕旁肌伸展', 'Hamstring stretch', ['biceps femoris', 'semitendinosus', 'semimembranosus']),
+  ST('adductor', '大腿內側伸展（蝴蝶式／側弓步）', 'Adductor stretch (butterfly / side lunge)', ['^adductor (longus|brevis|magnus)$', 'gracilis', 'pectineus']),
+  ST('glute', '臀大肌伸展（抱膝到對側肩）', 'Gluteus maximus stretch (knee to opposite shoulder)', ['gluteus maximus']),
+  ST('piriformis', '梨狀肌伸展（4 字形）', 'Piriformis stretch (figure 4)', ['piriformis', 'obturator internus', 'gemellus', 'quadratus femoris']),
+  ST('lateral-hip', '臀中肌與闊筋膜張肌伸展', 'Gluteus medius and TFL stretch', ['gluteus medius', 'gluteus minimus', 'tensor fasciae latae', 'iliotibial tract']),
+  ST('calf', '小腿伸展（膝蓋伸直）', 'Calf stretch (straight knee)', ['gastrocnemius', 'plantaris']),
+  ST('soleus', '比目魚肌伸展（膝蓋微彎）', 'Soleus stretch (bent knee)', ['soleus']),
+  ST('shin', '脛前肌伸展', 'Shin (tibialis anterior) stretch', ['tibialis anterior', 'extensor digitorum longus', 'extensor hallucis longus']),
+  ST('foot', '足底伸展', 'Plantar (sole of the foot) stretch', ['flexor digitorum brevis', 'abductor hallucis', 'flexor hallucis brevis']),
+];

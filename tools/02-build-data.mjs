@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NERVES, ROOTS, EXERCISES } from '../js/catalog.js';
+import { NERVES, ROOTS, EXERCISES, STRETCHES } from '../js/catalog.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = path.join(root, 'data', 'src');
@@ -134,6 +134,24 @@ if (fs.existsSync(guideDir)) {
   for (const x of EXERCISES) if (!guides[x.id]) problems.push(`exercise ${x.id}: no guide`);
   fs.writeFileSync(path.join(root, 'data', 'guides.json'), JSON.stringify(guides));
   console.log(`${Object.keys(guides).length} exercise guides, ${Object.values(guides).reduce((n, g) => n + g.videos.length, 0)} videos`);
+}
+
+// Stretch how-to text and YouTube links: data/src/stretches/*.json -> data/stretches.json
+const stretchDir = path.join(src, 'stretches');
+if (fs.existsSync(stretchDir)) {
+  const out = {};
+  for (const f of fs.readdirSync(stretchDir).sort()) {
+    if (!f.endsWith('.json')) continue;
+    for (const [id, g] of Object.entries(readJson(path.join(stretchDir, f)))) {
+      if (!STRETCHES.some((x) => x.id === id)) { problems.push(`stretch ${id}: not in STRETCHES`); continue; }
+      const videos = (g.videos || []).filter((v) => /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(v.url || '') && v.title && ['zh', 'en'].includes(v.lang))
+        .map((v) => ({ url: v.url, title: v.title.replace(/\s*-\s*YouTube\s*$/, '').trim(), lang: v.lang }));
+      out[id] = { steps: g.steps, caution: g.caution, videos };
+    }
+  }
+  for (const x of STRETCHES) if (!out[x.id]) problems.push(`stretch ${x.id}: no how-to`);
+  fs.writeFileSync(path.join(root, 'data', 'stretches.json'), JSON.stringify(out));
+  console.log(`${Object.keys(out).length} stretches, ${Object.values(out).reduce((n, g) => n + g.videos.length, 0)} videos`);
 }
 
 const count = {};

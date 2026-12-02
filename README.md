@@ -54,7 +54,7 @@ the model files unless the page comes from a small server like the one above.)
 | Joint movements | 29 animated movements (shoulder, elbow, wrist, hip, knee, ankle, trunk, neck, squat) that highlight prime movers (gold), helpers (teal) and antagonists (violet) and give the normal range of motion |
 | Training exercises | 46 exercises in four groups (my training, lower body, upper body, core and neck): main movers in gold, helpers in teal, stabilisers in blue |
 | How-to and videos | Every exercise has step-by-step instructions, common mistakes, and YouTube tutorials in English and Chinese that play inside the page, plus a button to search YouTube for more |
-| Movements and training for a muscle | Tap a muscle, then **Train**: the joint movements it takes part in, the exercises that train it most directly, the ones that also work it, and its synergists and antagonists |
+| Movements and training for a muscle | Tap a muscle, then **Train**: the joint movements it takes part in, the exercises that train it most directly, the ones that also work it, and its synergists and antagonists, and how to stretch it (32 stretches with steps, cautions and videos) |
 | Quiz | "Name it" and "Find it on the model" questions, a choice of range, a saved best score, and a "My misses" list that brings back what you got wrong |
 | Section plane | Cut the body open left–right, top–bottom or front–back |
 | Exploded view | Spread all the parts apart |
@@ -81,6 +81,7 @@ data/anatomy.json     basic facts for every structure (built from data/src)
 data/text-zh.json     Chinese descriptions (built from data/src)
 data/text-en.json     English descriptions (built from data/src/en)
 data/guides.json      exercise how-to text and YouTube links (built from data/src/guides)
+data/stretches.json   stretch how-to text and YouTube links (built from data/src/stretches)
 data/src/*.json       source files for the Chinese descriptions
 data/src/en/*.json    source files for the English descriptions
 models/*.glb          compressed 3D models (skeleton, muscles, everything else; extra = ligaments, joint cartilage and nerves)

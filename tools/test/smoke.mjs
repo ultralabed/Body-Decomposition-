@@ -88,6 +88,17 @@ try {
     const videos = Object.values(guides).reduce((s, g) => s + (g.videos?.length || 0), 0);
     return { n: EXERCISES.length, videos, bad };
   });
+  const stretchData = await p.evaluate(async () => {
+    const { STRETCHES } = await import('./js/catalog.js');
+    const res = await fetch('data/stretches.json'); if (!res.ok) return { n: STRETCHES.length, bad: ['data/stretches.json missing'] };
+    const d = await res.json(); const keys = [...__bd.app.byKey.keys()]; const bad = [];
+    for (const st of STRETCHES) {
+      if (!st.targets.every((sp) => keys.some((k) => new RegExp(sp).test(k)))) bad.push(st.id + ' target not found');
+      if (!d[st.id]?.steps?.zh?.length || !d[st.id]?.steps?.en?.length) bad.push(st.id + ' no how-to');
+    }
+    return { n: STRETCHES.length, videos: Object.values(d).reduce((s, g) => s + g.videos.length, 0), bad };
+  });
+  check('every stretch has targets and a how-to', !stretchData.bad.length, `${stretchData.n} stretches, ${stretchData.videos ?? 0} videos${stretchData.bad.length ? '; ' + stretchData.bad.slice(0, 6).join(', ') : ''}`);
   check('every exercise has muscles and a how-to', !exercises.bad.length, `${exercises.n} exercises, ${exercises.videos} videos${exercises.bad.length ? '; ' + exercises.bad.join(', ') : ''}`);
 
   const tools = await p.evaluate(() => {
@@ -106,6 +117,10 @@ try {
   await p.click('#selbar [data-act="train"]'); await p.waitForTimeout(300);
   const train = await p.evaluate(() => ({ title: document.querySelector('#sheet-body .info h3')?.textContent, direct: document.querySelectorAll('#sheet-body .card-btn.role-prime').length }));
   check('Train view lists exercises for a muscle', train.direct > 0, `${train.title}: ${train.direct} direct exercises`);
+  await p.click('#sheet-body [data-act="stretch"]'); await p.waitForTimeout(700);
+  const stretch = await p.evaluate(() => ({ name: document.querySelector('.stretch.open b')?.textContent, steps: document.querySelectorAll('.stretch.open ol.steps li').length }));
+  check('Train view opens a stretch with steps', stretch.steps >= 3, `${stretch.name}: ${stretch.steps} steps`);
+  await p.shot('desktop-en-stretch');
   await p.click('#sheet-body .card-btn[data-act="exercise"]'); await p.waitForTimeout(900);
   await p.click('[data-act="ex-view"][data-v="guide"]'); await p.waitForTimeout(500);
   const guide = await p.evaluate(() => ({ steps: document.querySelectorAll('ol.steps li').length, videos: document.querySelectorAll('.video-row').length }));
