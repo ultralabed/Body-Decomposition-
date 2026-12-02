@@ -173,6 +173,17 @@ try {
   await m.tap('#selbar [data-act="train"]'); await m.waitForTimeout(300);
   check('phone: Train view opens', await m.evaluate(() => document.querySelectorAll('#sheet-body .card-btn').length > 0));
   await m.shot('phone-zh-train');
+  // While the camera moves the picture is drawn at a lower resolution, then sharp again.
+  const dpr = await m.evaluate(async () => {
+    const b = window.__bd, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const still = b.pixelRatioNow();
+    const end = performance.now() + 400;
+    while (performance.now() < end) { b.app.controls.dispatchEvent({ type: 'change' }); await new Promise((r) => requestAnimationFrame(r)); }
+    const moving = b.pixelRatioNow();
+    await wait(600);
+    return { still, moving, after: b.pixelRatioNow() };
+  });
+  check('phone: lower resolution only while moving', dpr.still === 2 && dpr.moving === 1 && dpr.after === 2, JSON.stringify(dpr));
   check('no errors on phone', !m.errors.length, m.errors.slice(0, 3).join(' | '));
 } catch (err) {
   check('test run finished', false, err.message.split('\n')[0]);

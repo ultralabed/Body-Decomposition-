@@ -118,7 +118,7 @@ export function groupOf(p) {
 export function init(canvasEl, labelEl) {
   canvas = canvasEl; labelLayer = labelEl;
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(FULL_DPR);
   renderer.localClippingEnabled = true;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -149,7 +149,7 @@ export function init(canvasEl, labelEl) {
   controls.maxDistance = 9;
   controls.zoomToCursor = true;
   controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
-  controls.addEventListener('change', requestRender);
+  controls.addEventListener('change', () => { lastCamMove = performance.now(); requestRender(); });
 
   Object.assign(app, { renderer, scene, camera, controls, canvas });
 
@@ -193,11 +193,25 @@ function applyInsets() {
 }
 
 let lastT = 0;
+// While the camera moves (drag, pinch, fly-to) draw at a lower resolution
+// on high-density screens, then redraw sharp once it has been still for a
+// moment. A still picture is never affected.
+const FULL_DPR = Math.min(window.devicePixelRatio || 1, 2);
+const MOVING_DPR = FULL_DPR > 1.25 ? 1 : FULL_DPR;
+const SETTLE_MS = 220;
+let lastCamMove = -1e9;
+export const pixelRatioNow = () => renderer.getPixelRatio();
+function pickPixelRatio(now) {
+  const want = now - lastCamMove < SETTLE_MS ? MOVING_DPR : FULL_DPR;
+  if (renderer.getPixelRatio() !== want) { renderer.setPixelRatio(want); needsRender = true; }
+}
+
 function frame(t) {
   const dt = Math.min(0.05, (t - lastT) / 1000 || 0.016); lastT = t;
   for (const fn of frameHooks) fn(dt, t);
   if (flight) stepFlight(t);
   controls.update();
+  pickPixelRatio(performance.now());
   if (needsRender) {
     needsRender = false;
     renderer.render(scene, camera);
@@ -639,6 +653,7 @@ function stepFlight(now) {
   const k = ease(t);
   camera.position.lerpVectors(flight.p0, flight.p1, k);
   controls.target.lerpVectors(flight.t0, flight.t1, k);
+  lastCamMove = now;
   requestRender();
   if (t >= 1) flight = null;
 }

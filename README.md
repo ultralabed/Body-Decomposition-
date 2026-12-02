@@ -94,6 +94,7 @@ sw.js                 offline cache
 
 ```bash
 node tools/test/smoke.mjs          # end-to-end check in headless Chromium (needs Playwright)
+node tools/test/perf.mjs           # draw calls, triangles and frame time for a few views
 ```
 
 Work notes, the to-do list and the rules for contributors are in [ROADMAP.md](ROADMAP.md).

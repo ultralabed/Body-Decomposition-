@@ -36,12 +36,12 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 - 46 training exercises, all animated; muscles used, how-to steps, common mistakes, 168 YouTube videos (92 en / 76 zh) playing inline.
 - Muscle "Train" view: movements it takes part in, exercises that train it, synergists, antagonists, and 32 stretches (steps, cautions, videos) matched to the muscle.
 - Quiz: name it / find it / which nerve / which movement / mix, ranges, best score, "my misses".
-- `tools/test/smoke.mjs` end-to-end test; `tools/build-card.py` card builder.
+- `tools/test/smoke.mjs` end-to-end test; `tools/test/perf.mjs` performance probe; `tools/build-card.py` card builder.
 
 ## To do (top = next)
 
 1. [ ] **Exercise videos that do not match exactly**: single-arm bench press (zh video is two-arm), single-arm shoulder press (zh: kneeling / kettlebell), banded side step and adductor ball squeeze (no video yet); five exercises have no Chinese video (wrist curl, reverse wrist curl, finger spread, isometric neck extension, isometric neck side-bend); four stretches have no Chinese video (neck extensor, cross-body shoulder, internal rotator, open book). Search again.
-2. [ ] **Performance check**: 1,136 meshes means about 1,100 draw calls; measure in the headless browser and consider merging hidden/static groups if frame time is high. Real-phone testing is still needed (owner).
+2. [ ] **Performance on real phones** (owner needed): headless measurements (`node tools/test/perf.mjs`): default view 834 draw calls / 1.0 M triangles, every layer on 1,136 / 1.35 M; the app only redraws when something changes. Since 2026-12-02 the picture is drawn at pixel ratio 1 instead of 2 while the camera moves and sharp again 0.2 s after it stops; headless Chromium cannot show whether this helps. If phones still stutter while rotating, next steps: merge the meshes of hidden layers out of the scene, or merge small parts per layer into fewer draw calls (keeping picking per part).
 3. [ ] **Muscles without any exercise** (71, mostly face, hyoid and small spinal muscles): decide whether a few simple ones are worth adding (e.g. jaw, chin tuck variants).
 4. [ ] **Accessibility pass**: keyboard focus order in panels, labels on icon buttons, colour contrast in light theme.
 
