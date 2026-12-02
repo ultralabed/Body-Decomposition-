@@ -28,7 +28,7 @@ const AREAS = [
 const KINDS = [
   { id: 'name', name: ['看圖選名字', 'Name it'] }, { id: 'find', name: ['在模型上找', 'Find it'] },
   { id: 'nerve', name: ['神經支配', 'Nerve'] }, { id: 'action', name: ['負責動作', 'Action'] }, { id: 'mix', name: ['混合', 'Mixed'] },
-  { id: 'card', name: ['翻面字卡', 'Flashcards'] }, { id: 'landmark', name: ['骨頭標記', 'Landmarks'] },
+  { id: 'card', name: ['翻面字卡', 'Flashcards'] }, { id: 'landmark', name: ['骨頭標記', 'Landmarks'] }, { id: 'spot', name: ['點出標記', 'Tap the landmark'] },
 ];
 // Palpable bony landmarks (data/landmarks.json), loaded when that kind is chosen.
 let landmarks = null, landmarksLoading = false;
@@ -56,6 +56,7 @@ const canAsk = {
   action: (p) => p.sys === 'muscle' && primeOf(p.key).length > 0,
   card: () => true,
   landmark: (p) => p.sys === 'bone' && !!landmarks?.[p.key]?.length,
+  spot: (p) => p.sys === 'bone' && !!landmarks?.[p.key]?.length,
 };
 
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -73,7 +74,7 @@ export function createQuiz(api) {
     const missed = api.store.get('quizMissed', {});
     const keys = new Map();
     for (const p of app.parts) {
-      if (cfg.kind === 'landmark' ? (cfg.scope === 'missed' && !(p.key in missed)) : !sc.test(p, missed)) continue;
+      if (cfg.kind === 'landmark' || cfg.kind === 'spot' ? (cfg.scope === 'missed' && !(p.key in missed)) : !sc.test(p, missed)) continue;
       if (canAsk[cfg.kind] && !canAsk[cfg.kind](p)) continue;
       if (ar.regions && !ar.regions.includes(p.region)) continue;
       if (!keys.has(p.key) || p.side === 'R') keys.set(p.key, p);
@@ -128,6 +129,16 @@ export function createQuiz(api) {
       q.lm = list[i];
       q.pt = landmarkPoint(target, list[i].attach, list[i].near);
     }
+    if (kind === 'spot') {
+      // Show a landmark's name; the user taps the spot on the bone. Right when
+      // the tap is within 2.5 cm of the estimated point (a third of the bone's
+      // size on small bones such as the carpals).
+      const list = landmarks[target.key];
+      q.lm = list[Math.floor(Math.random() * list.length)];
+      q.pt = landmarkPoint(target, q.lm.attach, q.lm.near);
+      const size = target.box.getSize(new THREE.Vector3()).length();
+      q.radius = Math.min(0.025, Math.max(0.008, size / 3));
+    }
     if (kind === 'name') {
       const same = st.all.filter((p) => p.key !== target.key);
       const near = shuffle(same.filter((p) => p.region === target.region));
@@ -156,6 +167,7 @@ export function createQuiz(api) {
         if (softT) return soft ? { visible: true, opacity: 1, pickable: !q.answered } : hard ? { visible: true, opacity: 1, pickable: false } : { visible: false };
         return hard ? { visible: true, opacity: 1, pickable: !q.answered && p.sys === 'bone' } : { visible: false };
       }
+      if (q.kind === 'spot') return p === tg ? { visible: true, opacity: 1, pickable: !q.answered } : p.sys === 'skin' ? { visible: false } : { visible: p.sys === 'bone' || p.sys === 'joint' || p.sys === 'muscle', opacity: p.sys === 'muscle' ? 0.06 : 0.25, pickable: false };
       if (q.kind === 'landmark') return p === tg ? { visible: true, opacity: 1, pickable: false } : p.sys === 'skin' ? { visible: false } : { visible: p.sys === 'bone' || p.sys === 'joint' || p.sys === 'muscle', opacity: p.sys === 'muscle' ? 0.06 : 0.25, pickable: false };
       if (p.key === tg.key && (p === tg || !tg.side)) return { visible: true, opacity: 1, tint: q.answered ? GOOD : ASK, pickable: false };
       if (p.sys === 'skin') return { visible: false };
@@ -163,7 +175,12 @@ export function createQuiz(api) {
       if (tg.sys === 'bone') return hard ? { visible: true, opacity: 0.2, pickable: false } : { visible: false };
       return p.sys === tg.sys ? { visible: true, opacity: 0.16, pickable: false } : hard ? { visible: true, opacity: 0.12, pickable: false } : { visible: false };
     };
-    if (q.kind === 'landmark') setExtraLabels(q.pt ? [{ part: tg, at: q.pt.at, text: q.answered ? L([q.lm.zh, q.lm.en]) : '?', cls: 'lm' }] : []);
+    if (q.kind === 'spot') {
+      const marks = [];
+      if (q.answered && q.pt) marks.push({ part: tg, at: q.pt.at, text: L([q.lm.zh, q.lm.en]), cls: 'lm' });
+      if (q.answered && q.tapAt) marks.push({ part: tg, at: q.tapAt, text: t('你點的'), cls: q.correct ? 'good' : 'warn' });
+      setExtraLabels(marks);
+    } else if (q.kind === 'landmark') setExtraLabels(q.pt ? [{ part: tg, at: q.pt.at, text: q.answered ? L([q.lm.zh, q.lm.en]) : '?', cls: 'lm' }] : []);
     else setExtraLabels(q.answered ? [{ part: tg, cls: 'good' }] : []);
     refresh();
   }
@@ -179,6 +196,10 @@ export function createQuiz(api) {
     api.store.set('quizMissed', missed);
     applyOverlay();
     if (q.kind === 'find') focusParts([q.target], api.outwardDir([q.target]), { pad: 2.2 });
+    if (q.kind === 'spot' && q.pt && !q.tapAt) {
+      const front = viewDir('front'), dir = (q.pt.normal || front).clone().add(front.multiplyScalar(0.35)).normalize();
+      frameBox(new THREE.Box3().setFromCenterAndSize(q.pt.at.clone().add(q.target.mesh.position), new THREE.Vector3(0.16, 0.16, 0.16)), dir);
+    }
     api.rerender();
   }
 
@@ -196,7 +217,7 @@ export function createQuiz(api) {
   function html() {
     const seg = (name, list, cur) => `<div class="seg" style="margin-bottom:8px">${list.map((o) => `<button data-act="quiz-set" data-k="${name}" data-v="${o.id}" aria-pressed="${o.id === cur}">${esc(L(o.name))}</button>`).join('')}</div>`;
     if (st.phase === 'setup') {
-      if (cfg.kind === 'landmark' && !landmarks && !landmarksLoading) {
+      if ((cfg.kind === 'landmark' || cfg.kind === 'spot') && !landmarks && !landmarksLoading) {
         landmarksLoading = true;
         fetch('data/landmarks.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
           .then((d) => { landmarks = d; }).catch(() => { landmarks = {}; }).finally(() => { landmarksLoading = false; api.rerender(); });
@@ -207,7 +228,7 @@ export function createQuiz(api) {
         <div class="h3">${t('哪個部位')}</div>${seg('area', AREAS, cfg.area)}
         <div class="h3">${t('怎麼考')}</div>${seg('kind', KINDS, cfg.kind).replace('class="seg"', 'class="seg seg-3"')}
         <div class="h3">${t('幾題')}</div>${seg('n', [5, 10, 20].map((n) => ({ id: n, name: [n + ' 題', String(n)] })), cfg.n)}
-        ${cfg.kind === 'landmark' ? `<p class="hint">${t('骨頭標記測驗只考骨頭（「考什麼」只看「答錯過的」）。')}</p>` : ''}
+        ${cfg.kind === 'landmark' || cfg.kind === 'spot' ? `<p class="hint">${t('骨頭標記測驗只考骨頭（「考什麼」只看「答錯過的」）。')}</p>` : ''}
         <p class="hint" style="margin-top:10px">${t('這個範圍共有 {n} 個構造', { n: pool().length })}${best !== undefined ? '　·　' + t('你的最高紀錄 {n} 分', { n: best }) : ''}</p>
         <div class="cta"><button class="btn primary wide" data-act="quiz-start">${t('開始測驗')}</button></div>`;
     }
@@ -231,6 +252,14 @@ export function createQuiz(api) {
           <div class="cta"><div class="grid2"><button class="btn" data-act="quiz-know" data-v="0">${t('還不熟')}</button><button class="btn primary" data-act="quiz-know" data-v="1">${t('記得了')}</button></div></div>`
         : `<p class="hint">${soft ? t('先想想它的起點、止點、動作和神經，再翻面對答案。') : t('先想想它是什麼、在哪裡，再翻面對答案。')}</p>
           <div class="cta"><button class="btn primary wide" data-act="quiz-flip">${t('翻面看答案')}</button></div>`}`;
+    }
+    if (q.kind === 'spot') {
+      const cm = q.dist != null ? (q.dist * 100).toFixed(1) : null;
+      const verdict = q.correct ? t('答對了！') + (cm ? ' ' + t('離標記 {n} 公分', { n: cm }) : '')
+        : cm ? t('差了 {n} 公分，黃點才是它', { n: cm }) : t('黃點才是它');
+      return `${head}<div class="quiz-q">${t('請在骨頭上點出：{name}', { name: esc(L([q.lm.zh, q.lm.en])) })}<small>${esc(tg.name)}　·　${t('可以轉動、放大模型來找')}</small></div>
+        ${q.answered ? `<p class="hint" style="margin-top:8px">${esc(q.lm.how[getLang()] || q.lm.how.zh)}</p><div class="cta"><div class="feedback ${q.correct ? 'good' : 'bad'}">${esc(verdict)}</div><button class="btn primary wide" data-act="quiz-next">${st.i + 1 >= st.order.length ? t('看成績') : t('下一題')}</button></div>`
+          : `<button class="btn wide" data-act="quiz-skip">${t('不知道，看答案')}</button>`}`;
     }
     if (q.kind === 'landmark') {
       const verdict = q.correct ? t('答對了！') : t('答案是「{name}」', { name: L([q.lm.zh, q.lm.en]) });
@@ -282,9 +311,23 @@ export function createQuiz(api) {
     else if (name === 'quiz-review') { const key = el.dataset.key; stop(); api.leave(); api.spotlightKey(key); }
   }
 
-  function tap(part) {
+  function tap(part, point) {
     const q = st.q;
-    if (st.phase !== 'run' || !q || q.kind !== 'find' || q.answered || !part) return;
+    if (st.phase !== 'run' || !q || q.answered || !part) return;
+    if (q.kind === 'spot') {
+      if (part !== q.target || !point || !q.pt) return;
+      q.tapAt = point.clone().sub(part.mesh.position);
+      q.dist = q.tapAt.distanceTo(q.pt.at);
+      // A midline bone (jaw, sternum, skull…) has the landmark on both sides:
+      // the mirror image across the bone's middle counts too.
+      if (!part.side) {
+        const cx = (part.box.min.x + part.box.max.x) / 2;
+        q.dist = Math.min(q.dist, q.tapAt.distanceTo(q.pt.at.clone().setX(2 * cx - q.pt.at.x)));
+      }
+      answer(q.dist <= q.radius, null);
+      return;
+    }
+    if (q.kind !== 'find') return;
     answer(part.key === q.target.key, part);
   }
 

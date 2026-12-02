@@ -730,6 +730,14 @@ const labelPool = [];
 const projected = new THREE.Vector3();
 let extraLabels = []; // [{ part, text, cls, at? (a point instead of the part's centre) }]
 export function setExtraLabels(list) { extraLabels = list || []; requestRender(); }
+// Screen position (CSS pixels, relative to the page) of a point in model
+// coordinates; null when it is behind the camera. Used by the tests.
+export function toScreen(v) {
+  const q = v.clone().project(camera);
+  if (q.z > 1) return null;
+  const r = canvas.getBoundingClientRect();
+  return { x: r.left + (q.x + 1) / 2 * r.width, y: r.top + (1 - q.y) / 2 * r.height };
+}
 
 function updateLabels() {
   if (!labelLayer) return;

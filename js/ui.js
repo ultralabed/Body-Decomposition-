@@ -1547,8 +1547,8 @@ export function initUI() {
     leave: () => { mode = 'normal'; updateSelbar(); },
   });
 
-  on('tap', ({ part, shift }) => {
-    if (mode === 'quiz') { if (quiz.running()) quiz.tap(part); return; }
+  on('tap', ({ part, point, shift }) => {
+    if (mode === 'quiz') { if (quiz.running()) quiz.tap(part, point); return; }
     if (!part) { if (!app.state.multi) core.select([]); return; }
     if (app.state.multi || shift) core.toggleSelect(part.id);
     else core.select([part.id]);

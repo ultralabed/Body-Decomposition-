@@ -216,6 +216,29 @@ try {
   const lqa = await p.evaluate(() => ({ verdict: document.querySelector('.feedback')?.textContent || '', dot: [...document.querySelectorAll('.label3d[data-cls="lm"]')].find((x) => !x.hidden)?.textContent || '' }));
   check('quiz: bony landmarks', lq.opts === 4 && lq.dot === '?' && lqa.verdict && lqa.dot.length > 1, `"${lq.q}" dot "${lq.dot}" → ${lqa.verdict}; dot now "${lqa.dot}"`);
   await p.shot('desktop-en-quiz-landmark');
+  // quiz: tap the landmark on the bone
+  if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
+  if ((await p.getAttribute('[data-tab="quiz"]', 'aria-pressed')) !== 'true') { await p.click('[data-tab="quiz"]'); await p.waitForTimeout(200); }
+  await p.click('[data-act="quiz-set"][data-k="kind"][data-v="spot"]');
+  await p.click('[data-act="quiz-start"]'); await p.waitForTimeout(1000);
+  const sq = await p.evaluate(() => document.querySelector('.quiz-q')?.childNodes[0]?.textContent || '');
+  // Tap the asked bone (the only pickable one): try its vertices nearest the camera until one lands.
+  const spots = await p.evaluate(async () => {
+    const THREE = await import('./vendor/three.module.min.js'), b = window.__bd;
+    const bone = b.app.parts.find((x) => x.sys === 'bone' && x.mesh.visible && x.mesh.material.opacity === 1);
+    if (!bone) return [];
+    const a = bone.mesh.geometry.attributes.position.array, out = [], v = new THREE.Vector3();
+    for (let i = 0; i < a.length && out.length < 40; i += 3 * 97) { v.set(a[i], a[i + 1], a[i + 2]).add(bone.mesh.position); const s = b.toScreen(v); if (s && s.x > 0 && s.y > 0 && s.x < innerWidth && s.y < innerHeight) out.push(s); }
+    return out;
+  });
+  let sa = { verdict: '', marks: 0 };
+  for (const pt of spots) {
+    if (await p.isVisible('.feedback')) break;
+    await p.mouse.click(pt.x, pt.y); await p.waitForTimeout(250);
+    sa = await p.evaluate(() => ({ verdict: document.querySelector('.feedback')?.textContent || '', marks: [...document.querySelectorAll('.label3d')].filter((x) => !x.hidden && /lm|good|warn/.test(x.dataset.cls)).length }));
+  }
+  check('quiz: tap the landmark on the bone', /cm/.test(sa.verdict) && sa.marks === 2, `"${sq}" → ${sa.verdict} (${sa.marks} marks, ${spots.length} spots tried at most)`);
+  await p.shot('desktop-en-quiz-spot');
   if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
   // compare two structures
   await p.evaluate(() => { const b = window.__bd; const a1 = b.app.parts.find((x) => x.en === 'right supraspinatus'); const a2 = b.app.parts.find((x) => x.en === 'right infraspinatus muscle'); b.select([a1.id, a2.id]); });
