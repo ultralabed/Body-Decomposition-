@@ -176,7 +176,8 @@ if (fs.existsSync(landmarkFile)) {
     out[bone] = list.map((x) => {
       const attach = (x.attach || []).filter((k) => { const ok = info[k] && ['muscle', 'tendon'].includes(info[k].sys); if (!ok) problems.push(`landmark ${bone} / ${x.en}: unknown ${k}`); return ok; });
       if (!(x.zh && x.en && x.how?.zh && x.how?.en)) problems.push(`landmark ${bone} / ${x.en}: missing text`);
-      return { zh: x.zh, en: x.en, how: x.how, attach };
+      if (x.near && !['top', 'bottom', 'front', 'back', 'medial', 'lateral'].includes(x.near)) problems.push(`landmark ${bone} / ${x.en}: bad near ${x.near}`);
+      return { zh: x.zh, en: x.en, how: x.how, attach, ...(x.near ? { near: x.near } : {}) };
     });
   }
   fs.writeFileSync(path.join(root, 'data', 'landmarks.json'), JSON.stringify(out));

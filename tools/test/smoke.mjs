@@ -163,6 +163,13 @@ try {
     const poolText = await p.evaluate(() => document.querySelector('#sheet-body p.hint[style]')?.textContent || '');
     await p.click('[data-act="quiz-start"]'); await p.waitForTimeout(900);
     const q = await p.evaluate(() => ({ text: document.querySelector('.quiz-q')?.childNodes[0]?.textContent, opts: document.querySelectorAll('[data-act="quiz-opt"]').length }));
+    if (!q.opts) {
+      // Intermittent (seen twice): no answer buttons. Keep what the panel showed.
+      await p.waitForSelector('[data-act="quiz-opt"]', { timeout: 5000 }).catch(async () => {
+        const seen = await p.evaluate(() => `mode-exit ${!!document.querySelector('#mode-exit:not([hidden])')}; quiz tab ${document.querySelector('[data-tab="quiz"]')?.getAttribute('aria-pressed')}; toast "${document.querySelector('#toast')?.textContent || ''}"; panel "${(document.querySelector('#sheet-body')?.textContent || '').replace(/\s+/g, ' ').slice(0, 160)}"`);
+        throw new Error(`quiz ${kind}: no answer buttons. ${seen}; page errors: ${p.errors.join(' | ') || 'none'}`);
+      });
+    }
     await p.click('[data-act="quiz-opt"]'); await p.waitForTimeout(300);
     const verdict = await p.evaluate(() => document.querySelector('.feedback')?.textContent || '');
     check(`quiz: ${kind} questions`, q.opts === 4 && verdict.length > 0, `${poolText.trim()} | "${q.text}" → ${verdict}`);
@@ -210,6 +217,10 @@ try {
   await p.evaluate(() => document.querySelector('#selbar [data-act="info"]')?.click());
   await p.waitForSelector('.landmark .chip', { timeout: 10000 }).catch(() => {});
   const lm = await p.evaluate(() => ({ n: document.querySelectorAll('.landmark').length, first: document.querySelector('.landmark b')?.textContent || '', chip: document.querySelector('.landmark .chip')?.textContent || '' }));
+  await p.evaluate(() => document.querySelector('.landmark [data-act="landmark-show"]')?.click()); await p.waitForTimeout(900);
+  const dot = await p.evaluate(() => { const el = [...document.querySelectorAll('.label3d[data-cls="lm"]')].find((x) => !x.hidden); return el ? el.textContent : ''; });
+  check('bone card: a landmark is marked on the model', /acromion/i.test(dot), `label "${dot}"`);
+  await p.shot('desktop-en-landmark');
   await p.evaluate(() => document.querySelector('.landmark .chip')?.click()); await p.waitForTimeout(400);
   const jumped = await p.evaluate(() => window.__bd.selectedParts().map((x) => x.sys));
   check('bone card: palpable landmarks link to muscles', lm.n >= 2 && jumped.length > 0 && jumped.every((x) => x === 'muscle' || x === 'tendon'), `${lm.n} landmarks, first "${lm.first}", chip "${lm.chip}" -> ${jumped.join(',')}`);

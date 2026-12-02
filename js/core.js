@@ -728,7 +728,7 @@ export function applyCameraState(s, ms = 600) {
 
 const labelPool = [];
 const projected = new THREE.Vector3();
-let extraLabels = []; // [{ part, text, cls }]
+let extraLabels = []; // [{ part, text, cls, at? (a point instead of the part's centre) }]
 export function setExtraLabels(list) { extraLabels = list || []; requestRender(); }
 
 function updateLabels() {
@@ -753,7 +753,7 @@ function updateLabels() {
   labelPool.forEach((el, i) => {
     const it = items[i];
     if (!it) { el.hidden = true; return; }
-    projected.copy(it.part.center).add(it.part.mesh.position).project(camera);
+    projected.copy(it.at || it.part.center).add(it.part.mesh.position).project(camera);
     if (projected.z > 1) { el.hidden = true; return; }
     el.hidden = false;
     el.dataset.cls = it.cls || '';

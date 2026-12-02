@@ -122,3 +122,57 @@ export function clearAttachments() {
 }
 
 export const paintedBones = () => [...painted];
+
+// Where on a bone a landmark sits, estimated from the structures attached
+// there: the bone surface touched by the most of them (within REACH). The
+// answer is a vertex of the bone (geometry coordinates) and its normal, or
+// null when none of them comes close to this bone.
+// `near` ('top', 'bottom', 'front', 'back', 'medial', 'lateral') picks the
+// matching end of that surface: in this model a muscle and its tendon are one
+// piece, so the quadriceps, for example, touch the kneecap at both ends.
+// A midline bone (jaw, sternum, skull…) uses the right-side structures.
+const REACH = 0.006; // metres
+export function landmarkPoint(bone, keys, near) {
+  const side = bone.side || 'R';
+  const groups = keys.map((k) => (app.byKey.get(k) || []).filter((p) => !p.side || p.side === side)).filter((g) => g.length);
+  if (!groups.length) return null;
+  const a = bone.mesh.geometry.attributes.position.array, nrm = bone.mesh.geometry.attributes.normal.array;
+  const n = a.length / 3, hits = new Uint8Array(n), r2 = REACH * REACH;
+  const box = bone.box.clone().expandByScalar(REACH);
+  for (const g of groups) {
+    const { grid, pts } = buildGrid(g.filter((p) => p.box.intersectsBox(box)));
+    if (!pts.length) continue;
+    for (let v = 0; v < n; v++) {
+      const x = a[v * 3], y = a[v * 3 + 1], z = a[v * 3 + 2];
+      const cx = Math.floor(x / NEAR), cy = Math.floor(y / NEAR), cz = Math.floor(z / NEAR);
+      let hit = false;
+      for (let dx = -1; dx <= 1 && !hit; dx++) for (let dy = -1; dy <= 1 && !hit; dy++) for (let dz = -1; dz <= 1 && !hit; dz++) {
+        const cell = grid.get(`${cx + dx},${cy + dy},${cz + dz}`);
+        if (cell) for (const pi of cell) { const ex = pts[pi] - x, ey = pts[pi + 1] - y, ez = pts[pi + 2] - z; if (ex * ex + ey * ey + ez * ez < r2) { hit = true; break; } }
+      }
+      if (hit) hits[v]++;
+    }
+  }
+  let best = 0;
+  for (let v = 0; v < n; v++) if (hits[v] > best) best = hits[v];
+  if (!best) return null;
+  if (near) {
+    // Keep the vertices touched by at least half of the structures, then the
+    // 15 % of the bone's length nearest the hinted end.
+    // The body's right side is at -x, so "lateral" is -x on the right.
+    const axis = { top: [1, 1], bottom: [1, -1], front: [2, 1], back: [2, -1], medial: [0, side === 'R' ? 1 : -1], lateral: [0, side === 'R' ? -1 : 1] }[near];
+    const min = Math.ceil(best / 2);
+    let hi = -Infinity;
+    for (let v = 0; v < n; v++) if (hits[v] >= min) hi = Math.max(hi, a[v * 3 + axis[0]] * axis[1]);
+    const size = bone.box.max.getComponent(axis[0]) - bone.box.min.getComponent(axis[0]);
+    for (let v = 0; v < n; v++) hits[v] = hits[v] >= min && a[v * 3 + axis[0]] * axis[1] >= hi - 0.15 * size ? best : 0;
+  }
+  const c = new THREE.Vector3(), nm = new THREE.Vector3();
+  let m = 0;
+  for (let v = 0; v < n; v++) if (hits[v] === best) { c.x += a[v * 3]; c.y += a[v * 3 + 1]; c.z += a[v * 3 + 2]; nm.x += nrm[v * 3]; nm.y += nrm[v * 3 + 1]; nm.z += nrm[v * 3 + 2]; m++; }
+  c.divideScalar(m);
+  // Snap to the nearest of those vertices so the dot sits on the bone.
+  let pick = -1, pd = Infinity;
+  for (let v = 0; v < n; v++) if (hits[v] === best) { const d = (a[v * 3] - c.x) ** 2 + (a[v * 3 + 1] - c.y) ** 2 + (a[v * 3 + 2] - c.z) ** 2; if (d < pd) { pd = d; pick = v; } }
+  return { at: new THREE.Vector3(a[pick * 3], a[pick * 3 + 1], a[pick * 3 + 2]), normal: nm.lengthSq() ? nm.normalize() : null, count: best, of: groups.length };
+}

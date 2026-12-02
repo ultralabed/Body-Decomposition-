@@ -205,6 +205,9 @@ const EN = {
   '伸展清單裡沒有專門伸展它的動作。': 'The stretch list has nothing aimed at it.',
   '可以摸到的骨頭標記（觸診）': 'Bony landmarks you can feel (palpation)',
   '接在這裡：': 'Attached here:',
+  '在模型上標出位置': 'Mark it on the model',
+  '這個標記附近找不到接在它上面的構造，模型上標不出來。': 'Nothing attached to this landmark lies close enough to place it on the model.',
+  '已在模型上標出：{name}': 'Marked on the model: {name}',
   '這個伸展還沒有教學內容。': 'There is no how-to for this stretch yet.',
   '注意': 'Caution',
   // quiz: nerve and action questions

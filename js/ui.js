@@ -850,7 +850,7 @@ function videoList(videos) {
 }
 
 // ---- palpable bony landmarks (data/landmarks.json, loaded the first time a bone is opened)
-let landmarks = null, landmarksFailed = false;
+let landmarks = null, landmarksFailed = false, shownLandmark = null; // { bone, i }
 function loadLandmarks() {
   if (landmarks || landmarksFailed) return;
   fetch('data/landmarks.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
@@ -862,9 +862,10 @@ function landmarkHtml(key) {
   const list = landmarks?.[key];
   if (!list?.length) return '';
   const lang = getLang();
-  return `<div class="h3">${t('可以摸到的骨頭標記（觸診）')}</div><div class="landmarks">` + list.map((x) => `<div class="landmark">
+  return `<div class="h3">${t('可以摸到的骨頭標記（觸診）')}</div><div class="landmarks">` + list.map((x, i) => `<div class="landmark">
       <b>${esc(lang === 'en' ? x.en : x.zh)}</b> <small>${esc(lang === 'en' ? x.zh : x.en)}</small>
       <p>${esc(x.how[lang] || x.how.zh)}</p>
+      ${x.attach.length ? `<button class="btn" data-act="landmark-show" data-key="${esc(key)}" data-i="${i}" aria-pressed="${shownLandmark?.key === key && shownLandmark.i === i}">${icon('pin')}${t('在模型上標出位置')}</button>` : ''}
       ${x.attach.length ? `<div class="chips"><span class="fine">${t('接在這裡：')}</span>${x.attach.map((k) => `<button class="chip" data-act="tree-go" data-key="${esc(k)}">${esc(keyName(k))}</button>`).join('')}</div>` : ''}
     </div>`).join('') + '</div>';
 }
@@ -1314,6 +1315,22 @@ const actions = {
   'group-toggle': (el) => { if (mode !== 'normal') setMode('normal'); core.setGroup(el.dataset.id, { on: el.getAttribute('aria-checked') !== 'true' }); },
   side: (el) => { core.pushUndo(); app.state.side = el.dataset.v; core.refresh(); render(); },
   'tree-go': (el) => spotlightKey(el.dataset.key),
+  'landmark-show': (el) => {
+    const key = el.dataset.key, i = +el.dataset.i, x = landmarks?.[key]?.[i];
+    const bone = core.selectedParts().find((p) => p.key === key) || app.byKey.get(key)?.[0];
+    if (!x || !bone) return;
+    if (shownLandmark?.key === key && shownLandmark.i === i) { shownLandmark = null; core.setExtraLabels([]); render(); return; }
+    const pt = attach.landmarkPoint(bone, x.attach, x.near);
+    if (!pt) { announce(t('這個標記附近找不到接在它上面的構造，模型上標不出來。')); return; }
+    const name = getLang() === 'en' ? x.en : x.zh;
+    shownLandmark = { key, i, bone: bone.id };
+    core.setExtraLabels([{ part: bone, at: pt.at, text: name, cls: 'lm' }]);
+    // Look at the spot from outside the bone, a little from the front.
+    const dir = (pt.normal || core.viewDir('front')).clone().add(core.viewDir('front').multiplyScalar(0.35)).normalize();
+    core.frameBox(new THREE.Box3().setFromCenterAndSize(pt.at.clone().add(bone.mesh.position), new THREE.Vector3(0.14, 0.14, 0.14)), dir);
+    announce(t('已在模型上標出：{name}', { name }));
+    render();
+  },
   'tree-eye': (el) => {
     const parts = app.byKey.get(el.dataset.key) || [];
     const hidden = parts.every((p) => p.user === HIDDEN);
@@ -1538,6 +1555,7 @@ export function initUI() {
   });
   on('selection', () => {
     if (mode === 'attach') { attach.clearAttachments(); app.state.overlay = null; mode = 'normal'; core.refresh(); }
+    if (shownLandmark && !app.state.selection.has(shownLandmark.bone)) { shownLandmark = null; if (mode === 'normal') core.setExtraLabels([]); }
     updateSelbar();
     const sel = core.selectedParts();
     const selKeys = new Set(sel.map((p) => p.key));

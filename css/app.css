@@ -98,6 +98,7 @@ button:disabled { opacity: 0.38; cursor: default; }
 .label3d[data-flip] span { left: auto; right: 12px; }
 .label3d[data-cls="good"] i { box-shadow: 0 0 0 2px var(--good); }
 .label3d[data-cls="warn"] i { box-shadow: 0 0 0 2px var(--warn); }
+.label3d[data-cls="lm"] i { width: 12px; height: 12px; left: -6px; top: -6px; background: #ffd60a; box-shadow: 0 0 0 2px #000, 0 0 0 4px #ffd60a; }
 
 /* ---------- top: search ---------- */
 #top { position: fixed; z-index: 30; top: calc(10px + var(--safe-t)); left: 10px; right: 10px; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
@@ -456,3 +457,4 @@ dl.facts dd { margin: 0; user-select: text; -webkit-user-select: text; }
 .landmark small { color: var(--dim); }
 .landmark p { margin: 4px 0 6px; }
 .landmark .chips { align-items: center; }
+.landmark .btn { margin: 0 0 6px; }
