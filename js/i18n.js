@@ -220,6 +220,8 @@ const EN = {
   '動作示範與影片：{url}': 'Demonstrations and videos: {url}',
   '這是一般性的參考，請依照治療師給你的次數和強度做；有疼痛就停下來。': 'This is general guidance: follow the amount and intensity your therapist gives you, and stop if it hurts.',
   '次數／組數：': 'Reps / sets: ', '每天：': 'Per day: ',
+  // recent
+  '最近看過': 'Recently viewed', '清除紀錄': 'Clear history',
   // quiz
   '這個範圍的題目太少，換一個範圍試試': 'Too few structures in this range. Try another one.',
   '選好範圍就開始。答錯沒關係，答完會告訴你正確答案在哪裡。': 'Choose what to practise and start. Wrong answers are fine: you are shown the right one each time.',

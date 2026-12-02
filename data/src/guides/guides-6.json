@@ -1,0 +1,38 @@
+{
+  "scap-depress": {
+    "steps": {
+      "zh": [
+        "坐在穩固的椅子上（或兩個平行握把之間），雙手撐在臀部兩側，手臂伸直。",
+        "挺胸坐正，眼睛看前方，脖子放鬆。",
+        "雙手往下推，讓肩膀往下、遠離耳朵，臀部可微微離開椅面，手肘保持伸直不彎。",
+        "在最高點稍停一下，再慢慢放鬆，讓肩膀回到原位、臀部坐回椅子。",
+        "簡易版：只要坐著把肩胛骨輕輕往下、往後收即可，不必撐起身體。"
+      ],
+      "en": [
+        "Sit on a sturdy chair (or between two parallettes) with your hands beside your hips and arms straight.",
+        "Sit tall, look straight ahead, and keep your neck relaxed.",
+        "Push down through your hands so your shoulders move down, away from your ears, and your bottom lifts slightly; keep your elbows straight.",
+        "Pause briefly at the top, then slowly lower so your shoulders return and you sit back down.",
+        "Easier version: while seated, simply draw your shoulder blades down and back without lifting your body."
+      ]
+    },
+    "mistakes": {
+      "zh": [
+        "用彎手肘的方式把身體撐高——手肘要一直保持伸直，靠肩膀往下壓來抬起身體。",
+        "聳肩或縮脖子——想像把肩膀往下推、遠離耳朵，讓脖子拉長。",
+        "身體往前彎或駝背——保持挺胸坐正，動作慢慢做，不要用甩的。"
+      ],
+      "en": [
+        "Bending the elbows to push up — keep your elbows straight and lift by pressing the shoulders down.",
+        "Shrugging or sinking the neck — think of pushing your shoulders down, away from your ears, so your neck stays long.",
+        "Leaning forward or rounding the back — sit tall and move slowly without swinging."
+      ]
+    },
+    "videos": [
+      { "url": "https://www.youtube.com/watch?v=z_feKmLGbrc", "title": "Seated Scapular Depression", "lang": "en" },
+      { "url": "https://www.youtube.com/watch?v=3svgt1VKx4w", "title": "Seated Scapular Depression Elevation", "lang": "en" },
+      { "url": "https://www.youtube.com/watch?v=M-ukc_FHST4", "title": "【長安醫院居家復健輕鬆做】肩關節 (3-9) 坐姿肩胛下壓運動", "lang": "zh" },
+      { "url": "https://www.youtube.com/watch?v=9JwvGkuSjwM", "title": "五個肩胛骨穩定訓練｜by鄭宇劭物理治療師", "lang": "zh" }
+    ]
+  }
+}

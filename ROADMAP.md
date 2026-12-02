@@ -33,9 +33,10 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 - Info cards in Chinese and English for every structure: origin, insertion, action, innervation, blood supply, clinical note; origin/insertion painted on bone.
 - Groups: 32 functional muscle groups, 8 ligament groups, 33 nerves (drawn in yellow), spinal roots C1–S5.
 - 29 animated joint movements with prime movers, helpers and antagonists.
-- 52 training exercises (46 animated; the 6 face / jaw / breathing / hand / foot ones added 2026-12-02 pulse the working muscles, the Shaker head lift moves); muscles used, how-to steps, common mistakes, 191 YouTube videos playing inline (banded side step, adductor ball squeeze and finger-band videos added 2026-12-02).
+- 53 training exercises (scapular depression added 2026-12-02; 46 animated; the 6 face / jaw / breathing / hand / foot ones added 2026-12-02 pulse the working muscles, the Shaker head lift moves); muscles used, how-to steps, common mistakes, 191 YouTube videos playing inline (banded side step, adductor ball squeeze and finger-band videos added 2026-12-02).
 - Muscle "Train" view: movements it takes part in, exercises that train it, synergists, antagonists, and 32 stretches (steps, cautions, 114 videos) matched to the muscle.
 - Home exercise sheet (Tools): exercises and stretches added from their cards; print view (`#print-sheet`, print-only CSS) and copy as text. Printing is hidden in the Claude card, which cannot print; copy works there.
+- Empty search box lists the 8 structures looked at last (stored on the device; can be cleared).
 - Screen readers: selecting a structure is read out (name + one-line summary) through a single `#sr-status` live region; the panel itself is no longer a live region (it used to read the whole panel on every change).
 - Quiz: name it / find it / which nerve / which movement / mix, ranges, best score, "my misses".
 - `tools/test/smoke.mjs` end-to-end test; `tools/test/perf.mjs` performance probe; `tools/test/a11y.mjs` accessibility audit (0 findings since 2026-12-02: light-theme accent darkened to #0a6fb8 and warning colour to #8a5a00 for 4.5:1 text contrast); `tools/build-card.py` card builder.
@@ -45,12 +46,15 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 1. [ ] **Videos still missing** (searched twice on 2026-12-02, nothing suitable): Chinese single-arm bench press and standing single-arm shoulder press (current zh videos are two-arm / kneeling / kettlebell); Chinese adductor ball squeeze; Chinese videos for wrist curl, reverse wrist curl (only a Cantonese 6-exercise compilation, `seTU7Ojr28U`, skipped), isometric neck extension and side-bend, cross-body shoulder stretch and open-book stretch; Shaker head lift (no Taiwan video found). Try again later or accept English only.
 2. [ ] **Performance on real phones** (owner needed): headless measurements (`node tools/test/perf.mjs`): default view 834 draw calls / 1.0 M triangles, every layer on 1,136 / 1.35 M; the app only redraws when something changes. Since 2026-12-02 the picture is drawn at pixel ratio 1 instead of 2 while the camera moves and sharp again 0.2 s after it stops; headless Chromium cannot show whether this helps. If phones still stutter while rotating, next steps: merge the meshes of hidden layers out of the scene, or merge small parts per layer into fewer draw calls (keeping picking per part).
 
-3. [ ] **Subclavius**: the one muscle in no exercise; consider whether a shoulder-depression or clavicle-stability drill is worth adding.
+
+3. [ ] **Easier and harder versions of each exercise** (regressions / progressions): add one easier and one harder variation to every exercise how-to, both languages.
+4. [ ] **Recently viewed**: also list recently opened exercises and stretches, not only structures.
+5. [ ] **Install button**: on browsers that support it, offer "Add to home screen" (the app is already a PWA with an offline cache).
 
 ## Known limits
 
-- 218 of 219 muscles appear in at least one exercise; only subclavius is in none.
-- The smoke test failed once in four runs on 2026-12-02 (16/17) and passed the other three; the failing check was not recorded. If it happens again, note which check and look for a timing assumption.
+- All 219 muscles appear in at least one of the 53 exercises (scapular depression, added 2026-12-02, covers subclavius).
+- The smoke test has failed twice in about ten runs on 2026-12-02, each time passing on the next run; neither failure recorded which element it waited for. Since then a failed click reports its locator: if it happens again, note it here and look for a timing assumption.
 - Quiz "which movement" only knows the 29 joint movements, so it covers 76 muscles; "which nerve" covers every muscle with a nerve tag (219).
 
 ## Waiting for the owner

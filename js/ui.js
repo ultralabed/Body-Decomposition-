@@ -332,12 +332,28 @@ function buildSearchIndex() {
     tag: sysWord(parts[0]) + (parts[0].layer ? ' · ' + L(LAYER[parts[0].layer]) : ''),
   }));
 }
+// Structures looked at recently (newest first), shown when the search box is empty.
+const RECENT_MAX = 8;
+function rememberRecent(key) {
+  const list = store.get('recent', []).filter((k) => k !== key);
+  list.unshift(key);
+  store.set('recent', list.slice(0, RECENT_MAX));
+}
+const resRow = (e) => `<button class="res" data-key="${esc(e.key)}"><i class="dot" style="background:${e.color}"></i><span><b>${esc(keyName(e.key))}</b><small>${esc(keyAlt(e.key))}</small></span><span class="tag">${esc(e.tag)}</span></button>`;
+
 function setupSearch() {
   const input = $('#q'), results = $('#results'), clear = $('#q-clear');
   const run = () => {
     const raw = input.value.trim();
     clear.hidden = !raw;
-    if (!raw) { results.hidden = true; return; }
+    if (!raw) {
+      const recent = store.get('recent', []).map((k) => searchIndex.find((e) => e.key === k)).filter(Boolean);
+      if (!recent.length || document.activeElement !== input) { results.hidden = true; return; }
+      results.hidden = false;
+      results.innerHTML = `<div class="res-head">${t('最近看過')}</div>` + recent.map(resRow).join('') +
+        `<button class="res-clear" data-act="recent-clear">${t('清除紀錄')}</button>`;
+      return;
+    }
     const q = searchNorm(raw).replace(/^[左右]|^(left|right)\s+/, '') || searchNorm(raw);
     const scored = [];
     for (const e of searchIndex) {
@@ -353,7 +369,7 @@ function setupSearch() {
     scored.sort((a, b) => a[0] - b[0] || a[1].en.length - b[1].en.length);
     results.hidden = false;
     results.innerHTML = scored.length
-      ? scored.slice(0, 40).map(([, e]) => `<button class="res" data-key="${esc(e.key)}"><i class="dot" style="background:${e.color}"></i><span><b>${esc(keyName(e.key))}</b><small>${esc(keyAlt(e.key))}</small></span><span class="tag">${esc(e.tag)}</span></button>`).join('')
+      ? scored.slice(0, 40).map(([, e]) => resRow(e)).join('')
       : `<div class="res-empty">${t('找不到，換個字試試（例如「二頭」或 biceps）')}</div>`;
   };
   input.addEventListener('input', run);
@@ -364,6 +380,7 @@ function setupSearch() {
   });
   clear.addEventListener('click', () => { input.value = ''; run(); input.focus(); });
   results.addEventListener('click', (e) => {
+    if (e.target.closest('[data-act="recent-clear"]')) { store.set('recent', []); results.hidden = true; input.focus(); return; }
     const b = e.target.closest('.res'); if (!b) return;
     results.hidden = true; input.value = ''; clear.hidden = true; input.blur();
     spotlightKey(b.dataset.key);
@@ -1417,6 +1434,8 @@ export function initUI() {
     if (mode === 'attach') { attach.clearAttachments(); app.state.overlay = null; mode = 'normal'; core.refresh(); }
     updateSelbar();
     const sel = core.selectedParts();
+    const selKeys = new Set(sel.map((p) => p.key));
+    if (selKeys.size === 1) rememberRecent(sel[0].key);
     if (sel.length) {
       const s = selectionTitle(sel), kid = sel.length === 1 ? core.text(sel[0].key).kid : '';
       announce(t('已選：{name}', { name: s.name }) + (kid ? t('。') + kid : ''));

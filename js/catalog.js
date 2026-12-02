@@ -497,6 +497,11 @@ EXERCISES.push(
     ['dorsal interossei of foot', 'abductor hallucis', 'abductor digiti minimi of foot'],
     ['extensor digitorum brevis', 'extensor hallucis brevis', 'plantar interosseous of foot', 'flexor digiti minimi brevis of foot', 'opponens digiti minimi of foot', 'head of adductor hallucis', 'extensor hallucis longus'],
     [], []),
+  E('scap-depress', 'upper', true, ['肩胛下壓（坐姿撐起）', 'Scapular depression (seated press-up)'],
+    ['坐著雙手撐在身體兩旁，手臂打直往下推，讓肩膀離耳朵遠一點。', 'Sitting with your hands beside your hips and arms straight, push down so your shoulders move away from your ears.'], 'back',
+    ['ascending part of trapezius', 'pectoralis minor', 'latissimus dorsi'],
+    ['subclavius', 'abdominal part of pectoralis major', 'serratus anterior'],
+    ['triceps brachii', 'infraspinatus', 'subscapularis'], []),
   E('thumb', 'upper', true, ['拇指對指與外展', 'Thumb opposition and abduction'],
     ['用大拇指的指尖去碰每一根手指的指尖，圍成一個「O」；再套橡皮筋把大拇指往外推開。', 'Touch the tip of your thumb to each fingertip to make an "O"; then put a rubber band around the hand and push the thumb away from the palm.'], 'front',
     ['opponens pollicis', 'abductor pollicis brevis', 'flexor pollicis brevis'],
@@ -516,6 +521,7 @@ Object.assign(ANIM, {
   'rib-breath': { iso: true, steps: [] },
   'toe-spread': { iso: true, still: 'toes', steps: [] },
   thumb: { iso: true, still: 'fingers', steps: [A('elbow', 'flex', 90, 90)] },
+  'scap-depress': { iso: true, still: 'scapula', steps: [] },
 });
 for (const ex of EXERCISES) ex.anim = ANIM[ex.id] || null;
 

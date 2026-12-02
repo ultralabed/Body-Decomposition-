@@ -116,6 +116,10 @@ try {
   await pick(p, 'gluteus medius');
   await p.click('#selbar [data-act="train"]'); await p.waitForTimeout(300);
   const train = await p.evaluate(() => ({ title: document.querySelector('#sheet-body .info h3')?.textContent, direct: document.querySelectorAll('#sheet-body .card-btn.role-prime').length }));
+  await p.click('#q'); await p.waitForTimeout(250);
+  const recent = await p.evaluate(() => ({ head: document.querySelector('#results .res-head')?.textContent || '', first: document.querySelector('#results .res b')?.textContent || '' }));
+  check('search box lists recently viewed', /Recently viewed/.test(recent.head) && /Gluteus medius/i.test(recent.first), `${recent.head}: ${recent.first}`);
+  await p.keyboard.press('Escape');
   const spoken = await p.evaluate(() => document.querySelector('#sr-status')?.textContent || '');
   check('screen readers hear the selection', /Gluteus medius/.test(spoken), spoken.slice(0, 80));
   check('Train view lists exercises for a muscle', train.direct > 0, `${train.title}: ${train.direct} direct exercises`);
@@ -201,7 +205,8 @@ try {
   check('phone: lower resolution only while moving', dpr.still === 2 && dpr.moving === 1 && dpr.after === 2, JSON.stringify(dpr));
   check('no errors on phone', !m.errors.length, m.errors.slice(0, 3).join(' | '));
 } catch (err) {
-  check('test run finished', false, err.message.split('\n')[0]);
+  const where = (err.message.match(/waiting for (locator\([^\n]*\))/) || [])[1] || '';
+  check('test run finished', false, err.message.split('\n')[0] + (where ? ' ' + where : ''));
 } finally {
   await browser.close();
   server.close();

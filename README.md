@@ -46,13 +46,13 @@ the model files unless the page comes from a small server like the one above.)
 | Selection tools | Hide, fade, isolate, fade the rest, multi-select, undo, show everything |
 | Info card | Name in both languages, plain summary, origin, insertion, action, innervation, blood supply, clinical note, spoken English name, personal notes |
 | Origin / insertion maps | Paints the bone where the muscle attaches: red for origin, blue for insertion |
-| Search | English or Chinese, for example `biceps` or 「二頭」 |
+| Search | English or Chinese, for example `biceps` or 「二頭」; an empty search box lists the 8 structures you looked at last |
 | Regions | 12 quick jumps (shoulder, elbow, back, hip, knee, ankle…), with an option to show only that region |
 | Muscle groups | 32 functional groups (rotator cuff, core, quadriceps, hamstrings…) and 8 sets of ligaments (knee, ankle, hip, shoulder, elbow and wrist, spine, pelvis, retinacula) |
 | Nerves and roots | 33 peripheral nerves and the spinal roots C1–S5: tap one to light up every muscle it supplies (its myotome). For a nerve, its own path is drawn in yellow through those muscles |
 | Helpers and opponents | Each muscle card lists its synergists, its antagonists and the movements it produces, each with a play button |
 | Joint movements | 29 animated movements (shoulder, elbow, wrist, hip, knee, ankle, trunk, neck, squat) that highlight prime movers (gold), helpers (teal) and antagonists (violet) and give the normal range of motion |
-| Training exercises | 52 exercises in five groups (my training, lower body, upper body, core and neck, face jaw and swallowing — including facial palsy, TMJ and Shaker swallowing exercises): main movers in gold, helpers in teal, stabilisers in blue. 218 of the 219 muscles appear in at least one exercise |
+| Training exercises | 53 exercises in five groups (my training, lower body, upper body, core and neck, face jaw and swallowing — including facial palsy, TMJ and Shaker swallowing exercises): main movers in gold, helpers in teal, stabilisers in blue. Every one of the 219 muscles appears in at least one exercise |
 | Home exercise sheet | Add exercises and stretches to a sheet, then print it (steps, common mistakes, blank lines for reps and sets, a link back to the site) or copy it as text for a message |
 | How-to and videos | Every exercise has step-by-step instructions, common mistakes, and YouTube tutorials in English and Chinese that play inside the page, plus a button to search YouTube for more |
 | Movements and training for a muscle | Tap a muscle, then **Train**: the joint movements it takes part in, the exercises that train it most directly, the ones that also work it, and its synergists and antagonists, and how to stretch it (32 stretches with steps, cautions and videos) |
