@@ -133,6 +133,11 @@ try {
   const guide = await p.evaluate(() => ({ steps: document.querySelectorAll('ol.steps li').length, videos: document.querySelectorAll('.video-row').length, levels: document.querySelectorAll('.note.level').length }));
   check('exercise how-to, easier/harder versions and videos show', guide.steps >= 3 && guide.videos > 0 && guide.levels === 2, JSON.stringify(guide));
   await p.shot('desktop-en-guide');
+  await p.click('#q'); await p.waitForTimeout(250);
+  const recentEx = await p.evaluate(() => { const r = document.querySelector('#results .res'); return { ex: r?.dataset.ex || '', name: r?.querySelector('b')?.textContent || '' }; });
+  check('recently viewed includes exercises', !!recentEx.ex, `${recentEx.name} (${recentEx.ex})`);
+  await p.click('#results .res[data-ex]'); await p.waitForTimeout(800);
+  check('recently viewed exercise reopens', (await p.evaluate(() => document.querySelector('#sheet-body .info h3')?.textContent || '')) === recentEx.name);
   // home exercise sheet: add this exercise, then print view and copy text
   await p.click('[data-act="sheet-toggle"]'); await p.waitForTimeout(200);
   await p.evaluate(() => { window.print = () => { window.__printed = true; }; });
@@ -176,6 +181,12 @@ try {
     return { ok: false, info: 'nothing was cached' };
   });
   check('offline cache fills', sw.ok, sw.info);
+  await p.evaluate(() => { const e = new Event('beforeinstallprompt'); e.prompt = () => { window.__prompted = true; }; e.userChoice = Promise.resolve({ outcome: 'dismissed' }); window.dispatchEvent(e); });
+  if ((await p.getAttribute('[data-tab="tools"]', 'aria-pressed')) !== 'true') await p.click('[data-tab="tools"]');
+  await p.waitForTimeout(200);
+  const hasInstall = await p.isVisible('[data-act="install"]');
+  if (hasInstall) { await p.click('[data-act="install"]'); await p.waitForTimeout(200); }
+  check('install button shows and prompts', hasInstall && await p.evaluate('!!window.__prompted'));
   check('no errors on desktop', !p.errors.length, p.errors.slice(0, 3).join(' | '));
 
   // ---------- phone, Chinese: layout checks

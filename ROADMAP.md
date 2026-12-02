@@ -37,7 +37,8 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 - Muscle "Train" view: movements it takes part in, exercises that train it, synergists, antagonists, and 32 stretches (steps, cautions, 114 videos) matched to the muscle.
 - Every exercise has an easier and a harder version (data/src/progressions, merged into data/guides.json), shown in the how-to and on the home exercise sheet.
 - Home exercise sheet (Tools): exercises and stretches added from their cards; print view (`#print-sheet`, print-only CSS) and copy as text. Printing is hidden in the Claude card, which cannot print; copy works there.
-- Empty search box lists the 8 structures looked at last (stored on the device; can be cleared).
+- Empty search box lists the last 8 structures, exercises (`ex:<id>`) and stretches (`st:<id>`) opened (stored on the device; can be cleared).
+- Tools shows "Add to home screen" when the browser fires `beforeinstallprompt`, and written instructions on iPhone; hidden in the Claude card and when already installed.
 - Screen readers: selecting a structure is read out (name + one-line summary) through a single `#sr-status` live region; the panel itself is no longer a live region (it used to read the whole panel on every change).
 - Quiz: name it / find it / which nerve / which movement / mix, ranges, best score, "my misses".
 - `tools/test/smoke.mjs` end-to-end test; `tools/test/perf.mjs` performance probe; `tools/test/a11y.mjs` accessibility audit (0 findings since 2026-12-02: light-theme accent darkened to #0a6fb8 and warning colour to #8a5a00 for 4.5:1 text contrast); `tools/build-card.py` card builder.
@@ -48,8 +49,9 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 2. [ ] **Performance on real phones** (owner needed): headless measurements (`node tools/test/perf.mjs`): default view 834 draw calls / 1.0 M triangles, every layer on 1,136 / 1.35 M; the app only redraws when something changes. Since 2026-12-02 the picture is drawn at pixel ratio 1 instead of 2 while the camera moves and sharp again 0.2 s after it stops; headless Chromium cannot show whether this helps. If phones still stutter while rotating, next steps: merge the meshes of hidden layers out of the scene, or merge small parts per layer into fewer draw calls (keeping picking per part).
 
 
-3. [ ] **Recently viewed**: also list recently opened exercises and stretches, not only structures.
-4. [ ] **Install button**: on browsers that support it, offer "Add to home screen" (the app is already a PWA with an offline cache).
+
+3. [ ] **Compare two structures side by side** in the info panel (e.g. supraspinatus vs infraspinatus: origin, insertion, action, nerve) — a common study need.
+4. [ ] **Flashcard mode** for the "My misses" list: show name, flip to origin / insertion / action / nerve, mark known / not yet.
 
 ## Known limits
 

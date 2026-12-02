@@ -41,6 +41,20 @@ let quiz;
 // ---------------------------------------------------------------- basics
 
 let toastTimer;
+// "Add to home screen": browsers that support it fire beforeinstallprompt;
+// iPhone Safari does not, so there we show how to do it by hand.
+let installEvent = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; if (tab === 'tools') render(); });
+window.addEventListener('appinstalled', () => { installEvent = null; toast(t('已加到主畫面')); if (tab === 'tools') render(); });
+const standalone = () => window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function installHtml() {
+  if (window.claude || standalone()) return '';
+  if (installEvent) return `<button class="btn wide" data-act="install" style="margin-bottom:6px">${icon('bookmark')}${t('加到主畫面（可離線使用）')}</button>`;
+  if (isIOS()) return `<p class="hint">${t('想加到主畫面：在 Safari 按下方的「分享」，再選「加入主畫面」。加入後沒有網路也能打開。')}</p>`;
+  return '';
+}
+
 // Tell screen readers what just happened (the 3D view itself says nothing).
 const srStatus = $('#sr-status');
 let srTimer;
@@ -332,7 +346,8 @@ function buildSearchIndex() {
     tag: sysWord(parts[0]) + (parts[0].layer ? ' · ' + L(LAYER[parts[0].layer]) : ''),
   }));
 }
-// Structures looked at recently (newest first), shown when the search box is empty.
+// Things looked at recently (newest first), shown when the search box is
+// empty: structure keys, 'ex:<id>' for exercises and 'st:<id>' for stretches.
 const RECENT_MAX = 8;
 function rememberRecent(key) {
   const list = store.get('recent', []).filter((k) => k !== key);
@@ -340,6 +355,14 @@ function rememberRecent(key) {
   store.set('recent', list.slice(0, RECENT_MAX));
 }
 const resRow = (e) => `<button class="res" data-key="${esc(e.key)}"><i class="dot" style="background:${e.color}"></i><span><b>${esc(keyName(e.key))}</b><small>${esc(keyAlt(e.key))}</small></span><span class="tag">${esc(e.tag)}</span></button>`;
+function recentRow(entry) {
+  const m = /^(ex|st):(.+)$/.exec(entry);
+  if (!m) { const e = searchIndex.find((x) => x.key === entry); return e ? resRow(e) : ''; }
+  const def = m[1] === 'ex' ? EXERCISES.find((x) => x.id === m[2]) : STRETCHES.find((x) => x.id === m[2]);
+  if (!def) return '';
+  const other = getLang() === 'en' ? 0 : 1;
+  return `<button class="res" data-${m[1]}="${esc(m[2])}"><i class="dot" style="background:${m[1] === 'ex' ? 'var(--warn)' : '#36c5c0'}"></i><span><b>${esc(L(def.name))}</b><small>${esc(def.name[other])}</small></span><span class="tag">${m[1] === 'ex' ? t('訓練動作') : t('伸展')}</span></button>`;
+}
 
 function setupSearch() {
   const input = $('#q'), results = $('#results'), clear = $('#q-clear');
@@ -347,10 +370,10 @@ function setupSearch() {
     const raw = input.value.trim();
     clear.hidden = !raw;
     if (!raw) {
-      const recent = store.get('recent', []).map((k) => searchIndex.find((e) => e.key === k)).filter(Boolean);
+      const recent = store.get('recent', []).map(recentRow).filter(Boolean);
       if (!recent.length || document.activeElement !== input) { results.hidden = true; return; }
       results.hidden = false;
-      results.innerHTML = `<div class="res-head">${t('最近看過')}</div>` + recent.map(resRow).join('') +
+      results.innerHTML = `<div class="res-head">${t('最近看過')}</div>` + recent.join('') +
         `<button class="res-clear" data-act="recent-clear">${t('清除紀錄')}</button>`;
       return;
     }
@@ -382,6 +405,11 @@ function setupSearch() {
   results.addEventListener('click', (e) => {
     if (e.target.closest('[data-act="recent-clear"]')) { store.set('recent', []); results.hidden = true; input.focus(); return; }
     const b = e.target.closest('.res'); if (!b) return;
+    if (b.dataset.ex || b.dataset.st) {
+      results.hidden = true; input.blur();
+      if (b.dataset.ex) actions.exercise({ dataset: { id: b.dataset.ex } }); else actions['sheet-open-stretch']({ dataset: { id: b.dataset.st } });
+      return;
+    }
     results.hidden = true; input.value = ''; clear.hidden = true; input.blur();
     spotlightKey(b.dataset.key);
     toast(t('其他構造已變淡。按左邊的「全部顯示」可以恢復'));
@@ -679,6 +707,7 @@ function exerciseOverlay(p) {
   return null;
 }
 function startExercise(ex) {
+  rememberRecent('ex:' + ex.id);
   setMode('normal');
   mode = 'exercise';
   activeExercise = ex;
@@ -1157,6 +1186,7 @@ function toolsHtml() {
     ${notes.length ? `<div class="h3">${t('我寫過筆記的構造')}</div><div class="chips">${notes.map(([k]) => `<button class="chip" data-act="tree-go" data-key="${esc(k)}">${esc(keyName(k))}</button>`).join('')}</div>` : ''}
 
     <div class="h3">${t('其他')}</div>
+    ${installHtml()}
     <div class="grid2"><button class="btn" data-act="help">${icon('help')}${t('操作教學')}</button><button class="btn" data-act="about">${icon('info')}${t('關於與授權')}</button></div>`;
 }
 
@@ -1279,7 +1309,7 @@ const actions = {
   'ex-side': (el) => { exSide = el.dataset.v; startExercise(activeExercise); },
   'ex-view': (el) => { exView = el.dataset.v; openVideo = null; render(); },
   video: (el) => { openVideo = el.dataset.id; render(); },
-  stretch: (el) => { openStretch = openStretch === el.dataset.id ? null : el.dataset.id; openVideo = null; render(); },
+  stretch: (el) => { openStretch = openStretch === el.dataset.id ? null : el.dataset.id; if (openStretch) rememberRecent('st:' + openStretch); openVideo = null; render(); },
   'ex-focus': () => { exFocus = !exFocus; core.refresh(); render(); },
   'ex-exit': exitMode,
   'ex-muscle': (el) => { const p = app.byId.get(el.dataset.id); const both = activeExercise?.both; setMode('normal'); spotlight(both ? app.byKey.get(p.key) : [p]); openTab('info'); },
@@ -1343,6 +1373,12 @@ const actions = {
     const part = app.parts.find((p) => isSoft(p) && st.targets.some((sp) => new RegExp(sp).test(p.key)) && p.side !== 'L');
     if (!part) return;
     spotlight([part]); infoView = 'train'; openStretch = st.id; openTab('info');
+  },
+  install: async () => {
+    if (!installEvent) return;
+    installEvent.prompt();
+    try { await installEvent.userChoice; } catch { /* dismissed */ }
+    installEvent = null; render();
   },
   'save-view': () => {
     const views = savedViews();

@@ -46,7 +46,7 @@ the model files unless the page comes from a small server like the one above.)
 | Selection tools | Hide, fade, isolate, fade the rest, multi-select, undo, show everything |
 | Info card | Name in both languages, plain summary, origin, insertion, action, innervation, blood supply, clinical note, spoken English name, personal notes |
 | Origin / insertion maps | Paints the bone where the muscle attaches: red for origin, blue for insertion |
-| Search | English or Chinese, for example `biceps` or 「二頭」; an empty search box lists the 8 structures you looked at last |
+| Search | English or Chinese, for example `biceps` or 「二頭」; an empty search box lists the last 8 structures, exercises and stretches you opened |
 | Regions | 12 quick jumps (shoulder, elbow, back, hip, knee, ankle…), with an option to show only that region |
 | Muscle groups | 32 functional groups (rotator cuff, core, quadriceps, hamstrings…) and 8 sets of ligaments (knee, ankle, hip, shoulder, elbow and wrist, spine, pelvis, retinacula) |
 | Nerves and roots | 33 peripheral nerves and the spinal roots C1–S5: tap one to light up every muscle it supplies (its myotome). For a nerve, its own path is drawn in yellow through those muscles |
@@ -61,7 +61,7 @@ the model files unless the page comes from a small server like the one above.)
 | Exploded view | Spread all the parts apart |
 | X-ray mode | Make everything see-through |
 | Language | Switch between English and Traditional Chinese at any time; add `?lang=en` or `?lang=zh` to the address to force one |
-| More | Names on mouse hover, name labels, snapshots, share links, saved views, light / dark, auto-rotate, add to the phone home screen and use offline; screen readers hear the name and a one-line summary of what you select |
+| More | Names on mouse hover, name labels, snapshots, share links, saved views, light / dark, auto-rotate, an "Add to home screen" button where the browser supports it (instructions on iPhone), offline use; screen readers hear the name and a one-line summary of what you select |
 
 Keyboard (computer): `/` search, `H` hide, `T` fade, `I` isolate, `F` zoom in, `Ctrl+Z` undo, `Esc` clear the selection.
 
