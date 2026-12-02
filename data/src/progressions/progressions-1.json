@@ -1,0 +1,110 @@
+{
+  "bss": {
+    "easier": { "zh": "原地分腿蹲：後腳踩在地上不墊高，雙腳前後站開，身體直直往下蹲再站起。", "en": "Split squat: keep the back foot on the floor instead of on a bench, stand with feet apart front to back, and lower straight down and up." },
+    "harder": { "zh": "負重保加利亞分腿蹲：雙手各拿一個啞鈴，後腳放在椅子上做分腿蹲。", "en": "Weighted Bulgarian split squat: hold a dumbbell in each hand while doing the split squat with the back foot on a bench." }
+  },
+  "ohp": {
+    "easier": { "zh": "坐姿單手肩推：坐在有靠背的椅子上，用較輕的啞鈴往上推。", "en": "Seated single-arm press: sit on a bench with back support and press a lighter dumbbell overhead." },
+    "harder": { "zh": "單膝跪姿或單腳站立肩推：在較不穩的姿勢下把啞鈴往上推，同時保持身體不晃。", "en": "Half-kneeling or single-leg standing press: press the dumbbell overhead from a less stable position while keeping your body still." }
+  },
+  "sldl": {
+    "easier": { "zh": "扶牆或扶椅單腿硬舉：一手扶著支撐物，身體往前傾、後腳往後抬，再回到站姿。", "en": "Supported single-leg deadlift: hold a wall or chair with one hand, hinge forward as the back leg lifts, then stand back up." },
+    "harder": { "zh": "負重單腿硬舉：不扶任何東西，手拿啞鈴或壺鈴做單腿硬舉。", "en": "Weighted single-leg deadlift: do the movement without support while holding a dumbbell or kettlebell." }
+  },
+  "bench": {
+    "easier": { "zh": "地板單手推舉：躺在地上推啞鈴，手肘碰地就停，動作範圍較小也較穩。", "en": "Single-arm floor press: lie on the floor and press the dumbbell, stopping when the elbow touches the floor for a shorter, steadier range." },
+    "harder": { "zh": "單手臥推加重或改用瑜伽球：用較重的啞鈴，或躺在瑜伽球上推，增加身體穩定的難度。", "en": "Heavier or stability-ball single-arm press: use a heavier dumbbell, or press while lying on a stability ball so your body must work harder to stay steady." }
+  },
+  "row": {
+    "easier": { "zh": "彈力帶坐姿划船：坐著把彈力帶往身體方向拉，手肘貼近身體。", "en": "Seated band row: sit and pull a resistance band toward your body, keeping the elbow close to your side." },
+    "harder": { "zh": "無支撐單手划船：不用手撐椅子，身體前傾成硬舉姿勢，單手拉較重的啞鈴。", "en": "Unsupported single-arm row: without bracing on a bench, hinge forward and row a heavier dumbbell with one arm." }
+  },
+  "squat": {
+    "easier": { "zh": "坐站練習（箱上蹲）：從椅子上站起來再慢慢坐回去，臀部碰到椅子即可。", "en": "Box squat (sit-to-stand): stand up from a chair and slowly sit back down until your hips touch the seat." },
+    "harder": { "zh": "高腳杯深蹲或槓鈴深蹲：雙手在胸前抱一顆啞鈴或壺鈴，或扛槓鈴蹲下再站起。", "en": "Goblet or barbell squat: hold a dumbbell or kettlebell at your chest, or carry a barbell on your back, then squat down and up." }
+  },
+  "deadlift": {
+    "easier": { "zh": "墊高硬舉：把重量放在箱子或架子上，從較高的位置拉起，減少彎腰的幅度。", "en": "Elevated (block) deadlift: lift the weight from a box or rack so you start higher and bend less." },
+    "harder": { "zh": "加重槓鈴硬舉：用槓鈴從地上拉起，並逐步增加重量。", "en": "Heavier barbell deadlift: pull a barbell from the floor and gradually add weight." }
+  },
+  "bridge": {
+    "easier": { "zh": "仰躺橋式：躺在地上屈膝，用臀部力量把屁股抬起再慢慢放下。", "en": "Floor glute bridge: lie on your back with knees bent, squeeze your glutes to lift your hips, then lower slowly." },
+    "harder": { "zh": "單腳臀推：背靠椅子，只用一隻腳踩地把臀部推高，或在髖部放槓鈴增加重量。", "en": "Single-leg hip thrust: with your upper back on a bench, drive your hips up using one foot, or add a barbell across your hips." }
+  },
+  "hip-abd": {
+    "easier": { "zh": "站姿側抬腿：扶著椅子站好，把一隻腳往側邊抬起再放下。", "en": "Standing side leg raise: hold a chair and lift one leg out to the side, then lower it." },
+    "harder": { "zh": "加強彈力帶側走：把彈力帶套在腳踝或腳掌，保持半蹲姿勢往側邊走。", "en": "Harder banded side step: place the band at the ankles or feet and step sideways while staying in a half squat." }
+  },
+  "clamshell": {
+    "easier": { "zh": "無彈力帶蚌殼式：側躺屈膝，不套彈力帶，只把上面的膝蓋打開再合起。", "en": "Clamshell without a band: lie on your side with knees bent and open and close the top knee with no band." },
+    "harder": { "zh": "側棒式蚌殼：用手肘撐起成側棒式，同時把上面的膝蓋打開，可加套彈力帶。", "en": "Side plank clamshell: hold a side plank on your elbow and knees while opening the top knee, with a band if needed." }
+  },
+  "adductor": {
+    "easier": { "zh": "仰躺夾球：躺著屈膝，把小球或枕頭夾在兩膝之間，用力夾緊再放鬆。", "en": "Lying ball squeeze: lie on your back with knees bent, squeeze a small ball or pillow between your knees, then relax." },
+    "harder": { "zh": "長槓桿哥本哈根側棒式：上面的腳踝放在椅子上（不是膝蓋），撐起身體成側棒式。", "en": "Long-lever Copenhagen plank: rest the top ankle (not the knee) on a bench and lift into a side plank." }
+  },
+  "leg-ext": {
+    "easier": { "zh": "坐姿伸膝不負重：坐在椅子上，把一隻腳慢慢伸直再放下，不加重量。", "en": "Seated knee extension without weight: sit in a chair and slowly straighten one knee, then lower it, with no load." },
+    "harder": { "zh": "單腳腿伸展加慢放：用機器一次只練一隻腳，並放慢下放的速度。", "en": "Single-leg leg extension with slow lowering: use the machine one leg at a time and lower the weight slowly." }
+  },
+  "leg-curl": {
+    "easier": { "zh": "站姿或俯臥彈力帶腿彎舉：用彈力帶或不負重，把腳跟往臀部方向彎起。", "en": "Standing or prone band hamstring curl: bend your heel toward your buttock with a light band or no weight." },
+    "harder": { "zh": "完整北歐腿彎舉：雙膝跪地、腳踝固定，身體慢慢往前倒，盡量用大腿後側撐住。", "en": "Full Nordic curl: kneel with ankles anchored and slowly lower your body forward, resisting with your hamstrings as long as you can." }
+  },
+  "calf-raise": {
+    "easier": { "zh": "雙腳扶牆提踵：雙手扶牆，兩腳一起慢慢墊腳尖再放下。", "en": "Two-leg supported calf raise: hold a wall and rise onto your toes with both feet, then lower slowly." },
+    "harder": { "zh": "單腳站階梯提踵：單腳站在台階邊緣，腳跟往下放再墊高，可手拿啞鈴。", "en": "Single-leg step calf raise: stand on one foot at the edge of a step, drop the heel below the step and rise up, holding a dumbbell if needed." }
+  },
+  "toe-raise": {
+    "easier": { "zh": "坐姿勾腳尖：坐在椅子上，腳跟著地，把腳尖往上勾起再放下。", "en": "Seated toe raise: sit in a chair with heels on the floor, lift your toes up and lower them." },
+    "harder": { "zh": "背靠牆站姿勾腳尖：背靠牆、腳跟離牆一步遠，把兩腳腳尖往上勾，可加彈力帶阻力。", "en": "Wall-leaning tibialis raise: lean your back on a wall with heels a step away and lift your toes, adding a band for resistance if needed." }
+  },
+  "knee-raise": {
+    "easier": { "zh": "仰躺抬膝：躺在地上，雙膝彎曲，把膝蓋慢慢往胸口抬再放下。", "en": "Lying knee raise: lie on your back with knees bent and slowly bring your knees toward your chest, then lower." },
+    "harder": { "zh": "懸吊直腿上抬：雙手吊在單槓上，雙腳伸直往上抬到與地面平行或更高。", "en": "Hanging straight-leg raise: hang from a bar and lift your straight legs to hip height or higher." }
+  },
+  "eversion": {
+    "easier": { "zh": "徒手足外翻：坐著不套彈力帶，把腳掌往外側轉再回來。", "en": "Unresisted eversion: sit without a band and turn the sole of your foot outward, then back." },
+    "harder": { "zh": "較強彈力帶足外翻加站姿平衡：用阻力較大的彈力帶，或單腳站立時控制腳踝不往內倒。", "en": "Stronger band eversion plus balance: use a heavier band, or stand on one leg and keep the ankle from rolling inward." }
+  },
+  "short-foot": {
+    "easier": { "zh": "坐姿縮足運動：坐在椅子上，腳趾放鬆，把足弓往上提起再放鬆。", "en": "Seated short-foot: sit in a chair, keep your toes relaxed, and lift your arch up, then relax." },
+    "harder": { "zh": "單腳站立縮足運動：單腳站著維持足弓提起，保持平衡。", "en": "Single-leg short-foot: stand on one leg and keep your arch lifted while you balance." }
+  },
+  "push-up": {
+    "easier": { "zh": "跪姿或扶牆伏地挺身：雙膝跪地或雙手撐牆，做推起動作。", "en": "Knee or wall push-up: do the push-up from your knees or with your hands on a wall." },
+    "harder": { "zh": "腳墊高伏地挺身：雙腳放在椅子或台階上，身體斜向下做伏地挺身。", "en": "Feet-elevated push-up: place your feet on a bench or step and do push-ups with your body angled downward." }
+  },
+  "pull-up": {
+    "easier": { "zh": "彈力帶輔助引體向上或輕重量滑輪下拉：用彈力帶幫忙，或把下拉機調輕。", "en": "Band-assisted pull-up or light lat pulldown: use a band to help, or set the pulldown machine to a lighter weight." },
+    "harder": { "zh": "負重引體向上：腰間掛重量或背負重背心做引體向上。", "en": "Weighted pull-up: do pull-ups with extra weight hung from a belt or worn in a vest." }
+  },
+  "lateral-raise": {
+    "easier": { "zh": "彎肘側平舉：手肘彎曲約 90 度，用較輕的重量把手臂往側邊抬起。", "en": "Bent-arm lateral raise: bend your elbows to about 90 degrees and lift your arms out to the side with a lighter weight." },
+    "harder": { "zh": "纜繩單手側平舉：用纜繩機單手往側邊抬起，整個動作都保持阻力。", "en": "Single-arm cable lateral raise: use a cable machine to lift one arm out to the side with tension through the whole movement." }
+  },
+  "reverse-fly": {
+    "easier": { "zh": "彈力帶拉開：站著雙手握住彈力帶，手臂伸直往兩側拉開。", "en": "Band pull-apart: stand holding a band with straight arms and pull it apart out to the sides." },
+    "harder": { "zh": "俯臥或俯身啞鈴反向飛鳥：身體前傾或趴在斜板上，手拿啞鈴往兩側抬起。", "en": "Bent-over or incline-bench dumbbell reverse fly: hinge forward or lie chest-down on an incline bench and raise dumbbells out to the sides." }
+  },
+  "ext-rot": {
+    "easier": { "zh": "側躺外旋不負重：側躺、手肘夾在身側彎 90 度，把前臂往上轉再放下。", "en": "Side-lying external rotation without weight: lie on your side with the elbow bent 90 degrees at your side and rotate the forearm up, then down." },
+    "harder": { "zh": "90/90 彈力帶外旋：手臂抬到肩膀高度、手肘彎 90 度，把前臂往上轉。", "en": "90/90 banded external rotation: raise your arm to shoulder height with the elbow bent 90 degrees and rotate the forearm upward." }
+  },
+  "int-rot": {
+    "easier": { "zh": "等長內旋：手肘彎 90 度貼身，手掌往內推牆或門框，不移動手臂。", "en": "Isometric internal rotation: with the elbow bent 90 degrees at your side, press your palm inward against a wall or door frame without moving." },
+    "harder": { "zh": "90/90 彈力帶內旋：手臂抬到肩膀高度、手肘彎 90 度，把前臂往下轉。", "en": "90/90 banded internal rotation: raise your arm to shoulder height with the elbow bent 90 degrees and rotate the forearm downward." }
+  },
+  "shrug": {
+    "easier": { "zh": "徒手聳肩：不拿重量，把肩膀往耳朵方向聳起再慢慢放下。", "en": "Bodyweight shrug: without weight, lift your shoulders toward your ears and lower them slowly." },
+    "harder": { "zh": "槓鈴或重啞鈴聳肩：手拿較重的槓鈴或啞鈴，在頂端停一下再放下。", "en": "Barbell or heavy dumbbell shrug: hold a heavier barbell or dumbbells and pause at the top before lowering." }
+  },
+  "push-up-plus": {
+    "easier": { "zh": "扶牆伏地挺身加強版：雙手撐牆，手臂伸直，把肩胛骨往前推開再收回。", "en": "Wall push-up plus: with straight arms on a wall, push your shoulder blades forward and apart, then let them return." },
+    "harder": { "zh": "標準伏地挺身加強版：在地上做完伏地挺身後，手臂伸直再把背往上推高。", "en": "Floor push-up plus: after a full push-up on the floor, keep your arms straight and push your upper back higher." }
+  },
+  "prone-y": {
+    "easier": { "zh": "靠牆 Y 字上舉：面對牆站，手沿著牆往上滑成 Y 字，再慢慢放下。", "en": "Wall Y raise: face a wall and slide your hands up the wall into a Y shape, then lower slowly." },
+    "harder": { "zh": "斜板負重 Y 字上舉：趴在斜板上，手拿輕啞鈴把手臂往前上方舉成 Y 字。", "en": "Incline-bench weighted Y raise: lie chest-down on an incline bench and raise light dumbbells up and forward into a Y." }
+  }
+}
