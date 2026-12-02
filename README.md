@@ -89,6 +89,14 @@ tools/                scripts that turn the BodyParts3D and Z-Anatomy source fil
 sw.js                 offline cache
 ```
 
+## Testing
+
+```bash
+node tools/test/smoke.mjs          # end-to-end check in headless Chromium (needs Playwright)
+```
+
+Work notes, the to-do list and the rules for contributors are in [ROADMAP.md](ROADMAP.md).
+
 ## Editing the descriptions
 
 Edit `muscles-*.json` or `other-*.json` in `data/src/` (Chinese) or `data/src/en/` (English), then run:

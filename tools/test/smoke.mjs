@@ -1,0 +1,143 @@
+// End-to-end smoke test: serves the site, opens it in headless Chromium
+// (Playwright) and checks the main features. Exit code 0 = all passed.
+//
+//   node tools/test/smoke.mjs            # test the working folder
+//   node tools/test/smoke.mjs --shots    # also save screenshots to tools/test/shots/
+//
+// Needs Playwright with Chromium (pre-installed in the cloud sessions;
+// elsewhere: npm i -g playwright && npx playwright install chromium).
+
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const shotsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'shots');
+const wantShots = process.argv.includes('--shots');
+
+// ---------------------------------------------------------------- server
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
+const server = http.createServer((req, res) => {
+  const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  const file = path.join(root, url.endsWith('/') ? url + 'index.html' : url);
+  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
+  fs.createReadStream(file).pipe(res);
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const base = `http://127.0.0.1:${server.address().port}/index.html`;
+
+// ---------------------------------------------------------------- harness
+const results = [];
+const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  — ' + detail : ''}`); };
+const browser = await chromium.launch();
+
+async function open(device, lang) {
+  const ctx = await browser.newContext(device === 'phone'
+    ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
+    : { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  page.errors = [];
+  page.on('pageerror', (e) => page.errors.push('pageerror: ' + e.message));
+  page.on('console', (m) => { if (m.type() === 'error' && !/GL Driver|GPU stall|youtube|ERR_|Failed to load resource/i.test(m.text())) page.errors.push('console: ' + m.text()); });
+  await page.addInitScript(() => { try { localStorage.setItem('bd.seenHelp', 'true'); } catch { /* ignore */ } });
+  await page.goto(`${base}?lang=${lang}`);
+  await page.waitForFunction('window.__bd && window.__bd.app.ready', null, { timeout: 120000 });
+  await page.waitForTimeout(800);
+  page.tapOrClick = (sel) => (device === 'phone' ? page.tap(sel) : page.click(sel));
+  page.shot = async (name) => { if (wantShots) { fs.mkdirSync(shotsDir, { recursive: true }); await page.screenshot({ path: path.join(shotsDir, name + '.png') }); } };
+  return page;
+}
+const pick = async (page, q) => { await page.fill('#q', q); await page.waitForTimeout(250); await page.tapOrClick('#results .res'); await page.waitForTimeout(900); };
+
+try {
+  // ---------- desktop, English: engine-level checks
+  const p = await open('desktop', 'en');
+  const counts = await p.evaluate(() => ({ parts: __bd.app.parts.length, keys: __bd.app.byKey.size }));
+  check('model loads', counts.parts > 900, `${counts.parts} meshes, ${counts.keys} structures`);
+
+  const motions = await p.evaluate(async () => {
+    const cat = await import('./js/catalog.js'); const motion = await import('./js/motion.js');
+    const bad = [];
+    for (const c of cat.MOTIONS) for (const m of c.items) {
+      const sides = c.both ? ['R', 'L'] : ['R'];
+      const rig = motion.startMotion(m, sides);
+      motion.setMotionT(1);
+      for (const [part] of rig.affected) { const a = part.mesh.geometry.attributes.position.array; for (let i = 0; i < a.length; i += 97) if (!Number.isFinite(a[i])) { bad.push(m.id + ' NaN'); break; } }
+      if (!motion.motionMuscles(m, sides, c.both).prime.length) bad.push(m.id + ' no prime movers');
+      motion.stopMotion();
+    }
+    return { n: cat.MOTIONS.reduce((s, c) => s + c.items.length, 0), bad };
+  });
+  check('every joint movement runs', !motions.bad.length, `${motions.n} movements${motions.bad.length ? '; ' + motions.bad.join(', ') : ''}`);
+
+  const exercises = await p.evaluate(async () => {
+    const { EXERCISES } = await import('./js/catalog.js');
+    const guides = await (await fetch('data/guides.json')).json();
+    const keys = [...__bd.app.byKey.keys()];
+    const bad = [];
+    for (const ex of EXERCISES) {
+      if (!ex.prime.some((s) => keys.some((k) => new RegExp(s.replace(/^[BO]:/, '')).test(k)))) bad.push(ex.id + ' no muscles');
+      const g = guides[ex.id];
+      if (!g || !g.steps?.zh?.length || !g.steps?.en?.length) bad.push(ex.id + ' no how-to');
+    }
+    const videos = Object.values(guides).reduce((s, g) => s + (g.videos?.length || 0), 0);
+    return { n: EXERCISES.length, videos, bad };
+  });
+  check('every exercise has muscles and a how-to', !exercises.bad.length, `${exercises.n} exercises, ${exercises.videos} videos${exercises.bad.length ? '; ' + exercises.bad.join(', ') : ''}`);
+
+  const tools = await p.evaluate(() => {
+    const b = __bd; const part = b.app.parts.find((x) => x.en === 'right rectus femoris');
+    b.select([part.id]); b.hideSelected(); const hidden = !part.mesh.visible;
+    b.undo(); const back = part.mesh.visible;
+    b.select([part.id]); b.isolateSelected(2); const alone = b.app.parts.filter((x) => x.mesh.visible).length;
+    b.showAll(); b.select([]);
+    return { hidden, back, alone, all: b.app.parts.filter((x) => x.mesh.visible).length };
+  });
+  check('hide / undo / isolate / show all', tools.hidden && tools.back && tools.alone === 1 && tools.all > 500, JSON.stringify(tools));
+
+  // English UI: walk the panels and collect untranslated strings
+  for (const tab of ['layers', 'regions', 'groups', 'motions', 'quiz', 'tools']) { await p.click(`[data-tab="${tab}"]`); await p.waitForTimeout(150); }
+  await pick(p, 'gluteus medius');
+  await p.click('#selbar [data-act="train"]'); await p.waitForTimeout(300);
+  const train = await p.evaluate(() => ({ title: document.querySelector('#sheet-body .info h3')?.textContent, direct: document.querySelectorAll('#sheet-body .card-btn.role-prime').length }));
+  check('Train view lists exercises for a muscle', train.direct > 0, `${train.title}: ${train.direct} direct exercises`);
+  await p.click('#sheet-body .card-btn[data-act="exercise"]'); await p.waitForTimeout(900);
+  await p.click('[data-act="ex-view"][data-v="guide"]'); await p.waitForTimeout(500);
+  const guide = await p.evaluate(() => ({ steps: document.querySelectorAll('ol.steps li').length, videos: document.querySelectorAll('.video-row').length }));
+  check('exercise how-to and videos show', guide.steps >= 3 && guide.videos > 0, JSON.stringify(guide));
+  await p.shot('desktop-en-guide');
+  const missing = await p.evaluate('[...(globalThis.__i18nMissing || [])]');
+  check('no missing English strings', !missing.length, missing.slice(0, 8).join(' | '));
+  check('no errors on desktop', !p.errors.length, p.errors.slice(0, 3).join(' | '));
+
+  // ---------- phone, Chinese: layout checks
+  const m = await open('phone', 'zh');
+  await m.tap('[data-tab="groups"]'); await m.waitForTimeout(200);
+  await pick(m, '臀中肌');
+  const overlap = await m.evaluate(() => {
+    const r = (s) => { const e = document.querySelector(s); if (!e || e.hidden || getComputedStyle(e).display === 'none') return null; return e.getBoundingClientRect(); };
+    const boxes = { views: r('#views'), peel: r('#peel'), selbar: r('#selbar'), sheet: r('#sheet') };
+    const hit = (a, b) => a && b && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const pairs = [['views', 'selbar'], ['peel', 'selbar'], ['selbar', 'sheet'], ['views', 'sheet']];
+    return pairs.filter(([a, b]) => hit(boxes[a], boxes[b])).map((x) => x.join('/'));
+  });
+  check('phone: floating controls do not overlap', !overlap.length, overlap.join(', '));
+  await m.tap('#selbar [data-act="train"]'); await m.waitForTimeout(300);
+  check('phone: Train view opens', await m.evaluate(() => document.querySelectorAll('#sheet-body .card-btn').length > 0));
+  await m.shot('phone-zh-train');
+  check('no errors on phone', !m.errors.length, m.errors.slice(0, 3).join(' | '));
+} catch (err) {
+  check('test run finished', false, err.message.split('\n')[0]);
+} finally {
+  await browser.close();
+  server.close();
+}
+
+const failed = results.filter((r) => !r.ok).length;
+console.log(`\n${results.length - failed}/${results.length} checks passed`);
+process.exit(failed ? 1 : 0);

@@ -4,8 +4,9 @@
   "type": "module",
   "description": "Offline pipeline: BodyParts3D STL -> simplified, compressed GLB files used by the viewer",
   "scripts": {
-    "simplify": "node 01-simplify.mjs",
-    "pack": "node 02-pack.mjs"
+    "build-data": "node 02-build-data.mjs",
+    "pack": "node 03-pack.mjs",
+    "test": "node test/smoke.mjs"
   },
   "dependencies": {
     "@gltf-transform/core": "^4.1.0",

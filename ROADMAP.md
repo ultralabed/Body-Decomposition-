@@ -1,0 +1,57 @@
+# Roadmap and hand-over notes
+
+This file is the shared memory between work sessions (people and Claude).
+Read it before starting, and update it before you stop.
+
+## Rules
+
+- **Branch**: work on `main` and push there; GitHub Pages publishes `main` automatically (about 1–2 minutes). The owner asked for `main` only.
+- **Other sessions push too**: always `git fetch origin main` and fast-forward before you start.
+- **Both languages**: every visible string goes through `t('中文')` in `js/i18n.js` with an English entry; lists in `js/catalog.js` are `[中文, English]` pairs. Two READMEs: `README.md` (English) and `README.zh-TW.md` (中文) — keep them in step.
+- **Test before you push**: `node tools/test/smoke.mjs` must print all checks passed. Add a check when you add a feature.
+- **Content**: anatomy and exercise text is written from standard textbooks by AI and has not been reviewed line by line by a clinician. Do not present it as verified. Do not invent YouTube IDs: only use URLs that appeared in real search results.
+- **Commits** end with the Co-Authored-By and Claude-Session lines from the session's system reminder.
+- **Reports** to the owner: Traditional Chinese, simple words, result first, say what was and was not tested.
+
+## Card version (Claude Artifact)
+
+The owner also has a private card: <https://claude.ai/artifact/P5Rw4i5q68E27RhRbB46rz>
+
+```bash
+python3 tools/build-card.py <scratchpad>/artifact     # prints the file list
+```
+
+Then publish `<scratchpad>/artifact/body-decomposition.html` with the Artifact tool,
+`url` = the card above, `root` = `<scratchpad>/artifact`, `files` = the printed list.
+To test the card locally first, serve `<scratchpad>/artifact` and open `index.html`.
+
+## Done
+
+- 3D model: BodyParts3D (934 meshes) + Z-Anatomy extras (202 meshes: ligaments, retinacula, menisci, joint lips, 85 peripheral nerves) = 1,136 meshes, 658 structures.
+- Layers, peel, opacity, side filter, hide / fade / isolate / undo / show all, search (incl. clinical abbreviations and disc levels), regions, X-ray, section plane, exploded view, labels, hover names, screenshots, share links, saved views, notes, offline cache, light/dark.
+- Info cards in Chinese and English for every structure: origin, insertion, action, innervation, blood supply, clinical note; origin/insertion painted on bone.
+- Groups: 32 functional muscle groups, 8 ligament groups, 33 nerves (drawn in yellow), spinal roots C1–S5.
+- 29 animated joint movements with prime movers, helpers and antagonists.
+- 46 training exercises, all animated; muscles used, how-to steps, common mistakes, 168 YouTube videos (92 en / 76 zh) playing inline.
+- Muscle "Train" view: movements it takes part in, exercises that train it, synergists, antagonists.
+- Quiz: name it / find it, ranges, best score, "my misses".
+- `tools/test/smoke.mjs` end-to-end test; `tools/build-card.py` card builder.
+
+## To do (top = next)
+
+1. [ ] **Stretching**: add "how to stretch it" for the main muscles to the Train view (steps + cautions, both languages), with a few videos from real search results.
+2. [ ] **Quiz: more question types**: "which nerve supplies…?" and "which muscle does … (action)?" using the existing nerve tags and movement table.
+3. [ ] **Exercise videos that do not match exactly**: single-arm bench press (zh video is two-arm), single-arm shoulder press (zh: kneeling / kettlebell), banded side step and adductor ball squeeze (no video yet); five exercises have no Chinese video (wrist curl, reverse wrist curl, finger spread, isometric neck extension, isometric neck side-bend). Search again.
+4. [ ] **Performance check**: 1,136 meshes means about 1,100 draw calls; measure in the headless browser and consider merging hidden/static groups if frame time is high. Real-phone testing is still needed (owner).
+5. [ ] **Muscles without any exercise** (71, mostly face, hyoid and small spinal muscles): decide whether a few simple ones are worth adding (e.g. jaw, chin tuck variants).
+6. [ ] **Accessibility pass**: keyboard focus order in panels, labels on icon buttons, colour contrast in light theme.
+
+## Waiting for the owner
+
+- **Possible content errors** found while translating, not changed yet:
+  iliacus root levels (text says L2–L3, many textbooks L2–L4);
+  humeral head of flexor carpi ulnaris (C7–C8 vs C8–T1);
+  radial head of flexor digitorum superficialis (C7–T1 vs C8–T1);
+  piriformis stretch described as hip flexion **adduction** + external rotation (the figure-4 stretch is usually described with abduction).
+- **Old branches** can be deleted on GitHub (all merged into `main`): `claude/3d-anatomy-layers-p1keq1`, `gh-pages`, `always-visible-exit`, `exercise-motion`, `ligaments-nerves`.
+- **Real phone test** and a look at a few YouTube videos (they were picked from titles; nobody has watched them).

@@ -86,6 +86,14 @@ tools/                把 BodyParts3D 和 Z-Anatomy 原始檔轉成 models/*.glb
 sw.js                 離線快取
 ```
 
+## 測試
+
+```bash
+node tools/test/smoke.mjs          # 用無頭瀏覽器自動檢查主要功能（需要 Playwright）
+```
+
+工作筆記、待辦清單和協作規則在 [ROADMAP.md](ROADMAP.md)。
+
 ## 修改文字說明
 
 改 `data/src/`（中文）或 `data/src/en/`（英文）裡的 `muscles-*.json`、`other-*.json`，然後：
