@@ -563,3 +563,17 @@ export const STRETCHES = [
   ST('shin', '脛前肌伸展', 'Shin (tibialis anterior) stretch', ['tibialis anterior', 'extensor digitorum longus', 'extensor hallucis longus']),
   ST('foot', '足底伸展', 'Plantar (sole of the foot) stretch', ['flexor digitorum brevis', 'abductor hallucis', 'flexor hallucis brevis']),
 ];
+
+// Palpation tours: the bony landmarks of one area, one after another.
+// Each item is [bone key, optional regex on the landmark's English name].
+export const TOURS = [
+  { id: 'shoulder', name: ['肩膀', 'Shoulder'], items: [['clavicle'], ['scapula', 'acromion|coracoid|spine'], ['humerus', 'tubercle|groove']] },
+  { id: 'elbow', name: ['手肘', 'Elbow'], items: [['humerus', 'epicondyle'], ['ulna', 'olecranon|posterior border'], ['radius', 'head of radius|tuberosity']] },
+  { id: 'hand', name: ['手腕與手', 'Wrist and hand'], items: [['radius', 'styloid|Lister'], ['ulna', 'styloid|head of ulna'], ['scaphoid'], ['lunate'], ['triquetral'], ['pisiform'], ['trapezium'], ['capitate'], ['hamate'], ['first metacarpal bone'], ['fifth metacarpal bone']] },
+  { id: 'hip', name: ['骨盆與髖', 'Pelvis and hip'], items: [['hip bone'], ['sacrum'], ['femur', 'greater trochanter']] },
+  { id: 'knee', name: ['膝蓋', 'Knee'], items: [['femur', 'epicondyle|condyle'], ['patella'], ['tibia', 'Gerdy|medial tibial condyle|pes anserinus|tibial tuberosity'], ['fibula', 'head of fibula']] },
+  { id: 'foot', name: ['腳踝與足', 'Ankle and foot'], items: [['tibia', 'medial malleolus'], ['fibula', 'lateral malleolus'], ['talus'], ['calcaneus'], ['navicular bone of foot'], ['cuboid bone'], ['medial cuneiform bone'], ['first metatarsal bone'], ['fifth metatarsal bone']] },
+  { id: 'spine', name: ['脊椎', 'Spine'], items: [['seventh cervical vertebra'], ['first thoracic vertebra'], ['third thoracic vertebra'], ['seventh thoracic vertebra'], ['twelfth thoracic vertebra'], ['fourth lumbar vertebra'], ['fifth lumbar vertebra'], ['sacrum', 'median sacral crest|hiatus']] },
+  { id: 'head', name: ['頭頸', 'Head and neck'], items: [['occipital bone'], ['temporal bone'], ['atlas'], ['axis'], ['mandible'], ['hyoid bone'], ['zygomatic bone'], ['frontal bone'], ['maxilla']] },
+  { id: 'chest', name: ['胸廓', 'Chest'], items: [['manubrium'], ['body of sternum'], ['xiphoid process'], ['first rib'], ['second rib'], ['eleventh rib'], ['twelfth rib']] },
+];

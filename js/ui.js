@@ -5,7 +5,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import * as core from './core.js';
 import { app, on, NORMAL, GHOST, HIDDEN } from './core.js';
-import { GROUPS, PEEL, SYS, LAYER, REGION, REGION_ORDER, REGIONS, MUSCLE_GROUPS, MOTIONS, OPPOSITE, NERVES, ROOTS, EXERCISES, EXERCISE_CATS, STRETCHES } from './catalog.js';
+import { GROUPS, PEEL, SYS, LAYER, REGION, REGION_ORDER, REGIONS, MUSCLE_GROUPS, MOTIONS, OPPOSITE, NERVES, ROOTS, EXERCISES, EXERCISE_CATS, STRETCHES, TOURS } from './catalog.js';
 import * as motion from './motion.js';
 import * as attach from './attach.js';
 import { createQuiz } from './quiz.js';
@@ -108,6 +108,7 @@ function modeExitInfo() {
   if (mode === 'exercise' && activeExercise) return { label: t('結束動作'), name: L(activeExercise.name) };
   if (mode === 'attach') return { label: t('關閉起止點'), name: '' };
   if (mode === 'quiz') return { label: t('結束測驗'), name: '' };
+  if (mode === 'tour' && tour) return { label: t('結束導覽'), name: L(tour.def.name) };
   return null;
 }
 function syncModeExit() {
@@ -173,6 +174,7 @@ function setMode(m) {
   if (mode === 'attach') attach.clearAttachments();
   if (mode === 'motion') { stopPlayer(); motion.stopMotion(); activeMotion = null; }
   if (mode === 'quiz') quiz.stop();
+  if (mode === 'tour') tour = null;
   if (mode === 'exercise') { stopPlayer(); motion.stopMotion(); clearPulse(); activeExercise = null; }
   app.state.overlay = null;
   core.setExtraLabels([]);
@@ -527,11 +529,48 @@ function goRegion(id) {
   core.frameBox(regionBox(r), new THREE.Vector3(...r.dir), { pad: r.anchor ? 1.0 : 1.08 });
   render();
 }
+// ---- palpation tours (TOURS in catalog.js): one landmark after another
+let tour = null; // { def, steps: [{ key, x }], i }
+function tourSteps(def) {
+  return def.items.flatMap(([key, re]) => (landmarks?.[key] || []).filter((x) => !re || new RegExp(re, 'i').test(x.en)).map((x) => ({ key, x })));
+}
+function tourBone(key) { const ps = app.byKey.get(key) || []; return ps.find((p) => p.side !== 'L') || ps[0]; }
+function showTourStep() {
+  const st = tour.steps[tour.i], bone = tourBone(st.key);
+  if (!bone) return;
+  app.state.overlay = (p) => (p === bone ? { visible: true, opacity: 1, pickable: false }
+    : p.sys === 'bone' || p.sys === 'joint' ? { visible: true, opacity: 0.3, pickable: false }
+    : p.sys === 'muscle' || p.sys === 'tendon' ? { visible: true, opacity: 0.06, pickable: false } : { visible: false });
+  core.refresh();
+  const pt = attach.landmarkPoint(bone, st.x.attach, st.x.near);
+  core.setExtraLabels(pt ? [{ part: bone, at: pt.at, text: L([st.x.zh, st.x.en]), cls: 'lm' }] : []);
+  if (pt) {
+    const front = core.viewDir('front'), dir = (pt.normal || front).clone().add(front.multiplyScalar(0.35)).normalize();
+    core.frameBox(new THREE.Box3().setFromCenterAndSize(pt.at.clone().add(bone.mesh.position), new THREE.Vector3(0.18, 0.18, 0.18)), dir);
+  } else core.focusParts([bone], outwardDir([bone]), { pad: 1.6 });
+  announce(`${L([st.x.zh, st.x.en])}. ${st.x.how[getLang()] || st.x.how.zh}`);
+}
+function tourHtml() {
+  const st = tour.steps[tour.i], bone = tourBone(st.key), n = tour.steps.length;
+  return `<div class="quiz-bar"><span>${esc(L(tour.def.name))}　${t('第 {a} / {b} 個', { a: tour.i + 1, b: n })}</span><div class="bar"><i style="width:${((tour.i + 1) / n) * 100}%"></i></div></div>
+    <div class="quiz-q">${esc(L([st.x.zh, st.x.en]))}<small>${esc(L([st.x.en, st.x.zh]))}　·　${esc(bone ? keyName(st.key) : st.key)}</small></div>
+    <p>${esc(st.x.how[getLang()] || st.x.how.zh)}</p>
+    ${st.x.attach.length ? `<div class="chips"><span class="fine">${t('接在這裡：')}</span>${st.x.attach.map((k) => `<span class="chip">${esc(keyName(k))}</span>`).join('')}</div>` : ''}
+    <div class="cta"><div class="grid2"><button class="btn" data-act="tour-step" data-d="-1" ${tour.i ? '' : 'disabled'}>${t('上一個')}</button>
+      ${tour.i + 1 < n ? `<button class="btn primary" data-act="tour-step" data-d="1">${t('下一個')}</button>` : `<button class="btn primary" data-act="tour-end">${t('完成')}</button>`}</div></div>
+    <p class="fine">${t('黃點是依模型估算的位置，實際觸診以真人身體為準。')}</p>`;
+}
+
 function regionsHtml() {
+  if (mode === 'tour' && tour) return tourHtml();
+  loadLandmarks();
   return `<p class="hint">${t('點一下就飛過去看那個部位（手腳以右邊為主）。')}</p>
     <div class="grid3">${REGIONS.map((r) => `<button class="btn" data-act="region" data-id="${r.id}" aria-pressed="${activeRegion === r.id}">${esc(L(r.name))}</button>`).join('')}</div>
     <div class="opt" style="margin-top:10px"><div class="txt"><b>${t('只顯示這個部位')}</b><small>${t('把其他部位的肌肉骨頭先收起來，畫面比較乾淨')}</small></div>
-      <button class="switch" role="switch" aria-checked="${regionOnly}" aria-label="${t('只顯示這個部位')}" data-act="region-only"></button></div>`;
+      <button class="switch" role="switch" aria-checked="${regionOnly}" aria-label="${t('只顯示這個部位')}" data-act="region-only"></button></div>
+    <div class="h3">${t('觸診導覽：一個一個摸骨頭標記')}</div><p class="hint">${t('數字是這一區有幾個標記。')}</p>
+    ${landmarks ? `<div class="grid3">${TOURS.map((d) => `<button class="btn" data-act="tour-start" data-id="${d.id}">${esc(L(d.name))} · ${tourSteps(d).length}</button>`).join('')}</div>`
+      : `<p class="hint">${landmarksFailed ? t('骨頭標記資料載入失敗。') : t('載入中…')}</p>`}`;
 }
 
 // ---------------------------------------------------------------- panel: muscle groups
@@ -854,7 +893,7 @@ let landmarks = null, landmarksFailed = false, shownLandmark = null; // { bone, 
 function loadLandmarks() {
   if (landmarks || landmarksFailed) return;
   fetch('data/landmarks.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-    .then((d) => { landmarks = d; if (tab === 'info') render(); })
+    .then((d) => { landmarks = d; if (tab === 'info' || tab === 'regions') render(); })
     .catch(() => { landmarksFailed = true; });
 }
 function landmarkHtml(key) {
@@ -1318,6 +1357,18 @@ const actions = {
   'group-toggle': (el) => { if (mode !== 'normal') setMode('normal'); core.setGroup(el.dataset.id, { on: el.getAttribute('aria-checked') !== 'true' }); },
   side: (el) => { core.pushUndo(); app.state.side = el.dataset.v; core.refresh(); render(); },
   'tree-go': (el) => spotlightKey(el.dataset.key),
+  'tour-start': (el) => {
+    const def = TOURS.find((d) => d.id === el.dataset.id); if (!def || !landmarks) return;
+    const steps = tourSteps(def); if (!steps.length) return;
+    setMode('tour'); tour = { def, steps, i: 0 };
+    showTourStep(); render(); updateSelbar();
+  },
+  'tour-step': (el) => {
+    if (!tour) return;
+    tour.i = Math.max(0, Math.min(tour.steps.length - 1, tour.i + Number(el.dataset.d)));
+    showTourStep(); render(); sheetBody.scrollTop = 0;
+  },
+  'tour-end': () => exitMode(),
   'landmark-all': (el) => {
     const key = el.dataset.key, list = landmarks?.[key];
     const bone = core.selectedParts().find((p) => p.key === key) || app.byKey.get(key)?.[0];

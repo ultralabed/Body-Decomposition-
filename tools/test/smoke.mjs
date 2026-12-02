@@ -240,6 +240,19 @@ try {
   check('quiz: tap the landmark on the bone', /cm/.test(sa.verdict) && sa.marks === 2, `"${sq}" → ${sa.verdict} (${sa.marks} marks, ${spots.length} spots tried at most)`);
   await p.shot('desktop-en-quiz-spot');
   if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
+  // palpation tour (Regions panel): one landmark after another
+  if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
+  if ((await p.getAttribute('[data-tab="regions"]', 'aria-pressed')) !== 'true') { await p.click('[data-tab="regions"]'); await p.waitForTimeout(300); }
+  await p.waitForSelector('[data-act="tour-start"][data-id="knee"]', { timeout: 10000 });
+  await p.click('[data-act="tour-start"][data-id="knee"]'); await p.waitForTimeout(900);
+  const dotNow = () => p.evaluate(() => [...document.querySelectorAll('.label3d[data-cls="lm"]')].filter((x) => !x.hidden).map((x) => x.textContent).join(','));
+  const t1 = { bar: await p.evaluate(() => document.querySelector('.quiz-bar span')?.textContent || ''), dot: await dotNow() };
+  await p.click('[data-act="tour-step"][data-d="1"]'); await p.waitForTimeout(700);
+  const t2 = { bar: await p.evaluate(() => document.querySelector('.quiz-bar span')?.textContent || ''), dot: await dotNow() };
+  await p.shot('desktop-en-tour');
+  await p.click('#mode-exit'); await p.waitForTimeout(300);
+  const t3 = { dot: await dotNow(), list: await p.isVisible('[data-act="tour-start"]') };
+  check('palpation tour steps through landmarks', /1 of \d+/.test(t1.bar) && /2 of/.test(t2.bar) && t1.dot && t2.dot && t1.dot !== t2.dot && !t3.dot && t3.list, `${t1.bar}: ${t1.dot} → ${t2.bar}: ${t2.dot}; after exit dot "${t3.dot}"`);
   // compare two structures
   await p.evaluate(() => { const b = window.__bd; const a1 = b.app.parts.find((x) => x.en === 'right supraspinatus'); const a2 = b.app.parts.find((x) => x.en === 'right infraspinatus muscle'); b.select([a1.id, a2.id]); });
   await p.evaluate(() => document.querySelector('#selbar [data-act="info"]')?.click());
