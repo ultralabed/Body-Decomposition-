@@ -41,6 +41,16 @@ let quiz;
 // ---------------------------------------------------------------- basics
 
 let toastTimer;
+// Tell screen readers what just happened (the 3D view itself says nothing).
+const srStatus = $('#sr-status');
+let srTimer;
+function announce(msg) {
+  if (!srStatus) return;
+  srStatus.textContent = '';
+  clearTimeout(srTimer);
+  srTimer = setTimeout(() => { srStatus.textContent = msg; }, 60); // re-set so the same text is read again
+}
+
 export function toast(msg, ms = 2600) {
   toastEl.textContent = msg; toastEl.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.hidden = true; }, ms);
@@ -1338,6 +1348,11 @@ export function initUI() {
   on('selection', () => {
     if (mode === 'attach') { attach.clearAttachments(); app.state.overlay = null; mode = 'normal'; core.refresh(); }
     updateSelbar();
+    const sel = core.selectedParts();
+    if (sel.length) {
+      const s = selectionTitle(sel), kid = sel.length === 1 ? core.text(sel[0].key).kid : '';
+      announce(t('已選：{name}', { name: s.name }) + (kid ? t('。') + kid : ''));
+    } else announce(t('沒有選取任何構造'));
     if (tab === 'info') render();
     else if (desktop.matches && app.state.selection.size && (tab === null || tab === 'layers') && mode === 'normal') openTab('info');
   });

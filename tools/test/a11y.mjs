@@ -53,7 +53,7 @@ const audit = () => {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const t = walker.currentNode; const el = t.parentElement;
-    if (!el || !t.textContent.trim() || !visible(el) || el.closest('svg, script, style, .label3d, #loading')) continue;
+    if (!el || !t.textContent.trim() || !visible(el) || el.closest('svg, script, style, .label3d, #loading, .sr-only')) continue;
     if (seen.has(el)) continue; seen.add(el);
     const cs = getComputedStyle(el); const fg = parse(cs.color); if (!fg) continue;
     const bg = bgOf(el); const col = blend(fg, bg);

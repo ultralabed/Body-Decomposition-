@@ -209,6 +209,8 @@ const EN = {
   '黃色的肌肉由哪一條神經支配？': 'Which nerve supplies the yellow muscle?',
   '黃色的肌肉主要負責哪一個動作？': 'Which movement is the yellow muscle a prime mover for?',
   '（也可以是：{list}）': '(also correct: {list})',
+  // screen reader
+  '已選：{name}': 'Selected: {name}', '。': '. ', '沒有選取任何構造': 'Nothing selected',
   // quiz
   '這個範圍的題目太少，換一個範圍試試': 'Too few structures in this range. Try another one.',
   '選好範圍就開始。答錯沒關係，答完會告訴你正確答案在哪裡。': 'Choose what to practise and start. Wrong answers are fine: you are shown the right one each time.',

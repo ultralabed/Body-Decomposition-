@@ -116,6 +116,8 @@ try {
   await pick(p, 'gluteus medius');
   await p.click('#selbar [data-act="train"]'); await p.waitForTimeout(300);
   const train = await p.evaluate(() => ({ title: document.querySelector('#sheet-body .info h3')?.textContent, direct: document.querySelectorAll('#sheet-body .card-btn.role-prime').length }));
+  const spoken = await p.evaluate(() => document.querySelector('#sr-status')?.textContent || '');
+  check('screen readers hear the selection', /Gluteus medius/.test(spoken), spoken.slice(0, 80));
   check('Train view lists exercises for a muscle', train.direct > 0, `${train.title}: ${train.direct} direct exercises`);
   await p.click('#sheet-body [data-act="stretch"]'); await p.waitForTimeout(700);
   const stretch = await p.evaluate(() => ({ name: document.querySelector('.stretch.open b')?.textContent, steps: document.querySelectorAll('.stretch.open ol.steps li').length }));

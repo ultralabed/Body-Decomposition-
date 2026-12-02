@@ -60,7 +60,7 @@ the model files unless the page comes from a small server like the one above.)
 | Exploded view | Spread all the parts apart |
 | X-ray mode | Make everything see-through |
 | Language | Switch between English and Traditional Chinese at any time; add `?lang=en` or `?lang=zh` to the address to force one |
-| More | Names on mouse hover, name labels, snapshots, share links, saved views, light / dark, auto-rotate, add to the phone home screen and use offline |
+| More | Names on mouse hover, name labels, snapshots, share links, saved views, light / dark, auto-rotate, add to the phone home screen and use offline; screen readers hear the name and a one-line summary of what you select |
 
 Keyboard (computer): `/` search, `H` hide, `T` fade, `I` isolate, `F` zoom in, `Ctrl+Z` undo, `Esc` clear the selection.
 

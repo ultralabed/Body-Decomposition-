@@ -35,6 +35,7 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 - 29 animated joint movements with prime movers, helpers and antagonists.
 - 52 training exercises (46 animated; the 6 face / jaw / breathing / hand / foot ones added 2026-12-02 pulse the working muscles, the Shaker head lift moves); muscles used, how-to steps, common mistakes, 191 YouTube videos playing inline (banded side step, adductor ball squeeze and finger-band videos added 2026-12-02).
 - Muscle "Train" view: movements it takes part in, exercises that train it, synergists, antagonists, and 32 stretches (steps, cautions, 114 videos) matched to the muscle.
+- Screen readers: selecting a structure is read out (name + one-line summary) through a single `#sr-status` live region; the panel itself is no longer a live region (it used to read the whole panel on every change).
 - Quiz: name it / find it / which nerve / which movement / mix, ranges, best score, "my misses".
 - `tools/test/smoke.mjs` end-to-end test; `tools/test/perf.mjs` performance probe; `tools/test/a11y.mjs` accessibility audit (0 findings since 2026-12-02: light-theme accent darkened to #0a6fb8 and warning colour to #8a5a00 for 4.5:1 text contrast); `tools/build-card.py` card builder.
 
@@ -43,9 +44,8 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 1. [ ] **Videos still missing** (searched twice on 2026-12-02, nothing suitable): Chinese single-arm bench press and standing single-arm shoulder press (current zh videos are two-arm / kneeling / kettlebell); Chinese adductor ball squeeze; Chinese videos for wrist curl, reverse wrist curl (only a Cantonese 6-exercise compilation, `seTU7Ojr28U`, skipped), isometric neck extension and side-bend, cross-body shoulder stretch and open-book stretch; Shaker head lift (no Taiwan video found). Try again later or accept English only.
 2. [ ] **Performance on real phones** (owner needed): headless measurements (`node tools/test/perf.mjs`): default view 834 draw calls / 1.0 M triangles, every layer on 1,136 / 1.35 M; the app only redraws when something changes. Since 2026-12-02 the picture is drawn at pixel ratio 1 instead of 2 while the camera moves and sharp again 0.2 s after it stops; headless Chromium cannot show whether this helps. If phones still stutter while rotating, next steps: merge the meshes of hidden layers out of the scene, or merge small parts per layer into fewer draw calls (keeping picking per part).
 
-3. [ ] **Screen-reader labels for the 3D view**: announce the selected structure (aria-live) when a part is tapped, so the app is usable with VoiceOver / TalkBack beyond the panels.
-4. [ ] **Printable home-exercise sheet**: from the Train view, make a one-page list (exercise names, steps, a QR code or link) a therapist can hand to a patient; the page cannot print itself inside the Claude card, so this is for the GitHub Pages site.
-5. [ ] **Subclavius**: the one muscle in no exercise; consider whether a shoulder-depression or clavicle-stability drill is worth adding.
+3. [ ] **Printable home-exercise sheet**: from the Train view, make a one-page list (exercise names, steps, a QR code or link) a therapist can hand to a patient; the page cannot print itself inside the Claude card, so this is for the GitHub Pages site.
+4. [ ] **Subclavius**: the one muscle in no exercise; consider whether a shoulder-depression or clavicle-stability drill is worth adding.
 
 ## Known limits
 
