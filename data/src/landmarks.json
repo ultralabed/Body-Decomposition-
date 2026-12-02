@@ -1333,5 +1333,592 @@
         "superficial part of masseter"
       ]
     }
+  ],
+  "seventh cervical vertebra": [
+    {
+      "zh": "第七頸椎棘突（隆椎）",
+      "en": "spinous process of C7 (vertebra prominens)",
+      "how": {
+        "zh": "低頭時頸後下方最突出的棘突；請個案頭往後仰，C6棘突會往前滑走，C7則留在原處。",
+        "en": "With the head bent forward it is the most prominent spinous process at the base of the neck; when the head extends, C6 slides forward under your finger while C7 stays put."
+      },
+      "attach": [
+        "nuchal ligament",
+        "supraspinous ligament",
+        "rhomboid minor",
+        "transverse part of trapezius",
+        "splenius capitis",
+        "spinalis cervicis"
+      ],
+      "near": "back"
+    },
+    {
+      "zh": "第七頸椎橫突",
+      "en": "transverse process of C7",
+      "how": {
+        "zh": "從C7棘突往外側約兩指寬，在上斜方肌前緣深處、頸根部可摸到較大的骨突。",
+        "en": "About two finger-widths lateral to the C7 spinous process, press deep to the front edge of the upper trapezius at the root of the neck to feel the large transverse process."
+      },
+      "attach": [
+        "set of levatores costarum breves",
+        "semispinalis capitis"
+      ],
+      "near": "lateral"
+    }
+  ],
+  "first thoracic vertebra": [
+    {
+      "zh": "第一胸椎棘突",
+      "en": "spinous process of T1",
+      "how": {
+        "zh": "在隆椎（C7）正下方的下一個棘突，頭往後仰或轉動時它幾乎不動。",
+        "en": "It is the next spinous process just below the vertebra prominens (C7) and barely moves when the head extends or rotates."
+      },
+      "attach": [
+        "supraspinous ligament",
+        "rhomboid minor",
+        "transverse part of trapezius",
+        "serratus posterior superior",
+        "splenius capitis",
+        "set of interspinales thoracis"
+      ],
+      "near": "back"
+    },
+    {
+      "zh": "第一胸椎橫突",
+      "en": "transverse process of T1",
+      "how": {
+        "zh": "從T1棘突往外側約兩到三指寬、與棘突同一高度，在豎脊肌外側深按可摸到。",
+        "en": "About two to three finger-widths lateral to the T1 spinous process at the same level, press deep beside the erector spinae."
+      },
+      "attach": [
+        "set of levatores costarum breves",
+        "semispinalis capitis",
+        "longissimus cervicis"
+      ],
+      "near": "lateral"
+    }
+  ],
+  "third thoracic vertebra": [
+    {
+      "zh": "第三胸椎棘突",
+      "en": "spinous process of T3",
+      "how": {
+        "zh": "個案站立手臂自然下垂時，兩側肩胛棘根部（內側端）連線大約通過T3棘突。",
+        "en": "With the person standing and arms relaxed, a line joining the roots (medial ends) of the two scapular spines crosses roughly the T3 spinous process."
+      },
+      "attach": [
+        "transverse part of trapezius",
+        "rhomboid major",
+        "serratus posterior superior",
+        "splenius cervicis",
+        "supraspinous ligament"
+      ],
+      "near": "back"
+    },
+    {
+      "zh": "第三胸椎橫突",
+      "en": "transverse process of T3",
+      "how": {
+        "zh": "上段胸椎（T1至T3）的橫突大約和自己的棘突同高，從T3棘突往外側約兩到三指寬深按即可摸到。",
+        "en": "In the upper thoracic spine (T1 to T3) the transverse processes lie roughly level with their own spinous process, so press deep about two to three finger-widths lateral to the T3 spinous process."
+      },
+      "attach": [
+        "set of levatores costarum breves",
+        "semispinalis capitis",
+        "longissimus thoracis"
+      ],
+      "near": "lateral"
+    }
+  ],
+  "seventh thoracic vertebra": [
+    {
+      "zh": "第七胸椎棘突",
+      "en": "spinous process of T7",
+      "how": {
+        "zh": "個案站立手臂自然下垂時，兩側肩胛骨下角的連線大約通過T7棘突。",
+        "en": "With the person standing and arms relaxed, a line joining the two inferior angles of the scapulae crosses roughly the T7 spinous process."
+      },
+      "attach": [
+        "ascending part of trapezius",
+        "latissimus dorsi",
+        "spinalis thoracis",
+        "supraspinous ligament"
+      ],
+      "near": "back"
+    },
+    {
+      "zh": "第七胸椎橫突",
+      "en": "transverse process of T7",
+      "how": {
+        "zh": "中段胸椎棘突較長且往下斜，T7的橫突大約和T6棘突同高，從那裡往外側約兩到三指寬深按。",
+        "en": "Mid-thoracic spinous processes slope steeply down, so the T7 transverse process lies about level with the T6 spinous process; press deep two to three finger-widths lateral to it."
+      },
+      "attach": [
+        "set of levatores costarum breves",
+        "longissimus thoracis",
+        "semispinalis thoracis"
+      ],
+      "near": "lateral"
+    }
+  ],
+  "twelfth thoracic vertebra": [
+    {
+      "zh": "第十二胸椎棘突",
+      "en": "spinous process of T12",
+      "how": {
+        "zh": "沿第十二肋往內側、往上摸到中線，或從L4（髂嵴連線）往上數，即可找到T12棘突。",
+        "en": "Follow the twelfth rib medially and upward to the midline, or count up from L4 at the iliac crest line, to reach the T12 spinous process."
+      },
+      "attach": [
+        "latissimus dorsi",
+        "serratus posterior inferior",
+        "ascending part of trapezius",
+        "supraspinous ligament",
+        "set of interspinales thoracis"
+      ],
+      "near": "back"
+    },
+    {
+      "zh": "第十二胸椎橫突",
+      "en": "transverse process of T12",
+      "how": {
+        "zh": "T12的橫突小，大約和自己的棘突同高，在豎脊肌外側、第十二肋內側端附近深按。",
+        "en": "The small T12 transverse process lies roughly level with its own spinous process; press deep lateral to the erector spinae near the medial end of the twelfth rib."
+      },
+      "attach": [
+        "longissimus thoracis"
+      ],
+      "near": "lateral"
+    }
+  ],
+  "fourth lumbar vertebra": [
+    {
+      "zh": "第四腰椎棘突（髂嵴連線）",
+      "en": "spinous process of L4 (Tuffier's line)",
+      "how": {
+        "zh": "雙手放在兩側髂嵴最高點，拇指往中線連起來，大約落在L4棘突或L4–L5棘突間隙。",
+        "en": "Rest your hands on the tops of both iliac crests and bring your thumbs to the midline; the line usually meets the L4 spinous process or the L4–L5 interspace."
+      },
+      "attach": [
+        "supraspinous ligament",
+        "interspinous ligaments",
+        "set of interspinales lumborum",
+        "multifidus"
+      ],
+      "near": "back"
+    },
+    {
+      "zh": "第四腰椎橫突",
+      "en": "transverse process of L4",
+      "how": {
+        "zh": "從L4棘突往外側約三指寬，在豎脊肌外側緣深按往內，可隱約感覺到橫突尖端。",
+        "en": "About three finger-widths lateral to the L4 spinous process, press deep and medially at the lateral edge of the erector spinae to feel the tip of the transverse process faintly."
+      },
+      "attach": [
+        "quadratus lumborum",
+        "psoas major",
+        "set of lateral lumbar intertransversarius muscles"
+      ],
+      "near": "lateral"
+    }
+  ],
+  "fifth lumbar vertebra": [
+    {
+      "zh": "第五腰椎棘突",
+      "en": "spinous process of L5",
+      "how": {
+        "zh": "從L4棘突往下一個，L5棘突較短較深，往下就會落入薦椎上方的凹陷。",
+        "en": "Move one level down from the L4 spinous process; the L5 spinous process is shorter and deeper, and just below it your finger drops toward the sacrum."
+      },
+      "attach": [
+        "supraspinous ligament",
+        "interspinous ligaments",
+        "set of interspinales lumborum",
+        "multifidus"
+      ],
+      "near": "back"
+    },
+    {
+      "zh": "第五腰椎與第一薦椎間隙",
+      "en": "L5–S1 interspace",
+      "how": {
+        "zh": "在L5棘突正下方、兩側髂後上棘連線稍上方的中線凹陷處。",
+        "en": "It is the midline dip just below the L5 spinous process, slightly above the line joining the two posterior superior iliac spines."
+      },
+      "attach": [
+        "interspinous ligaments"
+      ],
+      "near": "bottom"
+    },
+    {
+      "zh": "第五腰椎橫突",
+      "en": "transverse process of L5",
+      "how": {
+        "zh": "位置很深，夾在髂嵴後段與腰椎之間的角落，通常只能從L5棘突外側深按作為參考，不易直接摸清楚。",
+        "en": "It lies deep in the angle between the back of the iliac crest and the spine; press deep lateral to the L5 spinous process as a reference, as it is rarely felt clearly."
+      },
+      "attach": [
+        "iliolumbar ligament",
+        "psoas major",
+        "set of lateral lumbar intertransversarius muscles"
+      ],
+      "near": "lateral"
+    }
+  ],
+  "first rib": [
+    {
+      "zh": "第一肋上面（鎖骨上窩）",
+      "en": "superior surface of first rib (supraclavicular fossa)",
+      "how": {
+        "zh": "在鎖骨後方、上斜方肌前緣的鎖骨上窩往下、往後按壓，可摸到第一肋的硬骨面。",
+        "en": "In the supraclavicular fossa behind the clavicle and in front of the upper trapezius, press down and back to feel the firm surface of the first rib."
+      },
+      "attach": [
+        "scalenus anterior",
+        "scalenus medius"
+      ],
+      "near": "top"
+    },
+    {
+      "zh": "第一肋前端（肋鎖區）",
+      "en": "anterior end of first rib (costoclavicular region)",
+      "how": {
+        "zh": "在鎖骨內側端正下方、胸骨柄外側緣附近，往深處可摸到第一肋與其肋軟骨。",
+        "en": "Just below the medial end of the clavicle, beside the edge of the manubrium, press in to feel the first rib and its costal cartilage."
+      },
+      "attach": [
+        "costoclavicular ligament",
+        "subclavius"
+      ],
+      "near": "front"
+    }
+  ],
+  "second rib": [
+    {
+      "zh": "第二肋（胸骨角）",
+      "en": "second rib at the sternal angle",
+      "how": {
+        "zh": "從頸靜脈切跡往下約5公分摸到橫向的骨脊（胸骨角），往外側滑一點就是第二肋軟骨與第二肋，可作為數肋骨的起點。",
+        "en": "Slide down about 5 cm from the jugular notch to the horizontal ridge of the sternal angle, then move slightly lateral onto the second costal cartilage and rib, the usual starting point for counting ribs."
+      },
+      "attach": [
+        "sternocostal part of pectoralis major",
+        "internal intercostal muscle"
+      ],
+      "near": "front"
+    },
+    {
+      "zh": "第二肋外側（腋窩上部）",
+      "en": "lateral second rib (upper axilla)",
+      "how": {
+        "zh": "手臂稍外展，在腋窩頂部內側壁往上深按，摸到的第一條可觸及肋骨通常就是第二肋。",
+        "en": "With the arm slightly abducted, press up along the medial wall at the top of the axilla; the highest rib you can feel there is usually the second rib."
+      },
+      "attach": [
+        "serratus anterior"
+      ],
+      "near": "lateral"
+    }
+  ],
+  "eleventh rib": [
+    {
+      "zh": "第十一肋游離端",
+      "en": "free tip of eleventh rib",
+      "how": {
+        "zh": "沿肋弓往外、往後摸，在腋中線附近摸到一個可輕輕晃動的肋骨尖端。",
+        "en": "Follow the costal margin laterally and backward; near the mid-axillary line you will feel a rib tip that can be gently moved."
+      },
+      "attach": [
+        "external oblique",
+        "internal oblique",
+        "latissimus dorsi"
+      ],
+      "near": "lateral"
+    },
+    {
+      "zh": "第十一肋後段（肋骨角）",
+      "en": "posterior shaft and angle of eleventh rib",
+      "how": {
+        "zh": "從游離端沿肋骨往內側、往上摸到豎脊肌外側緣，肋骨在此轉彎處即為肋骨角。",
+        "en": "Trace the rib medially and upward from its tip to the lateral edge of the erector spinae, where it bends at the angle of the rib."
+      },
+      "attach": [
+        "serratus posterior inferior",
+        "iliocostalis lumborum"
+      ],
+      "near": "back"
+    }
+  ],
+  "twelfth rib": [
+    {
+      "zh": "第十二肋游離端",
+      "en": "free tip of twelfth rib",
+      "how": {
+        "zh": "在第十一肋游離端的下後方、腰側，往內上方輕按可摸到較短的第十二肋尖端；它有時很短不易摸到。",
+        "en": "Below and behind the tip of the eleventh rib in the flank, press gently upward and inward to feel the short tip of the twelfth rib; it is sometimes too short to find."
+      },
+      "attach": [
+        "external oblique",
+        "internal oblique",
+        "latissimus dorsi"
+      ],
+      "near": "lateral"
+    },
+    {
+      "zh": "第十二肋下緣內側段",
+      "en": "medial inferior border of twelfth rib",
+      "how": {
+        "zh": "從游離端沿肋骨往內摸到豎脊肌外側緣，在肋骨下方與豎脊肌形成的角落（肋脊角）往上按。",
+        "en": "Follow the rib medially from its tip to the lateral edge of the erector spinae, and press upward into the angle between the rib and the erector spinae (costovertebral angle)."
+      },
+      "attach": [
+        "quadratus lumborum",
+        "serratus posterior inferior"
+      ],
+      "near": "bottom"
+    }
+  ],
+  "lunate": [
+    {
+      "zh": "月狀骨背側",
+      "en": "dorsal surface of lunate",
+      "how": {
+        "zh": "從李斯特氏結節往遠端約一指寬、對齊第三掌骨，手腕屈曲時會在指下鼓出，伸直時又陷下去。",
+        "en": "About one finger-width distal to Lister's tubercle in line with the third metacarpal; it bulges under your finger when the wrist flexes and sinks away when it extends."
+      },
+      "attach": [
+        "dorsal radiocarpal ligament",
+        "scapholunate ligament",
+        "lunotriquetral ligament"
+      ],
+      "near": "back"
+    }
+  ],
+  "triquetral": [
+    {
+      "zh": "三角骨背側",
+      "en": "dorsal surface of triquetrum",
+      "how": {
+        "zh": "從尺骨莖突往遠端約一指寬，讓手腕往橈側偏，三角骨會往尺側背側鼓出來。",
+        "en": "About one finger-width distal to the ulnar styloid; move the wrist into radial deviation and the triquetrum pushes out on the dorsal ulnar side."
+      },
+      "attach": [
+        "dorsal radiocarpal ligament",
+        "lunotriquetral ligament",
+        "extensor retinaculum of wrist"
+      ],
+      "near": "back"
+    }
+  ],
+  "capitate": [
+    {
+      "zh": "頭狀骨背側（第三掌骨基部凹陷）",
+      "en": "dorsal surface of capitate (dip at base of third metacarpal)",
+      "how": {
+        "zh": "沿第三掌骨背側往近端摸到基部，手腕在中立位時正後方的小凹陷就是頭狀骨；手腕屈曲時它會往背側鼓出。",
+        "en": "Follow the third metacarpal proximally to its base; in neutral wrist the small dip just proximal to it is the capitate, which fills out as the wrist flexes."
+      },
+      "attach": [],
+      "near": "back"
+    }
+  ],
+  "fifth metacarpal bone": [
+    {
+      "zh": "第五掌骨基部",
+      "en": "base of fifth metacarpal",
+      "how": {
+        "zh": "沿手背尺側第五掌骨往近端摸到膨大的基部，請個案手腕往尺側伸直時可摸到尺側伸腕肌腱附著於此。",
+        "en": "Follow the fifth metacarpal proximally along the ulnar border of the hand to its flared base; with resisted wrist extension and ulnar deviation the extensor carpi ulnaris tendon can be felt inserting there."
+      },
+      "attach": [
+        "ulnar head of extensor carpi ulnaris",
+        "humeral head of extensor carpi ulnaris"
+      ],
+      "near": "top"
+    },
+    {
+      "zh": "第五掌骨幹尺側緣",
+      "en": "ulnar border of fifth metacarpal shaft",
+      "how": {
+        "zh": "沿手掌尺側緣、小魚際外側摸到的長骨幹，從基部一路延伸到小指根部。",
+        "en": "Feel the long shaft along the ulnar edge of the hand, beside the hypothenar eminence, running from the base to the root of the little finger."
+      },
+      "attach": [
+        "opponens digiti minimi of hand"
+      ],
+      "near": "medial"
+    },
+    {
+      "zh": "第五掌骨頭",
+      "en": "head of fifth metacarpal",
+      "how": {
+        "zh": "握拳時小指根部最突出的指節就是第五掌骨頭。",
+        "en": "Make a fist; the knuckle at the base of the little finger is the head of the fifth metacarpal."
+      },
+      "attach": [],
+      "near": "bottom"
+    }
+  ],
+  "frontal bone": [
+    {
+      "zh": "眶上緣與眶上切跡",
+      "en": "supraorbital margin and notch",
+      "how": {
+        "zh": "沿眉毛下方的眼眶上緣由外往內摸，在內側約三分之一處可摸到小凹陷（眶上切跡）。",
+        "en": "Run your finger along the bony rim under the eyebrow from lateral to medial; about one-third of the way from the medial end you can feel a small notch."
+      },
+      "attach": [],
+      "near": "front"
+    },
+    {
+      "zh": "眉間與眉弓",
+      "en": "glabella and superciliary arch",
+      "how": {
+        "zh": "兩眉之間略平的骨面是眉間，往兩側眉毛下方微隆起的骨脊是眉弓。",
+        "en": "The smooth bony area between the eyebrows is the glabella, and the slight ridges running out under each eyebrow are the superciliary arches."
+      },
+      "attach": [
+        "corrugator supercilii",
+        "orbital part of orbicularis oculi"
+      ],
+      "near": "front"
+    },
+    {
+      "zh": "額結節",
+      "en": "frontal eminence",
+      "how": {
+        "zh": "在眉毛上方約3公分、額頭兩側最圓凸的部位。",
+        "en": "It is the most rounded part on each side of the forehead, about 3 cm above the eyebrow."
+      },
+      "attach": [],
+      "near": "front"
+    },
+    {
+      "zh": "額骨顴突與顳線",
+      "en": "zygomatic process of frontal bone and temporal line",
+      "how": {
+        "zh": "沿眶上緣往外摸到眼眶外上角，再往後上方可摸到一條弧形骨脊（顳線），咬緊牙時其後方的顳肌會收縮。",
+        "en": "Follow the supraorbital margin laterally to the upper outer corner of the orbit, then trace the curved ridge (temporal line) up and back; the temporalis behind it tightens when the teeth clench."
+      },
+      "attach": [
+        "temporalis"
+      ],
+      "near": "lateral"
+    }
+  ],
+  "maxilla": [
+    {
+      "zh": "上頜骨額突",
+      "en": "frontal process of maxilla",
+      "how": {
+        "zh": "在眼內角與鼻樑之間往上摸，形成眼眶內側緣的骨頭就是上頜骨額突。",
+        "en": "Between the inner corner of the eye and the bridge of the nose, the bone forming the medial rim of the orbit is the frontal process of the maxilla."
+      },
+      "attach": [
+        "levator labii superioris alaeque nasi",
+        "orbital part of orbicularis oculi"
+      ],
+      "near": "top"
+    },
+    {
+      "zh": "眶下緣",
+      "en": "infraorbital margin",
+      "how": {
+        "zh": "沿眼睛下方的眼眶下緣由內往外摸，內側半為上頜骨，其下方約一指寬是眶下孔區域。",
+        "en": "Run along the lower rim of the orbit; its medial half belongs to the maxilla, and about one finger-width below it lies the infraorbital foramen region."
+      },
+      "attach": [
+        "levator labii superioris"
+      ],
+      "near": "front"
+    },
+    {
+      "zh": "犬齒窩",
+      "en": "canine fossa",
+      "how": {
+        "zh": "在鼻翼外下方、上犬齒牙根上方的臉頰骨面，按壓時可感覺一個淺凹。",
+        "en": "Below and lateral to the side of the nose, above the root of the upper canine, press on the cheek to feel a shallow bony hollow."
+      },
+      "attach": [
+        "levator anguli oris",
+        "nasalis"
+      ],
+      "near": "front"
+    },
+    {
+      "zh": "上頜骨顴突（顴牙槽嵴）",
+      "en": "zygomatic process of maxilla (zygomaticoalveolar crest)",
+      "how": {
+        "zh": "從顴骨往下摸到上排第一大臼齒上方，可摸到一條往下延伸的骨脊；在口內頰側也摸得到。",
+        "en": "From the cheekbone, trace down toward the area above the upper first molar to feel a bony ridge; it can also be felt inside the mouth on the cheek side."
+      },
+      "attach": [
+        "superficial part of masseter",
+        "buccinator"
+      ],
+      "near": "lateral"
+    }
+  ],
+  "sphenoid bone": [
+    {
+      "zh": "翼點區（蝶骨大翼）",
+      "en": "pterion region (greater wing of sphenoid)",
+      "how": {
+        "zh": "在顴弓上方約兩指寬、額骨顴突後方約一拇指寬的太陽穴處，額骨、頂骨、顳骨與蝶骨大翼在此交會。",
+        "en": "At the temple, about two finger-widths above the zygomatic arch and a thumb-width behind the frontal process of the zygomatic bone, where the frontal, parietal, temporal and greater wing of the sphenoid meet."
+      },
+      "attach": [
+        "temporalis"
+      ],
+      "near": "lateral"
+    },
+    {
+      "zh": "翼突區（口內參考）",
+      "en": "pterygoid process region (intraoral reference)",
+      "how": {
+        "zh": "無法從臉部表面摸到；在口內上排最後一顆臼齒的後上方，是翼狀肌附著區域的參考位置。",
+        "en": "It cannot be felt from the face; inside the mouth, behind and above the last upper molar, it serves as a reference for where the pterygoid muscles attach."
+      },
+      "attach": [
+        "medial pterygoid",
+        "lower head of lateral pterygoid"
+      ],
+      "near": "bottom"
+    }
+  ],
+  "parietal bone": [
+    {
+      "zh": "頂結節",
+      "en": "parietal eminence",
+      "how": {
+        "zh": "在頭頂兩側、耳朵上方偏後處，頭顱最寬、最圓凸的地方。",
+        "en": "On each side of the upper head, above and slightly behind the ear, it is the widest and most rounded point of the skull."
+      },
+      "attach": [],
+      "near": "lateral"
+    },
+    {
+      "zh": "頂骨顳線",
+      "en": "temporal lines on parietal bone",
+      "how": {
+        "zh": "從額骨顳線往後上方沿弧形延伸到頂骨，咬緊牙時可感覺顳肌上緣在此附近收縮。",
+        "en": "Continue the temporal line from the frontal bone up and back in an arc across the parietal bone; clenching the teeth makes the upper edge of the temporalis tighten near it."
+      },
+      "attach": [
+        "temporalis"
+      ],
+      "near": "lateral"
+    },
+    {
+      "zh": "頭頂與矢狀縫",
+      "en": "vertex and sagittal suture",
+      "how": {
+        "zh": "沿頭頂正中線由前往後摸，左右兩塊頂骨在此相接，最高點即為頭頂。",
+        "en": "Run along the midline of the top of the head from front to back; the two parietal bones meet here, and the highest point is the vertex."
+      },
+      "attach": [],
+      "near": "top"
+    }
   ]
 }

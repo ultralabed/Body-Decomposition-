@@ -100,7 +100,10 @@ export function createQuiz(api) {
       // q.right: every correct answer; q.opts: one correct + three wrong ones
       const right = kind === 'nerve' ? target.info.nv : primeOf(target.key);
       const all = kind === 'nerve' ? NERVE_LIST : MOTION_LIST;
-      const mine = all.find((x) => x.id === right[Math.floor(Math.random() * right.length)]);
+      // Pick the shown right answer once: a random index inside find() was
+      // re-rolled for every item and could miss them all (1 start in ~50).
+      const pick = right[Math.floor(Math.random() * right.length)];
+      const mine = all.find((x) => x.id === pick);
       const wrong = all.filter((x) => !right.includes(x.id));
       // prefer distractors from the same body area so the question is not too easy
       const near = shuffle(wrong.filter((x) => (kind === 'nerve' ? x.cat === mine.cat : MOTIONS.find((c) => c.items.includes(x)) === MOTIONS.find((c) => c.items.includes(mine)))));

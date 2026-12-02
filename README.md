@@ -46,7 +46,7 @@ the model files unless the page comes from a small server like the one above.)
 | Selection tools | Hide, fade, isolate, fade the rest, multi-select, undo, show everything |
 | Info card | Name in both languages, plain summary, origin, insertion, action, innervation, blood supply, clinical note, spoken English name, personal notes |
 | Compare | Select two structures (or tap "Compare with another") to see origin, insertion, action, nerve and blood supply side by side |
-| Bony landmarks | A bone's card lists the landmarks you can feel through the skin (102 on 33 main bones: ASIS, greater trochanter, acromion, medial epicondyle, malleoli…), how to find each one, buttons for the muscles attached there, and "Mark it on the model" to put a yellow dot on the spot |
+| Bony landmarks | A bone's card lists the landmarks you can feel through the skin (144 on 52 bones: ASIS, greater trochanter, acromion, medial epicondyle, malleoli, C7 and the spinous processes, the 12th rib…), how to find each one, buttons for the muscles attached there, and "Mark it on the model" to put a yellow dot on the spot |
 | Origin / insertion maps | Paints the bone where the muscle attaches: red for origin, blue for insertion |
 | Search | English or Chinese, for example `biceps` or 「二頭」; an empty search box lists the last 8 structures, exercises and stretches you opened |
 | Regions | 12 quick jumps (shoulder, elbow, back, hip, knee, ankle…), with an option to show only that region |
