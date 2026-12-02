@@ -252,6 +252,10 @@ try {
   await p.evaluate(() => document.querySelector('#selbar [data-act="info"]')?.click());
   await p.waitForSelector('.landmark .chip', { timeout: 10000 }).catch(() => {});
   const lm = await p.evaluate(() => ({ n: document.querySelectorAll('.landmark').length, first: document.querySelector('.landmark b')?.textContent || '', chip: document.querySelector('.landmark .chip')?.textContent || '' }));
+  await p.evaluate(() => document.querySelector('[data-act="landmark-all"]')?.click()); await p.waitForTimeout(900);
+  const allDots = await p.evaluate(() => [...document.querySelectorAll('.label3d[data-cls="lm"]')].filter((x) => !x.hidden).map((x) => x.textContent).join(','));
+  check('bone card: all landmarks numbered on the model', allDots === '1,2,3,4,5', `dots ${allDots}`);
+  await p.shot('desktop-en-landmark-all');
   await p.evaluate(() => document.querySelector('.landmark [data-act="landmark-show"]')?.click()); await p.waitForTimeout(900);
   const dot = await p.evaluate(() => { const el = [...document.querySelectorAll('.label3d[data-cls="lm"]')].find((x) => !x.hidden); return el ? el.textContent : ''; });
   check('bone card: a landmark is marked on the model', /acromion/i.test(dot), `label "${dot}"`);

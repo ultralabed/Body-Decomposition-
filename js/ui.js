@@ -862,8 +862,11 @@ function landmarkHtml(key) {
   const list = landmarks?.[key];
   if (!list?.length) return '';
   const lang = getLang();
-  return `<div class="h3">${t('可以摸到的骨頭標記（觸診）')}</div><div class="landmarks">` + list.map((x, i) => `<div class="landmark">
-      <b>${esc(lang === 'en' ? x.en : x.zh)}</b> <small>${esc(lang === 'en' ? x.zh : x.en)}</small>
+  const all = shownLandmark?.key === key && shownLandmark.i === 'all';
+  return `<div class="h3">${t('可以摸到的骨頭標記（觸診）')}</div>
+    ${list.length > 1 ? `<button class="btn wide" data-act="landmark-all" data-key="${esc(key)}" aria-pressed="${all}" style="margin-bottom:8px">${icon('pin')}${all ? t('收起全部標記') : t('全部標出來（{n} 個）', { n: list.length })}</button>` : ''}
+    <div class="landmarks">` + list.map((x, i) => `<div class="landmark">
+      <b><span class="lm-no">${i + 1}</span>${esc(lang === 'en' ? x.en : x.zh)}</b> <small>${esc(lang === 'en' ? x.zh : x.en)}</small>
       <p>${esc(x.how[lang] || x.how.zh)}</p>
       ${x.attach.length || x.near ? `<button class="btn" data-act="landmark-show" data-key="${esc(key)}" data-i="${i}" aria-pressed="${shownLandmark?.key === key && shownLandmark.i === i}">${icon('pin')}${t('在模型上標出位置')}</button>` : ''}
       ${x.attach.length ? `<div class="chips"><span class="fine">${t('接在這裡：')}</span>${x.attach.map((k) => `<button class="chip" data-act="tree-go" data-key="${esc(k)}">${esc(keyName(k))}</button>`).join('')}</div>` : ''}
@@ -1315,6 +1318,19 @@ const actions = {
   'group-toggle': (el) => { if (mode !== 'normal') setMode('normal'); core.setGroup(el.dataset.id, { on: el.getAttribute('aria-checked') !== 'true' }); },
   side: (el) => { core.pushUndo(); app.state.side = el.dataset.v; core.refresh(); render(); },
   'tree-go': (el) => spotlightKey(el.dataset.key),
+  'landmark-all': (el) => {
+    const key = el.dataset.key, list = landmarks?.[key];
+    const bone = core.selectedParts().find((p) => p.key === key) || app.byKey.get(key)?.[0];
+    if (!list || !bone) return;
+    if (shownLandmark?.key === key && shownLandmark.i === 'all') { shownLandmark = null; core.setExtraLabels([]); render(); return; }
+    // Numbered dots (the numbers match the list on the card): names would cover each other.
+    const marks = list.map((x, i) => { const pt = attach.landmarkPoint(bone, x.attach, x.near); return pt && { part: bone, at: pt.at, text: String(i + 1), cls: 'lm' }; }).filter(Boolean);
+    shownLandmark = { key, i: 'all', bone: bone.id };
+    core.setExtraLabels(marks);
+    core.focusParts([bone], outwardDir([bone]), { pad: 1.6 });
+    announce(t('已在模型上標出 {n} 個骨頭標記', { n: marks.length }));
+    render();
+  },
   'landmark-show': (el) => {
     const key = el.dataset.key, i = +el.dataset.i, x = landmarks?.[key]?.[i];
     const bone = core.selectedParts().find((p) => p.key === key) || app.byKey.get(key)?.[0];
