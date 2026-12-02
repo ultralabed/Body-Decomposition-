@@ -8,6 +8,7 @@ Read it before starting, and update it before you stop.
 - **Branch**: work on `main` and push there; GitHub Pages publishes `main` automatically (about 1–2 minutes). The owner asked for `main` only.
 - **Other sessions push too**: always `git fetch origin main` and fast-forward before you start.
 - **Both languages**: every visible string goes through `t('中文')` in `js/i18n.js` with an English entry; lists in `js/catalog.js` are `[中文, English]` pairs. Two READMEs: `README.md` (English) and `README.zh-TW.md` (中文) — keep them in step.
+- **Offline cache**: when you add or rename a file the app loads, add it to `SHELL` in `sw.js` and raise the number in `CACHE` by one. Edit that line with the Edit tool or a Python replace; a `sed` command once deleted it.
 - **Test before you push**: `node tools/test/smoke.mjs` must print all checks passed. Add a check when you add a feature.
 - **Content**: anatomy and exercise text is written from standard textbooks by AI and has not been reviewed line by line by a clinician. Do not present it as verified. Do not invent YouTube IDs: only use URLs that appeared in real search results.
 - **Commits** end with the Co-Authored-By and Claude-Session lines from the session's system reminder.

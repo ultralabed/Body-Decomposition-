@@ -143,6 +143,19 @@ try {
     check(`quiz: ${kind} questions`, q.opts === 4 && verdict.length > 0, `${poolText.trim()} | "${q.text}" → ${verdict}`);
     await p.shot(`desktop-en-quiz-${kind}`);
   }
+  // The service worker must start AND fill its cache (a broken sw.js can
+  // still start but cache nothing).
+  const sw = await p.evaluate(async () => {
+    const until = Date.now() + 20000;
+    await Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(r, 15000))]);
+    while (Date.now() < until) {
+      const keys = (await caches.keys()).filter((k) => k.startsWith('body-decomposition-'));
+      if (keys.length) { const n = (await (await caches.open(keys[0])).keys()).length; if (n >= 10) return { ok: true, info: `${keys[0]}: ${n} files cached` }; }
+      await new Promise((r) => setTimeout(r, 500));
+    }
+    return { ok: false, info: 'nothing was cached' };
+  });
+  check('offline cache fills', sw.ok, sw.info);
   check('no errors on desktop', !p.errors.length, p.errors.slice(0, 3).join(' | '));
 
   // ---------- phone, Chinese: layout checks
