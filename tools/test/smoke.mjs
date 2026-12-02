@@ -207,6 +207,16 @@ try {
   await p.shot('desktop-en-compare');
   check('no errors on desktop', !p.errors.length, p.errors.slice(0, 3).join(' | '));
 
+  // a link to one exercise opens it directly
+  const lp = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await lp.addInitScript(() => { try { localStorage.setItem('bd.seenHelp', 'true'); } catch { /* ignore */ } });
+  await lp.goto(`${base}?lang=en#ex=squat`);
+  await lp.waitForFunction('window.__bd && window.__bd.app.ready', null, { timeout: 120000 });
+  await lp.waitForTimeout(1200);
+  const opened = await lp.evaluate(() => document.querySelector('#sheet-body .info h3')?.textContent || '');
+  check('link to one exercise opens it', /Squat/.test(opened), opened);
+  await lp.close();
+
   // ---------- phone, Chinese: layout checks
   const m = await open('phone', 'zh');
   await m.tap('[data-tab="groups"]'); await m.waitForTimeout(200);

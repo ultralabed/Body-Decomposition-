@@ -755,6 +755,7 @@ function toggleSheet(type, id) {
   store.set('homeSheet', list);
   toast(i >= 0 ? t('已從居家運動單移除') : t('已加入居家運動單（在「工具」裡）'));
 }
+const shareItemBtn = (type, id) => (window.claude ? '' : `<button class="btn wide" data-act="share-item" data-type="${type}" data-id="${id}" style="margin:0 0 8px">${icon('share')}${t('分享這個動作的連結')}</button>`);
 const sheetBtn = (type, id) => `<button class="btn wide" data-act="sheet-toggle" data-type="${type}" data-id="${id}" aria-pressed="${inSheet(type, id)}" style="margin:8px 0">${icon('bookmark')}${inSheet(type, id) ? t('已在居家運動單（點一下移除）') : t('加入居家運動單')}</button>`;
 async function sheetData() {
   const get = async (url) => { try { const r = await fetch(url); return r.ok ? r.json() : {}; } catch { return {}; } };
@@ -872,6 +873,7 @@ function stretchHtml(list) {
           <div class="note"><b>${t('注意')}　</b>${(d.caution[lang] || d.caution.zh).map(esc).join(' ')}</div>
           ${d.videos.length ? videoList(d.videos) : ''}
           ${sheetBtn('st', st.id)}
+          ${shareItemBtn('st', st.id)}
           <a class="btn wide" href="${search}" target="_blank" rel="noopener" style="margin-bottom:8px">${icon('search')}${t('在 YouTube 搜尋更多影片')}</a>`;
     }
     return `<div class="stretch${open ? ' open' : ''}"><button class="card-btn" data-act="stretch" data-id="${st.id}" aria-expanded="${open}"><b>${esc(L(st.name))}</b><em>${esc(st.name[other])}</em></button>${body}</div>`;
@@ -914,6 +916,7 @@ function exerciseHtml() {
     <div class="seg" style="margin:10px 0">${[['muscles', t('用到的肌肉')], ['guide', t('教學與影片')]].map(([v, label]) => `<button data-act="ex-view" data-v="${v}" aria-pressed="${exView === v}">${label}</button>`).join('')}</div>
     ${exView === 'guide' ? guideHtml(ex) : musclesBlock}
     ${sheetBtn('ex', ex.id)}
+    ${shareItemBtn('ex', ex.id)}
     <div class="opt" style="margin-top:10px"><div class="txt"><b>${t('其他肌肉變淡')}</b><small>${t('只留下有出力的肌肉，比較好看清楚')}</small></div>
       <button class="switch" role="switch" aria-checked="${exFocus}" aria-label="${t('其他肌肉變淡')}" data-act="ex-focus"></button></div>
     <button class="btn wide" data-act="ex-exit" style="margin-top:12px">${t('結束這個動作')}</button>
@@ -1141,9 +1144,24 @@ function shareLink() {
   if (s.selection.size) q.set('s', [...s.selection].slice(0, 30).join('.'));
   return location.origin + location.pathname + '#' + q.toString();
 }
+// Link that opens one exercise or stretch directly (for a patient).
+const itemLink = (type, id) => location.origin + location.pathname + '#' + new URLSearchParams({ [type]: id, lang: getLang() }).toString();
+async function shareItem(type, id, name) {
+  const url = itemLink(type, id);
+  try {
+    if (navigator.share) { await navigator.share({ title: name, url }); return; }
+    await navigator.clipboard.writeText(url); toast(t('連結已複製，傳給病人就能直接打開這個動作'));
+  } catch (err) {
+    if (err?.name === 'AbortError') return;
+    modal(`<h2>${esc(name)}</h2><p class="hint">${t('複製這個連結傳給病人：')}</p><input readonly value="${esc(url)}" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--raise);color:var(--text)"><button class="btn primary wide" data-close style="margin-top:10px">${t('關閉')}</button>`);
+  }
+}
+
 export function applyHash() {
   if (location.hash.length < 3) return false;
   const q = new URLSearchParams(location.hash.slice(1));
+  if (q.get('ex') && exerciseById(q.get('ex'))) { actions.exercise({ dataset: { id: q.get('ex') } }); return true; }
+  if (q.get('st') && STRETCHES.some((x) => x.id === q.get('st'))) { actions['sheet-open-stretch']({ dataset: { id: q.get('st') } }); return true; }
   const g = q.get('g'), c = q.get('c'), s = q.get('s');
   if (g && g.length === GROUPS.length) GROUPS.forEach((x, i) => { app.state.groups[x.id].on = g[i] === '1'; });
   core.refresh(); core.emit('groups');
@@ -1382,6 +1400,11 @@ const actions = {
   },
   'sheet-toggle': (el) => { toggleSheet(el.dataset.type, el.dataset.id); render(); },
   'sheet-print': () => printSheet(),
+  'share-item': (el) => {
+    const type = el.dataset.type === 'ex' ? 'ex' : 'st', id = el.dataset.id;
+    const def = type === 'ex' ? exerciseById(id) : STRETCHES.find((x) => x.id === id);
+    if (def) shareItem(type, id, L(def.name));
+  },
   'sheet-copy': async () => {
     const text = await sheetText();
     try { await navigator.clipboard.writeText(text); toast(t('已複製，可以貼到訊息或文件裡')); }
@@ -1520,7 +1543,7 @@ export function initUI() {
     syncPeel();
     const fromLink = applyHash();
     if (!fromLink) core.resetView();
-    if (desktop.matches) openTab('layers');
+    if (desktop.matches && !tab) openTab('layers');
     if (!store.get('seenHelp', false)) { showHelp(); store.set('seenHelp', true); }
   });
   syncLayout();

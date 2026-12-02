@@ -37,6 +37,7 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 - Muscle "Train" view: movements it takes part in, exercises that train it, synergists, antagonists, and 32 stretches (steps, cautions, 114 videos) matched to the muscle.
 - Every exercise has an easier and a harder version (data/src/progressions, merged into data/guides.json), shown in the how-to and on the home exercise sheet.
 - Compare: when exactly two different structures are selected, the info panel shows a side-by-side table (muscles: origin, insertion, action, nerve, blood supply; others: summary and key points). "Compare with another" on a card turns on multi-select.
+- Links to one exercise or stretch: `#ex=<id>` / `#st=<id>` (plus `lang`), from a "Share a link" button on each; hidden in the Claude card. Fix on the way: on desktop the start-up code opened Layers after a shared link, hiding the linked card.
 - Home exercise sheet (Tools): exercises and stretches added from their cards; print view (`#print-sheet`, print-only CSS) and copy as text. Printing is hidden in the Claude card, which cannot print; copy works there.
 - Empty search box lists the last 8 structures, exercises (`ex:<id>`) and stretches (`st:<id>`) opened (stored on the device; can be cleared).
 - Tools shows "Add to home screen" when the browser fires `beforeinstallprompt`, and written instructions on iPhone; hidden in the Claude card and when already installed.
@@ -53,7 +54,6 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 
 
 3. [ ] **Bony landmarks to palpate**: for the main bones, list the landmarks a therapist palpates (text in both languages) and link each to the muscles attached there.
-4. [ ] **Shareable link to an exercise or stretch** (like the existing structure links), so a therapist can send one exercise.
 
 ## Known limits
 

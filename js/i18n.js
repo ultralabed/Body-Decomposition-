@@ -233,6 +233,8 @@ const EN = {
   '翻面看答案': 'Flip to see the answer', '記得了': 'I knew it', '還不熟': 'Not yet',
   '先想想它的起點、止點、動作和神經，再翻面對答案。': 'Think of its origin, insertion, action and nerve, then flip to check.',
   '先想想它是什麼、在哪裡，再翻面對答案。': 'Think of what it is and where it is, then flip to check.',
+  // share one exercise
+  '分享這個動作的連結': 'Share a link to this exercise', '連結已複製，傳給病人就能直接打開這個動作': 'Link copied. Send it and it opens straight on this exercise.', '複製這個連結傳給病人：': 'Copy this link to send:',
   // quiz
   '這個範圍的題目太少，換一個範圍試試': 'Too few structures in this range. Try another one.',
   '選好範圍就開始。答錯沒關係，答完會告訴你正確答案在哪裡。': 'Choose what to practise and start. Wrong answers are fine: you are shown the right one each time.',
