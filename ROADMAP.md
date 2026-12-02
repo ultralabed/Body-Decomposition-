@@ -35,6 +35,7 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 - 29 animated joint movements with prime movers, helpers and antagonists.
 - 53 training exercises (scapular depression added 2026-12-02; 46 animated; the 6 face / jaw / breathing / hand / foot ones added 2026-12-02 pulse the working muscles, the Shaker head lift moves); muscles used, how-to steps, common mistakes, 191 YouTube videos playing inline (banded side step, adductor ball squeeze and finger-band videos added 2026-12-02).
 - Muscle "Train" view: movements it takes part in, exercises that train it, synergists, antagonists, and 32 stretches (steps, cautions, 114 videos) matched to the muscle.
+- Every exercise has an easier and a harder version (data/src/progressions, merged into data/guides.json), shown in the how-to and on the home exercise sheet.
 - Home exercise sheet (Tools): exercises and stretches added from their cards; print view (`#print-sheet`, print-only CSS) and copy as text. Printing is hidden in the Claude card, which cannot print; copy works there.
 - Empty search box lists the 8 structures looked at last (stored on the device; can be cleared).
 - Screen readers: selecting a structure is read out (name + one-line summary) through a single `#sr-status` live region; the panel itself is no longer a live region (it used to read the whole panel on every change).
@@ -47,14 +48,13 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 2. [ ] **Performance on real phones** (owner needed): headless measurements (`node tools/test/perf.mjs`): default view 834 draw calls / 1.0 M triangles, every layer on 1,136 / 1.35 M; the app only redraws when something changes. Since 2026-12-02 the picture is drawn at pixel ratio 1 instead of 2 while the camera moves and sharp again 0.2 s after it stops; headless Chromium cannot show whether this helps. If phones still stutter while rotating, next steps: merge the meshes of hidden layers out of the scene, or merge small parts per layer into fewer draw calls (keeping picking per part).
 
 
-3. [ ] **Easier and harder versions of each exercise** (regressions / progressions): add one easier and one harder variation to every exercise how-to, both languages.
-4. [ ] **Recently viewed**: also list recently opened exercises and stretches, not only structures.
-5. [ ] **Install button**: on browsers that support it, offer "Add to home screen" (the app is already a PWA with an offline cache).
+3. [ ] **Recently viewed**: also list recently opened exercises and stretches, not only structures.
+4. [ ] **Install button**: on browsers that support it, offer "Add to home screen" (the app is already a PWA with an offline cache).
 
 ## Known limits
 
 - All 219 muscles appear in at least one of the 53 exercises (scapular depression, added 2026-12-02, covers subclavius).
-- The smoke test has failed twice in about ten runs on 2026-12-02, each time passing on the next run; neither failure recorded which element it waited for. Since then a failed click reports its locator: if it happens again, note it here and look for a timing assumption.
+- Flaky smoke check found and fixed (2026-12-02): "lower resolution only while moving" failed when one frame took longer than the 0.2 s settle time (slow headless rendering, and slow phones), so the camera counted as still. The camera now counts as moving if it changed at any time since the previous frame.
 - Quiz "which movement" only knows the 29 joint movements, so it covers 76 muscles; "which nerve" covers every muscle with a nerve tag (219).
 
 ## Waiting for the owner

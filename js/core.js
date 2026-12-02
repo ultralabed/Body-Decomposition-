@@ -149,7 +149,7 @@ export function init(canvasEl, labelEl) {
   controls.maxDistance = 9;
   controls.zoomToCursor = true;
   controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
-  controls.addEventListener('change', () => { lastCamMove = performance.now(); requestRender(); });
+  controls.addEventListener('change', () => { camMovedSinceFrame = true; requestRender(); });
 
   Object.assign(app, { renderer, scene, camera, controls, canvas });
 
@@ -200,8 +200,12 @@ const FULL_DPR = Math.min(window.devicePixelRatio || 1, 2);
 const MOVING_DPR = FULL_DPR > 1.25 ? 1 : FULL_DPR;
 const SETTLE_MS = 220;
 let lastCamMove = -1e9;
+// Set by any camera change; read once per frame, so a slow frame (longer
+// than SETTLE_MS) still counts as moving.
+let camMovedSinceFrame = false;
 export const pixelRatioNow = () => renderer.getPixelRatio();
 function pickPixelRatio(now) {
+  if (camMovedSinceFrame) { lastCamMove = now; camMovedSinceFrame = false; }
   const want = now - lastCamMove < SETTLE_MS ? MOVING_DPR : FULL_DPR;
   if (renderer.getPixelRatio() !== want) { renderer.setPixelRatio(want); needsRender = true; }
 }
@@ -653,7 +657,7 @@ function stepFlight(now) {
   const k = ease(t);
   camera.position.lerpVectors(flight.p0, flight.p1, k);
   controls.target.lerpVectors(flight.t0, flight.t1, k);
-  lastCamMove = now;
+  camMovedSinceFrame = true;
   requestRender();
   if (t >= 1) flight = null;
 }

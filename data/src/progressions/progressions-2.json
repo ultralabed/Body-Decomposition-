@@ -1,0 +1,106 @@
+{
+  "curl": {
+    "easier": { "zh": "坐姿彎舉：坐在椅子上背靠椅背，用較輕的啞鈴或彈力帶慢慢彎曲手肘。", "en": "Seated curl: sit with your back against the chair and slowly bend your elbow with a lighter dumbbell or band." },
+    "harder": { "zh": "斜椅彎舉：坐在後傾的斜椅上讓手臂垂在身體後方，彎舉啞鈴後慢慢放下。", "en": "Incline curl: sit on a reclined bench with your arms hanging behind your body, curl the dumbbells and lower them slowly." }
+  },
+  "triceps-ext": {
+    "easier": { "zh": "輕彈力帶下壓：用輕阻力彈力帶，上臂貼緊身體，只動手肘往下伸直。", "en": "Light band pushdown: use a light band, keep your upper arm against your side and straighten only the elbow." },
+    "harder": { "zh": "窄距伏地挺身：雙手靠近撐在地上（或先撐在椅子上），手肘貼近身體往下再推起。", "en": "Close-grip push-up: place your hands close together on the floor (or a chair), keep your elbows close to your body, lower and push back up." }
+  },
+  "wrist-curl": {
+    "easier": { "zh": "無負重腕屈曲：前臂放在桌上、手掌朝上，不拿重物只把手腕往上彎。", "en": "Unweighted wrist curl: rest your forearm on a table, palm up, and bend your wrist upward with no weight." },
+    "harder": { "zh": "加重慢放：改用較重的啞鈴，手腕彎起後用約三秒慢慢放下。", "en": "Heavier slow-lowering curl: use a heavier dumbbell and take about three seconds to lower it after curling up." }
+  },
+  "rev-wrist-curl": {
+    "easier": { "zh": "無負重腕伸展：前臂放在桌上、手掌朝下，不拿重物只把手背往上翹。", "en": "Unweighted reverse wrist curl: rest your forearm on a table, palm down, and lift the back of your hand with no weight." },
+    "harder": { "zh": "加重慢放：手掌朝下拿較重的啞鈴，翹起後用約三秒慢慢放下。", "en": "Heavier slow-lowering reverse curl: hold a heavier dumbbell palm down, lift it, then take about three seconds to lower it." }
+  },
+  "grip": {
+    "easier": { "zh": "軟球握力：改握較軟的海綿球或摺好的毛巾，輕輕握緊再放鬆。", "en": "Soft-ball squeeze: gently squeeze a soft sponge ball or a folded towel, then relax." },
+    "harder": { "zh": "握力器或提重物行走：改用較硬的握力器，或雙手各提一個重物走一段路。", "en": "Gripper or farmer carry: use a stiffer hand gripper, or walk a short distance holding a weight in each hand." }
+  },
+  "pro-sup": {
+    "easier": { "zh": "空手旋轉：手肘彎九十度貼著身體，不拿東西慢慢把手掌翻上翻下。", "en": "Empty-hand rotation: keep your elbow bent at 90 degrees against your side and slowly turn your palm up and down with nothing in your hand." },
+    "harder": { "zh": "加長力臂：握在錘柄離錘頭較遠的位置，讓轉動時更費力。", "en": "Longer lever: hold the hammer handle farther from the head so turning it takes more effort." }
+  },
+  "finger-band": {
+    "easier": { "zh": "無阻力手指張開：手平放在桌上，不套橡皮筋，慢慢把手指張開再合起。", "en": "No-band finger spread: lay your hand flat on the table and slowly spread and close your fingers without a band." },
+    "harder": { "zh": "加強阻力：改用較緊的橡皮筋或多套一條，張開後停留數秒再慢慢合起。", "en": "More resistance: use a tighter band or add a second one, hold the spread for a few seconds, then close slowly." }
+  },
+  "towel-curl": {
+    "easier": { "zh": "坐姿腳趾彎曲：坐著讓腳平放在地上，不用毛巾，只把腳趾往下捲起再放鬆。", "en": "Seated toe curls: sit with your foot flat on the floor and simply curl your toes down and relax, without a towel." },
+    "harder": { "zh": "毛巾加重或撿彈珠：在毛巾另一端放一本書增加重量，或用腳趾把彈珠一顆顆撿起來。", "en": "Weighted towel or marble pick-up: put a book on the far end of the towel, or pick up marbles one by one with your toes." }
+  },
+  "crunch": {
+    "easier": { "zh": "骨盆後傾：仰躺屈膝，收小腹讓下背輕壓地面，頭和肩膀不抬起。", "en": "Pelvic tilt: lie on your back with knees bent and tighten your belly to press your low back gently into the floor, without lifting your head or shoulders." },
+    "harder": { "zh": "抗力球捲腹：下背靠在抗力球上，慢慢捲起上半身再控制放下。", "en": "Stability ball crunch: lie with your low back on an exercise ball, slowly curl your upper body up and lower it with control." }
+  },
+  "plank": {
+    "easier": { "zh": "跪姿棒式：前臂和膝蓋撐地，保持頭到膝蓋成一直線。", "en": "Kneeling plank: rest on your forearms and knees, keeping a straight line from head to knees." },
+    "harder": { "zh": "棒式抬腿：在前臂棒式中輪流把一隻腳抬離地面，身體保持不晃動。", "en": "Plank with leg lift: in a forearm plank, lift one foot at a time off the floor without letting your body sway." }
+  },
+  "side-plank": {
+    "easier": { "zh": "屈膝側棒式：側躺，以前臂和彎曲的膝蓋撐地，把臀部抬起。", "en": "Bent-knee side plank: lie on your side, prop yourself on your forearm and bent knees, and lift your hips." },
+    "harder": { "zh": "側棒式抬腿：在雙腿伸直的側棒式中，把上方那隻腳往上抬起。", "en": "Side plank with leg lift: in a straight-leg side plank, lift your top leg toward the ceiling." }
+  },
+  "twist": {
+    "easier": { "zh": "雙腳著地坐姿轉體：坐著雙腳踩地，不拿重物，慢慢把上半身左右轉動。", "en": "Feet-down seated twist: sit with both feet on the floor and slowly turn your upper body side to side with no weight." },
+    "harder": { "zh": "加強阻力抗旋轉推：用較強的彈力帶做 Pallof 推，雙手推出後停留數秒，身體不被拉轉。", "en": "Stronger-band Pallof press: use a heavier band, push your hands out and hold for a few seconds without letting your body turn." }
+  },
+  "bird-dog": {
+    "easier": { "zh": "單邊伸展：四足跪姿，一次只伸直一隻手或一隻腳，保持背部平穩。", "en": "Single-limb version: on hands and knees, extend just one arm or one leg at a time, keeping your back steady." },
+    "harder": { "zh": "加輕沙包：在手腕和腳踝綁上輕沙包，伸出後停留數秒再收回。", "en": "Add light weights: wear light wrist and ankle weights, extend and hold for a few seconds before returning." }
+  },
+  "back-ext": {
+    "easier": { "zh": "俯臥單手或單腳抬：趴著一次只抬起一隻手或一隻腳，離地一點點即可。", "en": "Prone single-limb lift: lie face down and lift just one arm or one leg slightly off the floor at a time." },
+    "harder": { "zh": "超人式停留：趴著同時抬起雙手、雙腳和胸口，停留數秒再慢慢放下。", "en": "Superman hold: lying face down, lift both arms, both legs and your chest together, hold for a few seconds, then lower slowly." }
+  },
+  "breathing": {
+    "easier": { "zh": "仰躺屈膝練習：躺著屈膝，一手放胸口、一手放肚子，吸氣時讓肚子上的手升起。", "en": "Lying with knees bent: lie down with one hand on your chest and one on your belly, and let the belly hand rise as you breathe in." },
+    "harder": { "zh": "站立或走路時練習：在站著或慢走時，維持肚子起伏、胸口放鬆的呼吸方式。", "en": "Standing or walking: keep breathing into your belly with a relaxed chest while standing or walking slowly." }
+  },
+  "kegel": {
+    "easier": { "zh": "仰躺輕收縮：仰躺屈膝，輕輕收緊骨盆底（像要忍住尿），維持一兩秒後完全放鬆。", "en": "Lying gentle squeeze: lie on your back with knees bent, gently tighten your pelvic floor (as if holding in urine) for a second or two, then fully relax." },
+    "harder": { "zh": "站姿或日常動作中收縮：站著時，或在咳嗽、提東西前先收緊骨盆底，並依治療師建議逐步延長維持時間。", "en": "Standing or functional squeeze: tighten your pelvic floor while standing or just before coughing or lifting, and gradually hold longer as your therapist advises." }
+  },
+  "chin-tuck": {
+    "easier": { "zh": "仰躺收下巴：躺著頭靠枕頭，輕輕把下巴往後收，讓後頸貼近枕頭。", "en": "Lying chin tuck: lie on your back with your head on a pillow and gently draw your chin back so the back of your neck presses toward the pillow." },
+    "harder": { "zh": "收下巴抬頭：仰躺先收好下巴，再把頭抬離床面約一指高並停留。", "en": "Chin tuck with head lift: lying on your back, tuck your chin first, then lift your head about a finger's width off the bed and hold." }
+  },
+  "neck-ext": {
+    "easier": { "zh": "輕力推手：雙手放在後腦勺，頭往後只用很輕的力推，頭保持不動。", "en": "Light-pressure press: with your hands behind your head, push back very gently while keeping your head still." },
+    "harder": { "zh": "彈力帶頸後伸：把彈力帶繞在後腦，下巴微收，抗著阻力慢慢把頭往後再回來。", "en": "Band neck extension: loop a band around the back of your head, keep your chin slightly tucked, and slowly move your head back against it and return." }
+  },
+  "neck-side": {
+    "easier": { "zh": "輕力側推：手放在頭的側面，頭往手的方向只用很輕的力推，頭保持不動。", "en": "Light-pressure side press: place your hand on the side of your head and push into it very gently while keeping your head still." },
+    "harder": { "zh": "彈力帶側彎：把彈力帶繞在頭的側面，抗著阻力慢慢把頭往肩膀方向側彎再回來。", "en": "Band side-bend: loop a band around the side of your head and slowly tilt your head toward your shoulder against it, then return." }
+  },
+  "facial": {
+    "easier": { "zh": "手指輔助：對著鏡子做表情時，用指尖輕輕幫無力的那一側往正確方向帶動。", "en": "Finger-assisted: in front of a mirror, use your fingertips to gently help the weaker side move in the right direction." },
+    "harder": { "zh": "單一表情對稱控制：對著鏡子一次只慢慢做一個表情，不讓臉的其他部位跟著動，並依治療師建議稍微延長停留。", "en": "Isolated, symmetrical movement: in front of a mirror, slowly make one expression at a time without letting other parts of your face move along, holding a little longer as your therapist advises." }
+  },
+  "jaw-open": {
+    "easier": { "zh": "舌頂上顎小幅張口：舌尖輕抵上排門牙後方，只在不痛的小範圍內慢慢張口閉口。", "en": "Tongue-up small opening: rest your tongue tip behind your upper front teeth and slowly open and close only within a small, pain-free range." },
+    "harder": { "zh": "輕阻力張口：張口時用手指在下巴下方給很輕的阻力，保持下巴直直往下，並依治療師建議進行。", "en": "Gently resisted opening: place a finger under your chin for light resistance as you open, keeping your jaw moving straight down, as your therapist advises." }
+  },
+  "shaker": {
+    "easier": { "zh": "墊高抬頭：仰躺時上背墊枕頭墊高，抬頭看腳尖、肩膀貼床，停留時間縮短。", "en": "Propped head lift: lie with your upper back propped on pillows, lift your head to look at your toes with your shoulders down, and hold for a shorter time." },
+    "harder": { "zh": "平躺完整版：完全平躺，抬頭看腳尖、肩膀不離床，並依治療師建議逐步延長停留時間。", "en": "Full flat-lying version: lie completely flat, lift your head to look at your toes without raising your shoulders, and gradually hold longer as your therapist advises." }
+  },
+  "rib-breath": {
+    "easier": { "zh": "雙手引導：坐著雙手放在下側肋骨，吸氣時把肋骨往手的方向撐開。", "en": "Hand-guided: sit with your hands on your lower ribs and breathe in to expand your ribs out into your hands." },
+    "harder": { "zh": "毛巾或彈力帶阻力：用毛巾或彈力帶圍住下側肋骨並輕拉，吸氣時把肋骨往外撐開對抗阻力。", "en": "Towel or band resistance: wrap a towel or band around your lower ribs, pull it gently, and breathe in to push your ribs out against it." }
+  },
+  "toe-spread": {
+    "easier": { "zh": "輔助張開：坐著用手指或分趾器把腳趾分開，再試著自己維持張開。", "en": "Assisted spread: sit and use your fingers or a toe spacer to separate your toes, then try to hold them apart on your own." },
+    "harder": { "zh": "站姿腳趾瑜伽：站著抬起大拇趾、其他腳趾貼地，再反過來做，同時保持足弓不塌陷。", "en": "Standing toe yoga: while standing, lift your big toe while the other toes stay down, then switch, keeping your arch from collapsing." }
+  },
+  "scap-depress": {
+    "easier": { "zh": "不撐起的肩胛下壓：坐著雙手放在扶手上，只把肩膀往下、遠離耳朵，臀部不離開椅面。", "en": "Press without lifting: sit with your hands on the armrests and draw your shoulders down away from your ears without lifting your hips." },
+    "harder": { "zh": "完整撐起並停留：雙手壓扶手把臀部撐離椅面，靠肩膀往下壓撐住身體並停留數秒。", "en": "Full press-up with hold: push down on the armrests to lift your hips off the seat, keep your shoulders pressed down, and hold for a few seconds." }
+  },
+  "thumb": {
+    "easier": { "zh": "無阻力對指：手放在桌上，大拇指慢慢依序碰觸每根手指的指尖。", "en": "Unresisted opposition: rest your hand on the table and slowly touch your thumb to each fingertip in turn." },
+    "harder": { "zh": "加阻力：用橡皮筋套住拇指和手掌，讓拇指往外張開對抗阻力，或用拇指捏黏土、夾衣夾。", "en": "Add resistance: loop a rubber band around your thumb and hand and move the thumb outward against it, or pinch putty or a clothespin." }
+  }
+}
