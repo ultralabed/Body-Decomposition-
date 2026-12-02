@@ -92,6 +92,7 @@ sw.js                 離線快取
 ```bash
 node tools/test/smoke.mjs          # 用無頭瀏覽器自動檢查主要功能（需要 Playwright）
 node tools/test/perf.mjs           # 量幾種畫面的繪製次數、三角形數和每格時間
+node tools/test/a11y.mjs           # 無障礙檢查：沒有名稱的按鈕、文字對比（深淺兩種主題）、鍵盤能不能走到
 ```
 
 工作筆記、待辦清單和協作規則在 [ROADMAP.md](ROADMAP.md)。

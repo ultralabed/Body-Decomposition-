@@ -41,11 +41,11 @@
   --line: rgba(10, 30, 50, 0.13);
   --text: #16202a;
   --dim: #5b6a78;
-  --accent: #0a84d6;
+  --accent: #0a6fb8;
   --accent-ink: #ffffff;
   --good: #0f9d68;
   --bad: #d63b3b;
-  --warn: #b77700;
+  --warn: #8a5a00;
   --shadow: 0 10px 30px rgba(20, 40, 60, 0.18);
   color-scheme: light;
 }
@@ -60,11 +60,11 @@
   --line: rgba(10, 30, 50, 0.13);
   --text: #16202a;
   --dim: #5b6a78;
-  --accent: #0a84d6;
+  --accent: #0a6fb8;
   --accent-ink: #ffffff;
   --good: #0f9d68;
   --bad: #d63b3b;
-  --warn: #b77700;
+  --warn: #8a5a00;
   --shadow: 0 10px 30px rgba(20, 40, 60, 0.18);
   color-scheme: light;
 }
@@ -209,7 +209,8 @@ button:disabled { opacity: 0.38; cursor: default; }
 .sel-name .more { color: var(--accent); font-size: 12.5px; font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 1px; }
 .sel-name .more .ic { width: 15px; height: 15px; }
 .sel-tools { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
-.sel-tools button[data-act="train"] { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
+.sel-tools button[data-act="train"] { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.sel-tools button[data-act="train"] .ic { color: var(--accent); }
 .sel-tools button span { white-space: nowrap; }
 .sel-tools button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 0 4px; border-radius: 10px; font-size: 11px; font-weight: 600; color: var(--text); background: var(--raise); }
 .sel-tools button:hover { background: var(--raise2); }
