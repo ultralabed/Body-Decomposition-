@@ -736,7 +736,8 @@ async function sheetData() {
     const d = (type === 'ex' ? g : st)[id];
     if (!def) return null;
     return { type, name: L(def.name), alt: def.name[lang === 'en' ? 0 : 1], steps: d?.steps?.[lang] || d?.steps?.zh || [],
-      notes: (type === 'ex' ? d?.mistakes : d?.caution)?.[lang] || [] };
+      notes: (type === 'ex' ? d?.mistakes : d?.caution)?.[lang] || [],
+      easier: d?.easier?.[lang] || '', harder: d?.harder?.[lang] || '' };
   }).filter(Boolean);
 }
 const siteLink = () => location.origin + location.pathname + `?lang=${getLang()}`;
@@ -748,6 +749,8 @@ async function sheetText() {
     lines.push(`${i + 1}. ${x.name} ${getLang() === 'en' ? `(${kind})` : `（${kind}）`}`);
     x.steps.forEach((s, j) => lines.push(`   ${j + 1}) ${s}`));
     if (x.notes.length) lines.push(`   ${x.type === 'ex' ? t('常見錯誤') : t('注意')}${t('：')}${x.notes.join(' ')}`);
+    if (x.easier) lines.push(`   ${t('簡單版')}${t('：')}${x.easier}`);
+    if (x.harder) lines.push(`   ${t('進階版')}${t('：')}${x.harder}`);
     lines.push('');
   });
   lines.push(t('動作示範與影片：{url}', { url: siteLink() }));
@@ -760,6 +763,7 @@ async function printSheet() {
   box.innerHTML = `<h1>${t('居家運動單')}</h1><p class="ps-date">${esc(new Date().toLocaleDateString(getLang() === 'en' ? 'en' : 'zh-TW'))}</p>` +
     items.map((x, i) => `<section><h2>${i + 1}. ${esc(x.name)} <small>${esc(x.alt)}</small></h2><ol>${x.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
       ${x.notes.length ? `<p><b>${x.type === 'ex' ? t('常見錯誤') : t('注意')}${t('：')}</b>${x.notes.map(esc).join(' ')}</p>` : ''}
+      ${x.easier ? `<p><b>${t('簡單版')}${t('：')}</b>${esc(x.easier)}</p>` : ''}${x.harder ? `<p><b>${t('進階版')}${t('：')}</b>${esc(x.harder)}</p>` : ''}
       <p class="ps-dose">${t('次數／組數：')}＿＿＿＿　${t('每天：')}＿＿＿＿</p></section>`).join('') +
     `<p class="ps-foot">${esc(t('動作示範與影片：{url}', { url: siteLink() }))}<br>${esc(t('這是一般性的參考，請依照治療師給你的次數和強度做；有疼痛就停下來。'))}</p>`;
   window.print();
@@ -787,6 +791,9 @@ function guideHtml(ex) {
   const li = (list) => list.map((x) => `<li>${esc(x)}</li>`).join('');
   return `<div class="h3">${t('怎麼做')}</div><ol class="steps">${li(g.steps[lang] || g.steps.zh)}</ol>
     <div class="h3">${t('常見錯誤')}</div><ul class="steps">${li(g.mistakes[lang] || g.mistakes.zh)}</ul>
+    ${g.easier || g.harder ? `<div class="h3">${t('太難或太簡單？')}</div>
+      ${g.easier ? `<div class="note level"><b>${t('簡單版')}　</b>${esc(g.easier[lang] || g.easier.zh)}</div>` : ''}
+      ${g.harder ? `<div class="note level"><b>${t('進階版')}　</b>${esc(g.harder[lang] || g.harder.zh)}</div>` : ''}` : ''}
     <div class="h3">${t('教學影片')}</div>
     ${g.videos.length ? videoList(g.videos) : `<p class="hint">${t('還沒有挑到合適的影片，可以用下面的按鈕自己搜尋。')}</p>`}
     <div style="margin-top:10px">${searchBtn}</div>

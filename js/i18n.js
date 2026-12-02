@@ -222,6 +222,8 @@ const EN = {
   '次數／組數：': 'Reps / sets: ', '每天：': 'Per day: ',
   // recent
   '最近看過': 'Recently viewed', '清除紀錄': 'Clear history',
+  // easier / harder versions
+  '太難或太簡單？': 'Too hard or too easy?', '簡單版': 'Easier', '進階版': 'Harder',
   // quiz
   '這個範圍的題目太少，換一個範圍試試': 'Too few structures in this range. Try another one.',
   '選好範圍就開始。答錯沒關係，答完會告訴你正確答案在哪裡。': 'Choose what to practise and start. Wrong answers are fine: you are shown the right one each time.',

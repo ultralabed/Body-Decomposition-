@@ -307,6 +307,7 @@ dl.facts dt i { width: 9px; height: 9px; border-radius: 50%; display: inline-blo
 dl.facts dd { margin: 0; user-select: text; -webkit-user-select: text; }
 .note { margin: 10px 0; padding: 9px 12px; border-radius: 12px; background: var(--raise); font-size: 13.5px; line-height: 1.55; user-select: text; -webkit-user-select: text; }
 .note b { color: var(--warn); }
+.note.level b { color: var(--accent); }
 .info textarea { width: 100%; min-height: 64px; resize: vertical; border-radius: 10px; border: 1px solid var(--line); background: var(--raise); padding: 8px 10px; outline: none; user-select: text; -webkit-user-select: text; }
 .info textarea:focus { border-color: var(--accent); }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--dim); margin: 6px 0; }

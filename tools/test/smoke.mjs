@@ -84,6 +84,7 @@ try {
       if (!ex.prime.some((s) => keys.some((k) => new RegExp(s.replace(/^[BO]:/, '')).test(k)))) bad.push(ex.id + ' no muscles');
       const g = guides[ex.id];
       if (!g || !g.steps?.zh?.length || !g.steps?.en?.length) bad.push(ex.id + ' no how-to');
+      if (!g?.easier?.zh || !g?.easier?.en || !g?.harder?.zh || !g?.harder?.en) bad.push(ex.id + ' no easier/harder');
     }
     const videos = Object.values(guides).reduce((s, g) => s + (g.videos?.length || 0), 0);
     return { n: EXERCISES.length, videos, bad };
@@ -129,8 +130,8 @@ try {
   await p.shot('desktop-en-stretch');
   await p.click('#sheet-body .card-btn[data-act="exercise"]'); await p.waitForTimeout(900);
   await p.click('[data-act="ex-view"][data-v="guide"]'); await p.waitForTimeout(500);
-  const guide = await p.evaluate(() => ({ steps: document.querySelectorAll('ol.steps li').length, videos: document.querySelectorAll('.video-row').length }));
-  check('exercise how-to and videos show', guide.steps >= 3 && guide.videos > 0, JSON.stringify(guide));
+  const guide = await p.evaluate(() => ({ steps: document.querySelectorAll('ol.steps li').length, videos: document.querySelectorAll('.video-row').length, levels: document.querySelectorAll('.note.level').length }));
+  check('exercise how-to, easier/harder versions and videos show', guide.steps >= 3 && guide.videos > 0 && guide.levels === 2, JSON.stringify(guide));
   await p.shot('desktop-en-guide');
   // home exercise sheet: add this exercise, then print view and copy text
   await p.click('[data-act="sheet-toggle"]'); await p.waitForTimeout(200);

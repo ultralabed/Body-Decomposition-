@@ -131,7 +131,20 @@ if (fs.existsSync(guideDir)) {
       guides[id] = { steps: g.steps, mistakes: g.mistakes, videos };
     }
   }
+  // easier / harder versions: data/src/progressions/*.json
+  const progDir = path.join(src, 'progressions');
+  if (fs.existsSync(progDir)) {
+    for (const f of fs.readdirSync(progDir).sort()) {
+      if (!f.endsWith('.json')) continue;
+      for (const [id, p] of Object.entries(readJson(path.join(progDir, f)))) {
+        if (!guides[id]) { problems.push(`progression ${id}: no such exercise guide`); continue; }
+        if (p.easier) guides[id].easier = p.easier;
+        if (p.harder) guides[id].harder = p.harder;
+      }
+    }
+  }
   for (const x of EXERCISES) if (!guides[x.id]) problems.push(`exercise ${x.id}: no guide`);
+  for (const x of EXERCISES) if (guides[x.id] && !(guides[x.id].easier && guides[x.id].harder)) problems.push(`exercise ${x.id}: no easier / harder version`);
   fs.writeFileSync(path.join(root, 'data', 'guides.json'), JSON.stringify(guides));
   console.log(`${Object.keys(guides).length} exercise guides, ${Object.values(guides).reduce((n, g) => n + g.videos.length, 0)} videos`);
 }
