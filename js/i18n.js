@@ -227,6 +227,8 @@ const EN = {
   // install
   '加到主畫面（可離線使用）': 'Add to home screen (works offline)', '已加到主畫面': 'Added to the home screen',
   '想加到主畫面：在 Safari 按下方的「分享」，再選「加入主畫面」。加入後沒有網路也能打開。': 'To add it to your home screen: in Safari tap Share, then "Add to Home Screen". It then opens even without a connection.',
+  // compare
+  '跟另一個比較': 'Compare with another', '再點模型上另一個構造，就會並排比較': 'Now tap another structure on the model to compare them side by side',
   // quiz
   '這個範圍的題目太少，換一個範圍試試': 'Too few structures in this range. Try another one.',
   '選好範圍就開始。答錯沒關係，答完會告訴你正確答案在哪裡。': 'Choose what to practise and start. Wrong answers are fine: you are shown the right one each time.',

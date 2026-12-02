@@ -1008,6 +1008,20 @@ function aboutHtml() {
   if (!parts.length) return `<p class="hint">${t('還沒選東西。在模型上點一塊肌肉或骨頭，這裡就會出現它的說明。')}</p>`;
   const keys = [...new Set(parts.map((p) => p.key))];
   const lead = t('簡單說：');
+  if (keys.length === 2) {
+    // Two different structures: compare them side by side.
+    const [a, b] = keys, ta = core.text(a), tb = core.text(b);
+    const soft = isSoft(app.byKey.get(a)[0]) && isSoft(app.byKey.get(b)[0]);
+    const rows = soft
+      ? [[t('起點'), 'o'], [t('止點'), 'i'], [t('動作'), 'a'], [t('神經支配'), 'n'], [t('血液供應'), 'b']]
+      : [[t('簡單說：').replace(/[：:]\s*$/, ''), 'kid'], [t('重點'), 'd']];
+    const cell = (tx, f) => esc(tx[f] || '—');
+    return `<div class="compare"><table>
+      <thead><tr><th></th><th>${esc(keyName(a))}<small>${esc(keyAlt(a))}</small></th><th>${esc(keyName(b))}<small>${esc(keyAlt(b))}</small></th></tr></thead>
+      <tbody>${rows.map(([label, f]) => `<tr><th scope="row">${label}</th><td>${cell(ta, f)}</td><td>${cell(tb, f)}</td></tr>`).join('')}</tbody></table></div>
+      <div class="grid2" style="margin:8px 0">${keys.map((k) => `<button class="btn" data-act="info-one" data-key="${esc(k)}">${esc(keyName(k))}</button>`).join('')}</div>
+      ${soft ? `<button class="btn wide" data-act="attach" aria-pressed="${mode === 'attach'}">${icon('pin')}${mode === 'attach' ? t('關閉起點／止點') : t('在骨頭上顯示起點／止點')}</button>${mode === 'attach' ? attachLegend() : ''}` : ''}`;
+  }
   if (keys.length > 1) {
     return `<p class="hint">${t('你選了 {n} 個構造。點名字看單一個的說明。', { n: parts.length })}</p>` +
       keys.map((k) => `<button class="card-btn" data-act="info-one" data-key="${esc(k)}"><b>${esc(keyName(k))}</b><em>${esc(keyAlt(k))}</em><small>${esc(core.text(k).kid || '')}</small></button>`).join('') +
@@ -1029,6 +1043,7 @@ function aboutHtml() {
     both ? `<button class="btn" data-act="info-both">${parts.length > 1 ? t('只選右邊') : t('左右一起選')}</button>` : '',
     fam.length > 1 ? `<button class="btn" data-act="info-family" data-key="${esc(key)}">${t('選整塊肌肉（{n} 部分）', { n: fam.length })}</button>` : '',
     `<button class="btn" data-act="info-focus">${icon('target')}${t('靠近看')}</button>`,
+    `<button class="btn" data-act="compare-start">${icon('multi')}${t('跟另一個比較')}</button>`,
   ].filter(Boolean).join('');
   return `<div class="info">
     <h3>${esc(title)}</h3>
@@ -1331,6 +1346,10 @@ const actions = {
     const parts = familyKeys(el.dataset.key).flatMap((k) => app.byKey.get(k)).filter((p) => sides.has(p.side));
     core.select(parts.map((p) => p.id));
     core.focusParts(parts, outwardDir(parts), { pad: 1.7 });
+  },
+  'compare-start': () => {
+    app.state.multi = true; updateSelbar();
+    toast(t('再點模型上另一個構造，就會並排比較'));
   },
   'info-focus': () => { const p = core.selectedParts(); core.focusParts(p, outwardDir(p), { pad: 1.8 }); },
   attach: () => toggleAttach(),

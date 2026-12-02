@@ -187,6 +187,13 @@ try {
   const hasInstall = await p.isVisible('[data-act="install"]');
   if (hasInstall) { await p.click('[data-act="install"]'); await p.waitForTimeout(200); }
   check('install button shows and prompts', hasInstall && await p.evaluate('!!window.__prompted'));
+  // compare two structures
+  await p.evaluate(() => { const b = window.__bd; const a1 = b.app.parts.find((x) => x.en === 'right supraspinatus'); const a2 = b.app.parts.find((x) => x.en === 'right infraspinatus muscle'); b.select([a1.id, a2.id]); });
+  await p.evaluate(() => document.querySelector('#selbar [data-act="info"]')?.click());
+  await p.waitForTimeout(300);
+  const cmp = await p.evaluate(() => ({ cols: document.querySelectorAll('.compare thead th').length, rows: document.querySelectorAll('.compare tbody tr').length, head: [...document.querySelectorAll('.compare thead th')].map((x) => x.childNodes[0]?.textContent || '').join(' | ') }));
+  check('compare two muscles side by side', cmp.cols === 3 && cmp.rows === 5, `${cmp.head} (${cmp.rows} rows)`);
+  await p.shot('desktop-en-compare');
   check('no errors on desktop', !p.errors.length, p.errors.slice(0, 3).join(' | '));
 
   // ---------- phone, Chinese: layout checks

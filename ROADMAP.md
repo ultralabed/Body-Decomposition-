@@ -36,6 +36,7 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 - 53 training exercises (scapular depression added 2026-12-02; 46 animated; the 6 face / jaw / breathing / hand / foot ones added 2026-12-02 pulse the working muscles, the Shaker head lift moves); muscles used, how-to steps, common mistakes, 191 YouTube videos playing inline (banded side step, adductor ball squeeze and finger-band videos added 2026-12-02).
 - Muscle "Train" view: movements it takes part in, exercises that train it, synergists, antagonists, and 32 stretches (steps, cautions, 114 videos) matched to the muscle.
 - Every exercise has an easier and a harder version (data/src/progressions, merged into data/guides.json), shown in the how-to and on the home exercise sheet.
+- Compare: when exactly two different structures are selected, the info panel shows a side-by-side table (muscles: origin, insertion, action, nerve, blood supply; others: summary and key points). "Compare with another" on a card turns on multi-select.
 - Home exercise sheet (Tools): exercises and stretches added from their cards; print view (`#print-sheet`, print-only CSS) and copy as text. Printing is hidden in the Claude card, which cannot print; copy works there.
 - Empty search box lists the last 8 structures, exercises (`ex:<id>`) and stretches (`st:<id>`) opened (stored on the device; can be cleared).
 - Tools shows "Add to home screen" when the browser fires `beforeinstallprompt`, and written instructions on iPhone; hidden in the Claude card and when already installed.
@@ -50,8 +51,7 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 
 
 
-3. [ ] **Compare two structures side by side** in the info panel (e.g. supraspinatus vs infraspinatus: origin, insertion, action, nerve) — a common study need.
-4. [ ] **Flashcard mode** for the "My misses" list: show name, flip to origin / insertion / action / nerve, mark known / not yet.
+3. [ ] **Flashcard mode** for the "My misses" list: show name, flip to origin / insertion / action / nerve, mark known / not yet.
 
 ## Known limits
 

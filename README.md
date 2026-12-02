@@ -45,6 +45,7 @@ the model files unless the page comes from a small server like the one above.)
 | Layers | 9 layers, each with its own switch and opacity; show only the left or right side |
 | Selection tools | Hide, fade, isolate, fade the rest, multi-select, undo, show everything |
 | Info card | Name in both languages, plain summary, origin, insertion, action, innervation, blood supply, clinical note, spoken English name, personal notes |
+| Compare | Select two structures (or tap "Compare with another") to see origin, insertion, action, nerve and blood supply side by side |
 | Origin / insertion maps | Paints the bone where the muscle attaches: red for origin, blue for insertion |
 | Search | English or Chinese, for example `biceps` or 「二頭」; an empty search box lists the last 8 structures, exercises and stretches you opened |
 | Regions | 12 quick jumps (shoulder, elbow, back, hip, knee, ankle…), with an option to show only that region |
