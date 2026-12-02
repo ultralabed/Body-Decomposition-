@@ -9,7 +9,7 @@ Read it before starting, and update it before you stop.
 - **Other sessions push too**: always `git fetch origin main` and fast-forward before you start.
 - **Both languages**: every visible string goes through `t('中文')` in `js/i18n.js` with an English entry; lists in `js/catalog.js` are `[中文, English]` pairs. Two READMEs: `README.md` (English) and `README.zh-TW.md` (中文) — keep them in step.
 - **Offline cache**: when you add or rename a file the app loads, add it to `SHELL` in `sw.js` and raise the number in `CACHE` by one. Edit that line with the Edit tool or a Python replace; a `sed` command once deleted it.
-- **Test before you push**: `node tools/test/smoke.mjs` must print all checks passed, and `node tools/test/a11y.mjs` must report 0 findings when you change colours or controls. Add a check when you add a feature.
+- **Test before you push**: `node tools/test/smoke.mjs` must print all checks passed (read the FAIL lines, not only the last line; push only after a full pass), and `node tools/test/a11y.mjs` must report 0 findings when you change colours or controls. Add a check when you add a feature.
 - **Content**: anatomy and exercise text is written from standard textbooks by AI and has not been reviewed line by line by a clinician. Do not present it as verified. Do not invent YouTube IDs: only use URLs that appeared in real search results.
 - **Commits** end with the Co-Authored-By and Claude-Session lines from the session's system reminder.
 - **Reports** to the owner: Traditional Chinese, simple words, result first, say what was and was not tested.
@@ -59,6 +59,7 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 
 - All 219 muscles appear in at least one of the 53 exercises (scapular depression, added 2026-12-02, covers subclavius).
 - Flaky smoke check found and fixed (2026-12-02): "lower resolution only while moving" failed when one frame took longer than the 0.2 s settle time (slow headless rendering, and slow phones), so the camera counted as still. The camera now counts as moving if it changed at any time since the previous frame.
+- One more intermittent smoke failure on 2026-12-02 08:05 (16 checks passed, then a click timed out, so it was in the quiz part; 6 reruns passed). Its locator was not kept. Always run `node tools/test/smoke.mjs 2>&1 | grep -E 'FAIL|passed'` so the failing line is kept.
 - Quiz "which movement" only knows the 29 joint movements, so it covers 76 muscles; "which nerve" covers every muscle with a nerve tag (219).
 
 ## Waiting for the owner
