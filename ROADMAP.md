@@ -33,14 +33,14 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 - Info cards in Chinese and English for every structure: origin, insertion, action, innervation, blood supply, clinical note; origin/insertion painted on bone.
 - Groups: 32 functional muscle groups, 8 ligament groups, 33 nerves (drawn in yellow), spinal roots C1–S5.
 - 29 animated joint movements with prime movers, helpers and antagonists.
-- 52 training exercises (46 animated; the 6 face / jaw / breathing / hand / foot ones added 2026-12-02 pulse the working muscles, the Shaker head lift moves); muscles used, how-to steps, common mistakes, 172 YouTube videos playing inline (banded side step, adductor ball squeeze and finger-band videos added 2026-12-02).
+- 52 training exercises (46 animated; the 6 face / jaw / breathing / hand / foot ones added 2026-12-02 pulse the working muscles, the Shaker head lift moves); muscles used, how-to steps, common mistakes, 191 YouTube videos playing inline (banded side step, adductor ball squeeze and finger-band videos added 2026-12-02).
 - Muscle "Train" view: movements it takes part in, exercises that train it, synergists, antagonists, and 32 stretches (steps, cautions, 114 videos) matched to the muscle.
 - Quiz: name it / find it / which nerve / which movement / mix, ranges, best score, "my misses".
 - `tools/test/smoke.mjs` end-to-end test; `tools/test/perf.mjs` performance probe; `tools/build-card.py` card builder.
 
 ## To do (top = next)
 
-1. [ ] **Videos still missing** (searched twice on 2026-12-02, nothing suitable): Chinese single-arm bench press and standing single-arm shoulder press (current zh videos are two-arm / kneeling / kettlebell); Chinese adductor ball squeeze; Chinese videos for wrist curl, reverse wrist curl (only a Cantonese 6-exercise compilation, `seTU7Ojr28U`, skipped), isometric neck extension and side-bend, cross-body shoulder stretch and open-book stretch. Try again later or accept English only.
+1. [ ] **Videos still missing** (searched twice on 2026-12-02, nothing suitable): Chinese single-arm bench press and standing single-arm shoulder press (current zh videos are two-arm / kneeling / kettlebell); Chinese adductor ball squeeze; Chinese videos for wrist curl, reverse wrist curl (only a Cantonese 6-exercise compilation, `seTU7Ojr28U`, skipped), isometric neck extension and side-bend, cross-body shoulder stretch and open-book stretch; Shaker head lift (no Taiwan video found). Try again later or accept English only.
 2. [ ] **Performance on real phones** (owner needed): headless measurements (`node tools/test/perf.mjs`): default view 834 draw calls / 1.0 M triangles, every layer on 1,136 / 1.35 M; the app only redraws when something changes. Since 2026-12-02 the picture is drawn at pixel ratio 1 instead of 2 while the camera moves and sharp again 0.2 s after it stops; headless Chromium cannot show whether this helps. If phones still stutter while rotating, next steps: merge the meshes of hidden layers out of the scene, or merge small parts per layer into fewer draw calls (keeping picking per part).
 3. [ ] **Accessibility pass**: keyboard focus order in panels, labels on icon buttons, colour contrast in light theme.
 
