@@ -229,6 +229,10 @@ const EN = {
   '想加到主畫面：在 Safari 按下方的「分享」，再選「加入主畫面」。加入後沒有網路也能打開。': 'To add it to your home screen: in Safari tap Share, then "Add to Home Screen". It then opens even without a connection.',
   // compare
   '跟另一個比較': 'Compare with another', '再點模型上另一個構造，就會並排比較': 'Now tap another structure on the model to compare them side by side',
+  // flashcards
+  '翻面看答案': 'Flip to see the answer', '記得了': 'I knew it', '還不熟': 'Not yet',
+  '先想想它的起點、止點、動作和神經，再翻面對答案。': 'Think of its origin, insertion, action and nerve, then flip to check.',
+  '先想想它是什麼、在哪裡，再翻面對答案。': 'Think of what it is and where it is, then flip to check.',
   // quiz
   '這個範圍的題目太少，換一個範圍試試': 'Too few structures in this range. Try another one.',
   '選好範圍就開始。答錯沒關係，答完會告訴你正確答案在哪裡。': 'Choose what to practise and start. Wrong answers are fine: you are shown the right one each time.',

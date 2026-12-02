@@ -27,6 +27,7 @@ const AREAS = [
 const KINDS = [
   { id: 'name', name: ['看圖選名字', 'Name it'] }, { id: 'find', name: ['在模型上找', 'Find it'] },
   { id: 'nerve', name: ['神經支配', 'Nerve'] }, { id: 'action', name: ['負責動作', 'Action'] }, { id: 'mix', name: ['混合', 'Mixed'] },
+  { id: 'card', name: ['翻面字卡', 'Flashcards'] },
 ];
 const NERVE_LIST = NERVES.flatMap((c) => c.items.map((n) => ({ ...n, cat: c.cat[1] })));
 const nerveOf = (id) => NERVE_LIST.find((n) => n.id === id);
@@ -50,6 +51,7 @@ const canAsk = {
   find: (p) => (p.sys === 'muscle' && p.layer === 1) || p.sys === 'bone',
   nerve: (p) => p.sys === 'muscle' && !!p.info.nv?.length,
   action: (p) => p.sys === 'muscle' && primeOf(p.key).length > 0,
+  card: () => true,
 };
 
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -173,7 +175,7 @@ export function createQuiz(api) {
       return `<p class="hint">${t('選好範圍就開始。答錯沒關係，答完會告訴你正確答案在哪裡。')}</p>
         <div class="h3">${t('考什麼')}</div>${seg('scope', SCOPES, cfg.scope)}
         <div class="h3">${t('哪個部位')}</div>${seg('area', AREAS, cfg.area)}
-        <div class="h3">${t('怎麼考')}</div>${seg('kind', KINDS, cfg.kind)}
+        <div class="h3">${t('怎麼考')}</div>${seg('kind', KINDS, cfg.kind).replace('class="seg"', 'class="seg seg-3"')}
         <div class="h3">${t('幾題')}</div>${seg('n', [5, 10, 20].map((n) => ({ id: n, name: [n + ' 題', String(n)] })), cfg.n)}
         <p class="hint" style="margin-top:10px">${t('這個範圍共有 {n} 個構造', { n: pool().length })}${best !== undefined ? '　·　' + t('你的最高紀錄 {n} 分', { n: best }) : ''}</p>
         <div class="cta"><button class="btn primary wide" data-act="quiz-start">${t('開始測驗')}</button></div>`;
@@ -190,6 +192,15 @@ export function createQuiz(api) {
     // The verdict rides with the Next button so both stay in sight on a small phone.
     const after = q.answered ? `${kid ? `<div class="kid" data-lead="${t('簡單說：')}" style="margin-top:10px">${esc(kid)}</div>` : ''}
       <div class="cta"><div class="feedback ${q.correct ? 'good' : 'bad'}">${q.correct ? t('答對了！') : t('答案是「{name}」', { name: esc(tg.name) })}</div><button class="btn primary wide" data-act="quiz-next">${st.i + 1 >= st.order.length ? t('看成績') : t('下一題')}</button></div>` : '';
+    if (q.kind === 'card') {
+      const tx = text(tg.key), soft = tg.sys === 'muscle' || tg.sys === 'tendon';
+      const rows = soft ? [[t('起點'), tx.o], [t('止點'), tx.i], [t('動作'), tx.a], [t('神經支配'), tx.n]] : [[t('簡單說：').replace(/[：:]\s*$/, ''), tx.kid], [t('重點'), tx.d]];
+      return `${head}<div class="quiz-q">${esc(tg.name)}<small>${esc(tg.alt)}</small></div>
+        ${q.flipped ? `<dl class="facts">${rows.filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+          <div class="cta"><div class="grid2"><button class="btn" data-act="quiz-know" data-v="0">${t('還不熟')}</button><button class="btn primary" data-act="quiz-know" data-v="1">${t('記得了')}</button></div></div>`
+        : `<p class="hint">${soft ? t('先想想它的起點、止點、動作和神經，再翻面對答案。') : t('先想想它是什麼、在哪裡，再翻面對答案。')}</p>
+          <div class="cta"><button class="btn primary wide" data-act="quiz-flip">${t('翻面看答案')}</button></div>`}`;
+    }
     if (q.kind === 'nerve' || q.kind === 'action') {
       const rightNames = q.right.map((id) => L((q.kind === 'nerve' ? nerveOf(id) : MOTION_LIST.find((m) => m.id === id)).name));
       const verdict = q.correct ? t('答對了！') + (rightNames.length > 1 ? ' ' + t('（也可以是：{list}）', { list: rightNames.join(t('、')) }) : '')
@@ -224,7 +235,9 @@ export function createQuiz(api) {
     } else if (name === 'quiz-opt') {
       const q = st.q; q.picked = el.dataset.id;
       answer(q.right.includes(el.dataset.id), null);
-    } else if (name === 'quiz-skip') answer(false, null);
+    } else if (name === 'quiz-flip') { st.q.flipped = true; api.rerender(); }
+    else if (name === 'quiz-know') { answer(el.dataset.v === '1', null); st.i++; next(); }
+    else if (name === 'quiz-skip') answer(false, null);
     else if (name === 'quiz-next') { st.i++; next(); }
     else if (name === 'quiz-exit') { stop(); api.leave(); api.rerender(); }
     else if (name === 'quiz-review') { const key = el.dataset.key; stop(); api.leave(); api.spotlightKey(key); }

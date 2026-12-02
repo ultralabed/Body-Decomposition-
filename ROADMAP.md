@@ -41,7 +41,7 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 - Empty search box lists the last 8 structures, exercises (`ex:<id>`) and stretches (`st:<id>`) opened (stored on the device; can be cleared).
 - Tools shows "Add to home screen" when the browser fires `beforeinstallprompt`, and written instructions on iPhone; hidden in the Claude card and when already installed.
 - Screen readers: selecting a structure is read out (name + one-line summary) through a single `#sr-status` live region; the panel itself is no longer a live region (it used to read the whole panel on every change).
-- Quiz: name it / find it / which nerve / which movement / mix, ranges, best score, "my misses".
+- Quiz: name it / find it / which nerve / which movement / mix / flashcards (flip, then "I knew it" / "Not yet", which feeds "My misses"), ranges, best score, "my misses".
 - `tools/test/smoke.mjs` end-to-end test; `tools/test/perf.mjs` performance probe; `tools/test/a11y.mjs` accessibility audit (0 findings since 2026-12-02: light-theme accent darkened to #0a6fb8 and warning colour to #8a5a00 for 4.5:1 text contrast); `tools/build-card.py` card builder.
 
 ## To do (top = next)
@@ -51,7 +51,9 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 
 
 
-3. [ ] **Flashcard mode** for the "My misses" list: show name, flip to origin / insertion / action / nerve, mark known / not yet.
+
+3. [ ] **Bony landmarks to palpate**: for the main bones, list the landmarks a therapist palpates (text in both languages) and link each to the muscles attached there.
+4. [ ] **Shareable link to an exercise or stretch** (like the existing structure links), so a therapist can send one exercise.
 
 ## Known limits
 

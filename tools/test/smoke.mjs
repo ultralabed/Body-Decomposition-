@@ -187,6 +187,17 @@ try {
   const hasInstall = await p.isVisible('[data-act="install"]');
   if (hasInstall) { await p.click('[data-act="install"]'); await p.waitForTimeout(200); }
   check('install button shows and prompts', hasInstall && await p.evaluate('!!window.__prompted'));
+  // flashcards
+  if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
+  if ((await p.getAttribute('[data-tab="quiz"]', 'aria-pressed')) !== 'true') { await p.click('[data-tab="quiz"]'); await p.waitForTimeout(200); }
+  await p.click('[data-act="quiz-set"][data-k="kind"][data-v="card"]');
+  await p.click('[data-act="quiz-start"]'); await p.waitForTimeout(800);
+  await p.click('[data-act="quiz-flip"]'); await p.waitForTimeout(200);
+  const card = await p.evaluate(() => ({ name: document.querySelector('.quiz-q')?.childNodes[0]?.textContent || '', facts: document.querySelectorAll('#sheet-body dl.facts dt').length }));
+  await p.click('[data-act="quiz-know"][data-v="0"]'); await p.waitForTimeout(400);
+  const nextQ = await p.evaluate(() => document.querySelector('.quiz-bar span')?.textContent || '');
+  check('quiz: flashcards flip and move on', card.facts >= 2 && /2/.test(nextQ), `${card.name}: ${card.facts} facts; ${nextQ}`);
+  if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
   // compare two structures
   await p.evaluate(() => { const b = window.__bd; const a1 = b.app.parts.find((x) => x.en === 'right supraspinatus'); const a2 = b.app.parts.find((x) => x.en === 'right infraspinatus muscle'); b.select([a1.id, a2.id]); });
   await p.evaluate(() => document.querySelector('#selbar [data-act="info"]')?.click());
