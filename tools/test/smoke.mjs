@@ -283,6 +283,13 @@ try {
   await p.evaluate(() => document.querySelector('.landmark .chip')?.click()); await p.waitForTimeout(400);
   const jumped = await p.evaluate(() => window.__bd.selectedParts().map((x) => x.sys));
   check('bone card: palpable landmarks link to muscles', lm.n >= 2 && jumped.length > 0 && jumped.every((x) => x === 'muscle' || x === 'tendon'), `${lm.n} landmarks, first "${lm.first}", chip "${lm.chip}" -> ${jumped.join(',')}`);
+  // a bone card starts the palpation tour at that bone
+  await p.evaluate(() => { const b = window.__bd; b.select([b.app.parts.find((x) => x.key === 'scapula').id]); document.querySelector('#selbar [data-act="info"]')?.click(); });
+  await p.waitForSelector('[data-act="tour-start"][data-from="scapula"]', { timeout: 10000 }).catch(() => {});
+  await p.evaluate(() => document.querySelector('[data-act="tour-start"][data-from="scapula"]')?.click()); await p.waitForTimeout(900);
+  const fromCard = await p.evaluate(() => ({ bar: document.querySelector('.quiz-bar span')?.textContent || '', tab: document.querySelector('[data-tab="regions"]')?.getAttribute('aria-pressed') }));
+  check('bone card starts the palpation tour at that bone', /Shoulder\s+4 of 9/.test(fromCard.bar) && fromCard.tab === 'true', `${fromCard.bar} (regions tab ${fromCard.tab})`);
+  if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
   check('no errors on desktop', !p.errors.length, p.errors.slice(0, 3).join(' | '));
 
   // a link to one exercise opens it directly

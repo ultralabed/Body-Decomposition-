@@ -903,6 +903,7 @@ function landmarkHtml(key) {
   const lang = getLang();
   const all = shownLandmark?.key === key && shownLandmark.i === 'all';
   return `<div class="h3">${t('可以摸到的骨頭標記（觸診）')}</div>
+    ${TOURS.filter((d) => d.items.some(([k]) => k === key)).map((d) => `<button class="btn wide" data-act="tour-start" data-id="${d.id}" data-from="${esc(key)}" style="margin-bottom:8px">${icon('motion')}${t('從這裡開始觸診導覽：{name}', { name: L(d.name) })}</button>`).join('')}
     ${list.length > 1 ? `<button class="btn wide" data-act="landmark-all" data-key="${esc(key)}" aria-pressed="${all}" style="margin-bottom:8px">${icon('pin')}${all ? t('收起全部標記') : t('全部標出來（{n} 個）', { n: list.length })}</button>` : ''}
     <div class="landmarks">` + list.map((x, i) => `<div class="landmark">
       <b><span class="lm-no">${i + 1}</span>${esc(lang === 'en' ? x.en : x.zh)}</b> <small>${esc(lang === 'en' ? x.zh : x.en)}</small>
@@ -1360,7 +1361,10 @@ const actions = {
   'tour-start': (el) => {
     const def = TOURS.find((d) => d.id === el.dataset.id); if (!def || !landmarks) return;
     const steps = tourSteps(def); if (!steps.length) return;
-    setMode('tour'); tour = { def, steps, i: 0 };
+    // From a bone card: start at that bone's first landmark, in the Regions panel.
+    const from = el.dataset.from ? steps.findIndex((s) => s.key === el.dataset.from) : 0;
+    setMode('tour'); tour = { def, steps, i: Math.max(0, from) };
+    if (el.dataset.from) { core.select([]); if (tab !== 'regions') openTab('regions'); }
     showTourStep(); render(); updateSelbar();
   },
   'tour-step': (el) => {

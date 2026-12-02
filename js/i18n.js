@@ -209,6 +209,7 @@ const EN = {
   '黃點是哪一個骨頭標記？': 'Which bony landmark is the yellow dot?',
   '你點的': 'Your tap',
   '結束導覽': 'End tour',
+  '從這裡開始觸診導覽：{name}': 'Start the palpation tour here: {name}',
   '載入中…': 'Loading…',
   '第 {a} / {b} 個': '{a} of {b}',
   '上一個': 'Previous',
