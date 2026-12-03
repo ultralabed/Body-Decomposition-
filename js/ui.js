@@ -617,7 +617,7 @@ function regionsHtml() {
     ${landmarks ? `<div class="grid3">${TOURS.map((d) => `<button class="btn" data-act="tour-start" data-id="${d.id}">${esc(L(d.name))} · ${tourSteps(d).length}</button>`).join('')}</div>`
       : `<p class="hint">${landmarksFailed ? t('骨頭標記資料載入失敗。') : t('載入中…')}</p>`}
     <div class="h3">${t('肌肉觸診導覽：一塊一塊摸肌肉')}</div><p class="hint">${t('每一塊會亮起來，並告訴你請對方做什麼動作來摸到它。')}</p>
-    <div class="grid3">${MUSCLE_TOURS.map((d) => `<button class="btn" data-act="tour-start" data-id="${d.id}">${esc(L(d.name))} · ${tourSteps({ ...d, muscles: true }).length}</button>`).join('')}</div>`;
+    <div class="grid3">${MUSCLE_TOURS.map((d) => `<button class="btn" data-act="tour-start" data-id="${d.id}" title="${esc(L(d.name))}">${esc(L(d.short || d.name))} · ${tourSteps({ ...d, muscles: true }).length}</button>`).join('')}</div>`;
 }
 
 // ---------------------------------------------------------------- panel: muscle groups

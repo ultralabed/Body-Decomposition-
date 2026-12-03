@@ -584,9 +584,10 @@ export const TOURS = [
 
 // Muscle palpation tours (Regions panel): one muscle after another, lit on the
 // model, with the "how to feel it" sentence (text field "p"). Each item is
-// [Chinese name, English name, model keys of its parts].
+// [Chinese name, English name, model keys of its parts]. `short` labels the
+// buttons under the "Muscle palpation tours" heading.
 export const MUSCLE_TOURS = [
-  { id: 'm-shoulder', name: ['肩膀肌肉', 'Shoulder muscles'], items: [
+  { id: 'm-shoulder', name: ['肩膀肌肉', 'Shoulder muscles'], short: ['肩膀', 'Shoulder'], items: [
     ['三角肌', 'Deltoid', ['clavicular part of deltoid', 'acromial part of deltoid', 'spinal part of deltoid']],
     ['上斜方肌', 'Upper trapezius', ['descending part of trapezius']],
     ['棘上肌', 'Supraspinatus', ['supraspinatus']],
@@ -596,7 +597,7 @@ export const MUSCLE_TOURS = [
     ['胸大肌', 'Pectoralis major', ['clavicular part of pectoralis major', 'sternocostal part of pectoralis major', 'abdominal part of pectoralis major']],
     ['前鋸肌', 'Serratus anterior', ['serratus anterior']],
   ] },
-  { id: 'm-arm', name: ['手臂肌肉', 'Arm muscles'], items: [
+  { id: 'm-arm', name: ['手臂肌肉', 'Arm muscles'], short: ['手臂', 'Arm'], items: [
     ['肱二頭肌', 'Biceps brachii', ['long head of biceps brachii', 'short head of biceps brachii']],
     ['肱肌', 'Brachialis', ['brachialis']],
     ['肱三頭肌', 'Triceps brachii', ['long head of triceps brachii', 'lateral head of triceps brachii', 'medial head of triceps brachii']],
@@ -609,7 +610,7 @@ export const MUSCLE_TOURS = [
     ['伸指肌', 'Extensor digitorum', ['extensor digitorum']],
     ['大魚際', 'Thenar muscles', ['abductor pollicis brevis', 'opponens pollicis']],
   ] },
-  { id: 'm-hip', name: ['髖與大腿肌肉', 'Hip and thigh muscles'], items: [
+  { id: 'm-hip', name: ['髖與大腿肌肉', 'Hip and thigh muscles'], short: ['髖與大腿', 'Hip and thigh'], items: [
     ['臀大肌', 'Gluteus maximus', ['gluteus maximus']],
     ['臀中肌', 'Gluteus medius', ['gluteus medius']],
     ['闊筋膜張肌', 'Tensor fasciae latae', ['tensor fasciae latae']],
@@ -619,7 +620,7 @@ export const MUSCLE_TOURS = [
     ['股薄肌', 'Gracilis', ['gracilis']],
     ['腿後肌', 'Hamstrings', ['long head of biceps femoris', 'short head of biceps femoris', 'semitendinosus', 'semimembranosus']],
   ] },
-  { id: 'm-leg', name: ['小腿與足肌肉', 'Leg and foot muscles'], items: [
+  { id: 'm-leg', name: ['小腿與足肌肉', 'Leg and foot muscles'], short: ['小腿與足', 'Leg and foot'], items: [
     ['腓腸肌', 'Gastrocnemius', ['medial head of gastrocnemius', 'lateral head of gastrocnemius']],
     ['比目魚肌', 'Soleus', ['soleus']],
     ['脛前肌', 'Tibialis anterior', ['tibialis anterior']],
@@ -628,7 +629,7 @@ export const MUSCLE_TOURS = [
     ['脛後肌和屈拇長肌', 'Tibialis posterior and flexor hallucis longus', ['tibialis posterior', 'flexor hallucis longus']],
     ['外展拇肌', 'Abductor hallucis', ['abductor hallucis']],
   ] },
-  { id: 'm-head', name: ['頭頸肌肉', 'Head and neck muscles'], items: [
+  { id: 'm-head', name: ['頭頸肌肉', 'Head and neck muscles'], short: ['頭頸', 'Head and neck'], items: [
     ['嚼肌', 'Masseter', ['superficial part of masseter', 'deep part of masseter']],
     ['顳肌', 'Temporalis', ['temporalis']],
     ['額肌', 'Frontalis', ['frontalis']],
@@ -638,7 +639,7 @@ export const MUSCLE_TOURS = [
     ['提肩胛肌', 'Levator scapulae', ['levator scapulae']],
     ['頭夾肌', 'Splenius capitis', ['splenius capitis']],
   ] },
-  { id: 'm-trunk', name: ['軀幹肌肉', 'Trunk muscles'], items: [
+  { id: 'm-trunk', name: ['軀幹肌肉', 'Trunk muscles'], short: ['軀幹', 'Trunk'], items: [
     ['腹直肌', 'Rectus abdominis', ['rectus abdominis']],
     ['腹斜肌', 'Obliques', ['external oblique', 'internal oblique']],
     ['豎脊肌', 'Erector spinae', ['longissimus thoracis', 'iliocostalis lumborum']],
