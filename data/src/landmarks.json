@@ -835,7 +835,7 @@
         "posterior tibiofibular ligament",
         "superior fibular retinaculum"
       ],
-      "near": "bottom"
+      "near": "bottom lateral"
     }
   ],
   "talus": [
@@ -1058,7 +1058,7 @@
         "abductor digiti minimi of foot",
         "flexor digiti minimi brevis of foot"
       ],
-      "near": "back"
+      "near": "back lateral"
     },
     {
       "zh": "第五蹠骨幹",

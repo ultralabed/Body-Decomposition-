@@ -146,6 +146,7 @@ node 02-build-data.mjs
 - **Synergists and antagonists come from the movement table**: they cover the 29 movements in the app, so muscles outside those movements (for example in the face or hand) have none listed.
 - **Joint movements are illustrative**: they use a bend deformer, not a real skeleton rig, so muscle shapes near a joint are approximate and the shoulder blade does not move.
 - **Origin / insertion maps are estimated automatically**: they come from the distance between muscle and bone surfaces, so positions are approximate, and attachments to fascia or other muscles are not shown.
+- **Landmark dots are estimated**: each dot is placed where the attached muscles and ligaments touch the bone, with a hint for which end and side; nobody has checked each one by eye, and on midline bones (sternum, jaw, skull) the dot is on the right half.
 - **Tendons are not coloured separately**: the model builds each muscle and its tendon as one piece.
 - **The English descriptions are translated from the Chinese**: both languages carry the same content, so an error in one is an error in both.
 - **Videos are third-party YouTube content**: they were picked from search results and may be removed by their owners; the search button always works.
