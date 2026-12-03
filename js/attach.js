@@ -195,21 +195,29 @@ export function landmarkPoint(bone, keys, near) {
 }
 
 // Which way to look at a landmark from: out of the bone surface, a little from
-// the front. On a paired bone (limbs, scapula, ribs) the view never comes from
-// the body's midline side, where the trunk or the other leg would be in the way,
-// nor more than 45 degrees from above or below.
+// the front. Never from the body's midline side of a paired bone (limbs,
+// scapula, ribs) or of a spot on one half of a midline bone (skull, jaw), where
+// the trunk, the other leg or the skull itself would be in the way; never more
+// than about 20 degrees from below (the shoulders, the other foot, the floor)
+// and, on paired bones, not more than 45 degrees from above (through the thigh).
 export function landmarkViewDir(pt, bone) {
   const front = viewDir('front');
   const d = (pt.normal || front).clone().add(front.clone().multiplyScalar(0.35));
-  if (bone.side) { const inward = bone.side === 'R' ? 1 : -1; if (d.x * inward > 0) d.x = 0; }
+  let side = bone.side;
+  if (!side) {
+    const c = (bone.box.min.x + bone.box.max.x) / 2, w = bone.box.max.x - bone.box.min.x;
+    if (pt.at.x < c - 0.1 * w) side = 'R'; else if (pt.at.x > c + 0.1 * w) side = 'L';
+    // and lean the view out to that side, so a skull spot is seen from the side
+    if (side) d.x += side === 'R' ? -0.6 : 0.6;
+  }
+  if (side) { const inward = side === 'R' ? 1 : -1; if (d.x * inward > 0) d.x = 0; }
   if (d.lengthSq() < 1e-6) d.copy(front);
   d.normalize();
-  // Nor from steeply above or below (through the thigh, or up through the
-  // sole): at most 45 degrees.
   const h = Math.hypot(d.x, d.z);
-  if (bone.side && Math.abs(d.y) > h) {
-    const k = Math.abs(d.y);
-    if (h < 1e-3) d.z = k; else { d.x *= k / h; d.z *= k / h; }
+  const lim = d.y < 0 ? 0.35 * h : bone.side ? h : Infinity;
+  if (Math.abs(d.y) > lim) {
+    if (h < 1e-3) { d.z = 1; d.y = Math.sign(d.y) * Math.min(Math.abs(d.y), d.y < 0 ? 0.35 : 1); }
+    else d.y = Math.sign(d.y) * lim;
     d.normalize();
   }
   return d;

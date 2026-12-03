@@ -1101,7 +1101,8 @@
       "attach": [
         "superficial part of masseter",
         "medial pterygoid"
-      ]
+      ],
+      "near": "back bottom"
     },
     {
       "zh": "下頜枝外側面",
@@ -1164,7 +1165,8 @@
       "attach": [
         "nuchal ligament",
         "descending part of trapezius"
-      ]
+      ],
+      "near": "back"
     },
     {
       "zh": "上項線",
@@ -1308,7 +1310,8 @@
         "omohyoid",
         "thyrohyoid",
         "stylohyoid"
-      ]
+      ],
+      "near": "front medial"
     },
     {
       "zh": "舌骨大角",
