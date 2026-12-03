@@ -216,6 +216,13 @@ try {
   const lqa = await p.evaluate(() => ({ verdict: document.querySelector('.feedback')?.textContent || '', dot: [...document.querySelectorAll('.label3d[data-cls="lm"]')].find((x) => !x.hidden)?.textContent || '' }));
   check('quiz: bony landmarks', lq.opts === 4 && lq.dot === '?' && lqa.verdict && lqa.dot.length > 1, `"${lq.q}" dot "${lq.dot}" → ${lqa.verdict}; dot now "${lqa.dot}"`);
   await p.shot('desktop-en-quiz-landmark');
+  // Tools > What's new takes you to a feature
+  if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
+  if ((await p.getAttribute('[data-tab="tools"]', 'aria-pressed')) !== 'true') { await p.click('[data-tab="tools"]'); await p.waitForTimeout(300); }
+  const newRows = await p.evaluate(() => document.querySelectorAll('[data-act="new-go"]').length);
+  await p.click('[data-act="new-go"][data-id="palp"]'); await p.waitForTimeout(500);
+  const newKind = await p.evaluate(() => document.querySelector('[data-k="kind"][aria-pressed="true"]')?.textContent || '');
+  check("Tools: What's new opens a feature", newRows >= 5 && /Feel and guess/.test(newKind), `${newRows} rows; quiz kind now "${newKind}"`);
   // quiz: feel and guess (masked how-to-feel sentence, pick the muscle)
   if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
   if ((await p.getAttribute('[data-tab="quiz"]', 'aria-pressed')) !== 'true') { await p.click('[data-tab="quiz"]'); await p.waitForTimeout(200); }
