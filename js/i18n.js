@@ -174,6 +174,8 @@ const EN = {
   // training exercises
   '訓練動作': 'Exercises',
   '骨頭標記': 'Bony landmark',
+  '肌肉觸診導覽：一塊一塊摸肌肉': 'Muscle palpation tours: one muscle at a time',
+  '每一塊會亮起來，並告訴你請對方做什麼動作來摸到它。': 'Each muscle lights up, with what to ask the person to do so you can feel it.',
   '怎麼摸到它': 'How to feel it',
   '接在這些摸得到的骨頭標記上': 'Attaches at these bony landmarks you can feel',
   '選一個訓練動作，用到的肌肉會亮起來：金色主要出力、青色幫忙、藍色負責穩住身體。': 'Pick an exercise to light up the muscles it uses: gold for the main movers, teal for helpers, blue for stabilisers.',

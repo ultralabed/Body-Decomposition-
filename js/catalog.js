@@ -581,3 +581,69 @@ export const TOURS = [
   { id: 'jaw', name: ['下巴關節', 'Jaw joint'], items: [['mandible', 'condylar'], ['temporal bone', 'zygomatic process'], ['zygomatic bone', 'temporal process'], ['mandible', 'coronoid'], ['temporal bone', 'temporal fossa'], ['mandible', 'ramus'], ['mandible', 'angle']] },
   { id: 'chest', name: ['胸廓', 'Chest'], items: [['manubrium'], ['body of sternum'], ['xiphoid process'], ['first rib'], ['second rib'], ['eleventh rib'], ['twelfth rib']] },
 ];
+
+// Muscle palpation tours (Regions panel): one muscle after another, lit on the
+// model, with the "how to feel it" sentence (text field "p"). Each item is
+// [Chinese name, English name, model keys of its parts].
+export const MUSCLE_TOURS = [
+  { id: 'm-shoulder', name: ['肩膀肌肉', 'Shoulder muscles'], items: [
+    ['三角肌', 'Deltoid', ['clavicular part of deltoid', 'acromial part of deltoid', 'spinal part of deltoid']],
+    ['上斜方肌', 'Upper trapezius', ['descending part of trapezius']],
+    ['棘上肌', 'Supraspinatus', ['supraspinatus']],
+    ['棘下肌和小圓肌', 'Infraspinatus and teres minor', ['infraspinatus muscle', 'teres minor']],
+    ['大圓肌', 'Teres major', ['teres major']],
+    ['闊背肌', 'Latissimus dorsi', ['latissimus dorsi']],
+    ['胸大肌', 'Pectoralis major', ['clavicular part of pectoralis major', 'sternocostal part of pectoralis major', 'abdominal part of pectoralis major']],
+    ['前鋸肌', 'Serratus anterior', ['serratus anterior']],
+  ] },
+  { id: 'm-arm', name: ['手臂肌肉', 'Arm muscles'], items: [
+    ['肱二頭肌', 'Biceps brachii', ['long head of biceps brachii', 'short head of biceps brachii']],
+    ['肱肌', 'Brachialis', ['brachialis']],
+    ['肱三頭肌', 'Triceps brachii', ['long head of triceps brachii', 'lateral head of triceps brachii', 'medial head of triceps brachii']],
+    ['肱橈肌', 'Brachioradialis', ['brachioradialis']],
+    ['旋前圓肌', 'Pronator teres', ['humeral head of pronator teres', 'ulnar head of pronator teres']],
+    ['橈側屈腕肌', 'Flexor carpi radialis', ['flexor carpi radialis']],
+    ['掌長肌', 'Palmaris longus', ['palmaris longus']],
+    ['尺側屈腕肌', 'Flexor carpi ulnaris', ['humeral head of flexor carpi ulnaris', 'ulnar head of flexor carpi ulnaris']],
+    ['橈側伸腕肌', 'Wrist extensors (radial)', ['extensor carpi radialis longus', 'extensor carpi radialis brevis']],
+    ['伸指肌', 'Extensor digitorum', ['extensor digitorum']],
+    ['大魚際', 'Thenar muscles', ['abductor pollicis brevis', 'opponens pollicis']],
+  ] },
+  { id: 'm-hip', name: ['髖與大腿肌肉', 'Hip and thigh muscles'], items: [
+    ['臀大肌', 'Gluteus maximus', ['gluteus maximus']],
+    ['臀中肌', 'Gluteus medius', ['gluteus medius']],
+    ['闊筋膜張肌', 'Tensor fasciae latae', ['tensor fasciae latae']],
+    ['縫匠肌', 'Sartorius', ['sartorius']],
+    ['股四頭肌', 'Quadriceps', ['rectus femoris', 'vastus lateralis', 'vastus medialis']],
+    ['內收長肌', 'Adductor longus', ['adductor longus']],
+    ['股薄肌', 'Gracilis', ['gracilis']],
+    ['腿後肌', 'Hamstrings', ['long head of biceps femoris', 'short head of biceps femoris', 'semitendinosus', 'semimembranosus']],
+  ] },
+  { id: 'm-leg', name: ['小腿與足肌肉', 'Leg and foot muscles'], items: [
+    ['腓腸肌', 'Gastrocnemius', ['medial head of gastrocnemius', 'lateral head of gastrocnemius']],
+    ['比目魚肌', 'Soleus', ['soleus']],
+    ['脛前肌', 'Tibialis anterior', ['tibialis anterior']],
+    ['伸趾長肌和伸拇長肌', 'Long toe extensors', ['extensor digitorum longus', 'extensor hallucis longus']],
+    ['腓骨長肌和短肌', 'Fibularis longus and brevis', ['fibularis longus', 'fibularis brevis']],
+    ['脛後肌和屈拇長肌', 'Tibialis posterior and flexor hallucis longus', ['tibialis posterior', 'flexor hallucis longus']],
+    ['外展拇肌', 'Abductor hallucis', ['abductor hallucis']],
+  ] },
+  { id: 'm-head', name: ['頭頸肌肉', 'Head and neck muscles'], items: [
+    ['嚼肌', 'Masseter', ['superficial part of masseter', 'deep part of masseter']],
+    ['顳肌', 'Temporalis', ['temporalis']],
+    ['額肌', 'Frontalis', ['frontalis']],
+    ['顴大肌', 'Zygomaticus major', ['zygomaticus major']],
+    ['胸鎖乳突肌', 'Sternocleidomastoid', ['sternocleidomastoid']],
+    ['斜角肌', 'Scalenes', ['scalenus anterior', 'scalenus medius', 'scalenus posterior']],
+    ['提肩胛肌', 'Levator scapulae', ['levator scapulae']],
+    ['頭夾肌', 'Splenius capitis', ['splenius capitis']],
+  ] },
+  { id: 'm-trunk', name: ['軀幹肌肉', 'Trunk muscles'], items: [
+    ['腹直肌', 'Rectus abdominis', ['rectus abdominis']],
+    ['腹斜肌', 'Obliques', ['external oblique', 'internal oblique']],
+    ['豎脊肌', 'Erector spinae', ['longissimus thoracis', 'iliocostalis lumborum']],
+    ['腰方肌', 'Quadratus lumborum', ['quadratus lumborum']],
+    ['中下斜方肌和菱形肌', 'Middle and lower trapezius, rhomboids', ['transverse part of trapezius', 'ascending part of trapezius', 'rhomboid major', 'rhomboid minor']],
+    ['髂腰肌', 'Iliopsoas', ['psoas major', 'iliacus']],
+  ] },
+];

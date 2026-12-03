@@ -262,6 +262,13 @@ try {
   await p.click('#mode-exit'); await p.waitForTimeout(300);
   const t3 = { dot: await dotNow(), list: await p.isVisible('[data-act="tour-start"]') };
   check('palpation tour steps through landmarks', /1 of \d+/.test(t1.bar) && /2 of/.test(t2.bar) && t1.dot && t2.dot && t1.dot !== t2.dot && !t3.dot && t3.list, `${t1.bar}: ${t1.dot} → ${t2.bar}: ${t2.dot}; after exit dot "${t3.dot}"`);
+  // muscle palpation tour: a muscle lit with how to feel it
+  if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(300); }
+  if ((await p.getAttribute('[data-tab="regions"]', 'aria-pressed')) !== 'true') { await p.click('[data-tab="regions"]'); await p.waitForTimeout(300); }
+  await p.click('[data-act="tour-start"][data-id="m-arm"]').catch(() => {}); await p.waitForTimeout(900);
+  const mt = await p.evaluate(() => ({ q: document.querySelector('.quiz-q')?.childNodes[0]?.textContent || '', how: document.querySelector('#sheet-body .quiz-q + p')?.textContent || '', lit: window.__bd.app.parts.filter((x) => x.shown && x.mesh.material.emissive.getHex() !== 0).length }));
+  check('muscle palpation tour lights a muscle and says how to feel it', /Biceps/.test(mt.q) && /elbow/.test(mt.how) && mt.lit > 0, `${mt.q}: ${mt.how.slice(0, 50)}… (${mt.lit} lit)`);
+  if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(300); }
   // compare two structures
   await p.evaluate(() => { const b = window.__bd; const a1 = b.app.parts.find((x) => x.en === 'right supraspinatus'); const a2 = b.app.parts.find((x) => x.en === 'right infraspinatus muscle'); b.select([a1.id, a2.id]); });
   await p.evaluate(() => document.querySelector('#selbar [data-act="info"]')?.click());
