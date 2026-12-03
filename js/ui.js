@@ -1318,6 +1318,9 @@ function toolsHtml() {
     <div class="h3" style="margin-top:4px">語言 · Language</div>
     <div class="seg">${[['zh', '繁體中文'], ['en', 'English']].map(([v, label]) => `<button data-act="lang" data-v="${v}" aria-pressed="${getLang() === v}">${label}</button>`).join('')}</div>
 
+    <div class="h3">${t('最近新增')}</div>
+    ${NEW_THINGS.map(([id, title, sub]) => `<button class="card-btn" data-act="new-go" data-id="${id}"><b>${t(title)}</b><small>${t(sub)}</small></button>`).join('')}
+
     <div class="h3">${t('顯示')}</div>
     ${opt('xray', s.xray, t('X 光模式'), t('全部變成半透明，一次看穿裡面'))}
     ${opt('labels', s.labels, t('名稱標籤'), t('選到的構造旁邊顯示名字'))}
@@ -1420,7 +1423,32 @@ langBtn.addEventListener('click', () => changeLang(getLang() === 'en' ? 'zh' : '
 
 // ---------------------------------------------------------------- actions
 
+// "What's new" in Tools: each row takes you to the feature.
+const NEW_THINGS = [
+  ['mtour', '肌肉觸診導覽', '一塊一塊亮起來，告訴你怎麼摸到它（8 個部位）'],
+  ['ltour', '骨頭標記觸診導覽', '一個一個摸骨頭上的標記（11 個部位）'],
+  ['palp', '測驗：摸摸看是誰', '看「怎麼摸到它」的說明，猜是哪塊肌肉'],
+  ['attach', '測驗：附著在這裡', '看骨頭標記，選出接在那裡的肌肉'],
+  ['feel', '說明卡：怎麼摸到它', '123 塊肌肉的說明卡多了觸診方法（例：縫匠肌）'],
+  ['search', '搜尋骨頭標記', '在搜尋框打「髂前上棘」或 ASIS'],
+];
 const actions = {
+  'new-go': (el) => {
+    const id = el.dataset.id;
+    if (id === 'mtour' || id === 'ltour') {
+      openTab('regions');
+      const head = [...sheetBody.querySelectorAll('.h3')].find((h) => (id === 'mtour' ? /肌肉觸診|Muscle palpation/ : /觸診導覽：一個|Palpation tours/).test(h.textContent));
+      head?.scrollIntoView({ block: 'start' });
+    } else if (id === 'palp' || id === 'attach') {
+      openTab('quiz');
+      sheetBody.querySelector(`[data-act="quiz-set"][data-k="kind"][data-v="${id}"]`)?.click();
+    } else if (id === 'feel') {
+      spotlightKey('sartorius'); infoView = 'about'; openTab('info');
+      setTimeout(() => [...sheetBody.querySelectorAll('dl.facts dt')].pop()?.scrollIntoView({ block: 'center' }), 50);
+    } else if (id === 'search') {
+      closeSheet(); const q = $('#q'); q.value = getLang() === 'en' ? 'ASIS' : '髂前上棘'; q.focus(); q.dispatchEvent(new Event('input'));
+    }
+  },
   'group-toggle': (el) => { if (mode !== 'normal') setMode('normal'); core.setGroup(el.dataset.id, { on: el.getAttribute('aria-checked') !== 'true' }); },
   side: (el) => { core.pushUndo(); app.state.side = el.dataset.v; core.refresh(); render(); },
   'tree-go': (el) => spotlightKey(el.dataset.key),
