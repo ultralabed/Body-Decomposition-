@@ -3,7 +3,7 @@
 
 import * as THREE from '../vendor/three.module.min.js';
 import { app, refresh, focusParts, frameBox, boxOfParts, viewDir, setExtraLabels, text } from './core.js';
-import { landmarkPoint } from './attach.js';
+import { landmarkPoint, landmarkViewDir } from './attach.js';
 import { SYS, NERVES, MOTIONS } from './catalog.js';
 import { t, L, keyName, keyAlt, getLang } from './i18n.js';
 
@@ -148,7 +148,7 @@ export function createQuiz(api) {
     st.q = q;
     applyOverlay();
     if (kind === 'landmark' && q.pt) {
-      const front = viewDir('front'), dir = (q.pt.normal || front).clone().add(front.multiplyScalar(0.35)).normalize();
+      const dir = landmarkViewDir(q.pt, q.target);
       frameBox(new THREE.Box3().setFromCenterAndSize(q.pt.at.clone().add(target.mesh.position), new THREE.Vector3(0.16, 0.16, 0.16)), dir);
     } else if (kind === 'spot' && q.pt?.normal) {
       // Look at the whole bone from the side the landmark faces (blended with
@@ -202,7 +202,7 @@ export function createQuiz(api) {
     applyOverlay();
     if (q.kind === 'find') focusParts([q.target], api.outwardDir([q.target]), { pad: 2.2 });
     if (q.kind === 'spot' && q.pt && !q.tapAt) {
-      const front = viewDir('front'), dir = (q.pt.normal || front).clone().add(front.multiplyScalar(0.35)).normalize();
+      const dir = landmarkViewDir(q.pt, q.target);
       frameBox(new THREE.Box3().setFromCenterAndSize(q.pt.at.clone().add(q.target.mesh.position), new THREE.Vector3(0.16, 0.16, 0.16)), dir);
     }
     api.rerender();

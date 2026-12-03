@@ -5,7 +5,7 @@
 // insertion comes from the `ob` / `ib` keywords in the content data.
 
 import * as THREE from '../vendor/three.module.min.js';
-import { app, refresh } from './core.js';
+import { app, refresh, viewDir } from './core.js';
 
 const NEAR = 0.005; // metres
 const TOUCH2 = 0.0012 * 0.0012;
@@ -192,4 +192,15 @@ export function landmarkPoint(bone, keys, near) {
   let pick = -1, pd = Infinity;
   for (let v = 0; v < n; v++) if (hits[v] === best) { const q = (a[v * 3] - c.x) ** 2 + (a[v * 3 + 1] - c.y) ** 2 + (a[v * 3 + 2] - c.z) ** 2; if (q < pd) { pd = q; pick = v; } }
   return { at: new THREE.Vector3(a[pick * 3], a[pick * 3 + 1], a[pick * 3 + 2]), normal: nm.lengthSq() ? nm.normalize() : (hint ? dir.clone() : null), count: bare ? 0 : best, of: groups.length };
+}
+
+// Which way to look at a landmark from: out of the bone surface, a little from
+// the front. On a paired bone (limbs, scapula, ribs) the view never comes from
+// the body's midline side, where the trunk or the other leg would be in the way.
+export function landmarkViewDir(pt, bone) {
+  const front = viewDir('front');
+  const d = (pt.normal || front).clone().add(front.clone().multiplyScalar(0.35));
+  if (bone.side) { const inward = bone.side === 'R' ? 1 : -1; if (d.x * inward > 0) d.x = 0; }
+  if (d.lengthSq() < 1e-6) d.copy(front);
+  return d.normalize();
 }

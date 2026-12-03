@@ -545,7 +545,7 @@ function showTourStep() {
   const pt = attach.landmarkPoint(bone, st.x.attach, st.x.near);
   core.setExtraLabels(pt ? [{ part: bone, at: pt.at, text: L([st.x.zh, st.x.en]), cls: 'lm' }] : []);
   if (pt) {
-    const front = core.viewDir('front'), dir = (pt.normal || front).clone().add(front.multiplyScalar(0.35)).normalize();
+    const dir = attach.landmarkViewDir(pt, bone);
     core.frameBox(new THREE.Box3().setFromCenterAndSize(pt.at.clone().add(bone.mesh.position), new THREE.Vector3(0.18, 0.18, 0.18)), dir);
   } else core.focusParts([bone], outwardDir([bone]), { pad: 1.6 });
   announce(`${L([st.x.zh, st.x.en])}. ${st.x.how[getLang()] || st.x.how.zh}`);
@@ -1397,7 +1397,7 @@ const actions = {
     shownLandmark = { key, i, bone: bone.id };
     core.setExtraLabels([{ part: bone, at: pt.at, text: name, cls: 'lm' }]);
     // Look at the spot from outside the bone, a little from the front.
-    const dir = (pt.normal || core.viewDir('front')).clone().add(core.viewDir('front').multiplyScalar(0.35)).normalize();
+    const dir = attach.landmarkViewDir(pt, bone);
     core.frameBox(new THREE.Box3().setFromCenterAndSize(pt.at.clone().add(bone.mesh.position), new THREE.Vector3(0.14, 0.14, 0.14)), dir);
     announce(t('已在模型上標出：{name}', { name }));
     render();
