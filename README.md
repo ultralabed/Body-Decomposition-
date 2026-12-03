@@ -44,7 +44,7 @@ the model files unless the page comes from a small server like the one above.)
 | Peel | Skin → superficial muscles → intermediate muscles → deep muscles → bones, one tap each |
 | Layers | 9 layers, each with its own switch and opacity; show only the left or right side |
 | Selection tools | Hide, fade, isolate, fade the rest, multi-select, undo, show everything |
-| Info card | Name in both languages, plain summary, origin, insertion, action, innervation, blood supply, how to feel it contract (43 common muscles), clinical note, spoken English name, personal notes |
+| Info card | Name in both languages, plain summary, origin, insertion, action, innervation, blood supply, how to feel it contract (87 muscles), clinical note, spoken English name, personal notes |
 | Compare | Select two structures (or tap "Compare with another") to see origin, insertion, action, nerve and blood supply side by side |
 | Bony landmarks | A muscle's card lists the landmarks it attaches to (tap one to see it on the bone). A bone's card lists the landmarks you can feel through the skin (145 on 52 bones: ASIS, greater trochanter, acromion, medial epicondyle, malleoli, C7 and the spinous processes, the 12th rib…), how to find each one, buttons for the muscles attached there, "Mark it on the model" to put a yellow dot on the spot, "Show all" for numbered dots of every landmark on that bone, and a button to start the palpation tour of that area there (an estimate from where the attached muscles touch the bone) |
 | Origin / insertion maps | Paints the bone where the muscle attaches: red for origin, blue for insertion |
