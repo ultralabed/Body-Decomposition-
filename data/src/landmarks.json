@@ -578,6 +578,20 @@
         "rectus abdominis",
         "pyramidalis"
       ]
+    },
+    {
+      "zh": "恥骨聯合",
+      "en": "pubic symphysis",
+      "how": {
+        "zh": "從肚臍沿正中線往下摸，最下面碰到的硬骨就是恥骨聯合的上緣，左右兩塊恥骨在這裡接在一起（可請個案自行觸摸）。",
+        "en": "Slide down the midline from the umbilicus; the first hard bone you meet low in the middle is the upper border of the pubic symphysis, where the two pubic bones meet (the person can palpate this themselves)."
+      },
+      "attach": [
+        "rectus abdominis",
+        "pyramidalis",
+        "pubococcygeus"
+      ],
+      "near": "front medial"
     }
   ],
   "sacrum": [

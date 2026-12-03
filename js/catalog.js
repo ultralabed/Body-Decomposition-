@@ -575,5 +575,6 @@ export const TOURS = [
   { id: 'foot', name: ['腳踝與足', 'Ankle and foot'], items: [['tibia', 'medial malleolus'], ['fibula', 'lateral malleolus'], ['talus'], ['calcaneus'], ['navicular bone of foot'], ['cuboid bone'], ['medial cuneiform bone'], ['first metatarsal bone'], ['fifth metatarsal bone']] },
   { id: 'spine', name: ['脊椎', 'Spine'], items: [['seventh cervical vertebra'], ['first thoracic vertebra'], ['third thoracic vertebra'], ['seventh thoracic vertebra'], ['twelfth thoracic vertebra'], ['fourth lumbar vertebra'], ['fifth lumbar vertebra'], ['sacrum', 'median sacral crest|hiatus']] },
   { id: 'head', name: ['頭頸', 'Head and neck'], items: [['occipital bone'], ['temporal bone'], ['atlas'], ['axis'], ['mandible'], ['hyoid bone'], ['zygomatic bone'], ['frontal bone'], ['maxilla']] },
+  { id: 'pelvicfloor', name: ['骨盆底的骨架', 'Pelvic floor frame'], items: [['hip bone', 'symphysis|pubic tubercle|ischial tuberosity'], ['sacrum', 'hiatus|inferior lateral angle']] },
   { id: 'chest', name: ['胸廓', 'Chest'], items: [['manubrium'], ['body of sternum'], ['xiphoid process'], ['first rib'], ['second rib'], ['eleventh rib'], ['twelfth rib']] },
 ];
