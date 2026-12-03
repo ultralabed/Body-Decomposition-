@@ -175,6 +175,7 @@ const EN = {
   '訓練動作': 'Exercises',
   '骨頭標記': 'Bony landmark',
   '這樣摸到的是哪一塊肌肉？': 'Which muscle do you feel this way?',
+  '只考有「怎麼摸到它」說明的肌肉（「考什麼」只看「答錯過的」）。': 'Asks only about muscles with a "How to feel it" note (of "What", only "My misses" changes it).',
   '從這裡開始肌肉觸診導覽：{name}': 'Start the muscle palpation tour here: {name}',
   '肌肉觸診導覽：一塊一塊摸肌肉': 'Muscle palpation tours: one muscle at a time',
   '每一塊會亮起來，並告訴你請對方做什麼動作來摸到它。': 'Each muscle lights up, with what to ask the person to do so you can feel it.',

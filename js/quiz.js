@@ -99,7 +99,7 @@ export function createQuiz(api) {
     const missed = api.store.get('quizMissed', {});
     const keys = new Map();
     for (const p of app.parts) {
-      if (LM_KINDS.includes(cfg.kind) ? (cfg.scope === 'missed' && !(p.key in missed)) : !sc.test(p, missed)) continue;
+      if (LM_KINDS.includes(cfg.kind) || cfg.kind === 'palp' ? (cfg.scope === 'missed' && !(p.key in missed)) : !sc.test(p, missed)) continue;
       if (canAsk[cfg.kind] && !canAsk[cfg.kind](p)) continue;
       if (ar.regions && !ar.regions.includes(p.region)) continue;
       if (!keys.has(p.key) || p.side === 'R') keys.set(p.key, p);
@@ -294,6 +294,7 @@ export function createQuiz(api) {
         <div class="h3">${t('怎麼考')}</div>${seg('kind', KINDS, cfg.kind).replace('class="seg"', 'class="seg seg-3"')}
         <div class="h3">${t('幾題')}</div>${seg('n', [5, 10, 20].map((n) => ({ id: n, name: [n + ' 題', String(n)] })), cfg.n)}
         ${LM_KINDS.includes(cfg.kind) ? `<p class="hint">${t('骨頭標記測驗只考骨頭（「考什麼」只看「答錯過的」）。')}</p>` : ''}
+        ${cfg.kind === 'palp' ? `<p class="hint">${t('只考有「怎麼摸到它」說明的肌肉（「考什麼」只看「答錯過的」）。')}</p>` : ''}
         <p class="hint" style="margin-top:10px">${t('這個範圍共有 {n} 個構造', { n: pool().length })}${best !== undefined ? '　·　' + t('你的最高紀錄 {n} 分', { n: best }) : ''}</p>
         <div class="cta"><button class="btn primary wide" data-act="quiz-start">${t('開始測驗')}</button></div>`;
     }
