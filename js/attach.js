@@ -195,28 +195,34 @@ export function landmarkPoint(bone, keys, near) {
 }
 
 // Which way to look at a landmark from: out of the bone surface, a little from
-// the front. Never from the body's midline side of a paired bone (limbs,
+// the front (from behind on the spine and sacrum). Never from the body's midline side of a paired bone (limbs,
 // scapula, ribs) or of a spot on one half of a midline bone (skull, jaw), where
 // the trunk, the other leg or the skull itself would be in the way; never more
 // than about 20 degrees from below (the shoulders, the other foot, the floor)
 // and, on paired bones, not more than 45 degrees from above (through the thigh).
 export function landmarkViewDir(pt, bone) {
-  const front = viewDir('front');
+  // A little from the front; from behind for the spine and sacrum, which are
+  // felt from the back.
+  const front = viewDir(bone.region === 'back' || bone.key === 'sacrum' ? 'back' : 'front');
   const d = (pt.normal || front).clone().add(front.clone().multiplyScalar(0.35));
   let side = bone.side;
   if (!side) {
     const c = (bone.box.min.x + bone.box.max.x) / 2, w = bone.box.max.x - bone.box.min.x;
     if (pt.at.x < c - 0.1 * w) side = 'R'; else if (pt.at.x > c + 0.1 * w) side = 'L';
-    // and lean the view out to that side, so a skull spot is seen from the side
-    if (side) d.x += side === 'R' ? -0.6 : 0.6;
   }
+  // On the head and neck, lean the view out to that side so a spot on the jaw
+  // or the side of the skull is seen from the side, not through the skull. (On
+  // the trunk the arm and the hip are at the side: spine spots are seen from
+  // behind.)
+  if (side && (bone.region === 'head' || bone.region === 'neck')) d.x = side === 'R' ? Math.min(d.x, -0.7) : Math.max(d.x, 0.7);
+  else if (side && !bone.side) d.x *= 0.4; // spine and sternum: mostly from behind or in front
   if (side) { const inward = side === 'R' ? 1 : -1; if (d.x * inward > 0) d.x = 0; }
   if (d.lengthSq() < 1e-6) d.copy(front);
   d.normalize();
   const h = Math.hypot(d.x, d.z);
   const lim = d.y < 0 ? 0.35 * h : bone.side ? h : Infinity;
   if (Math.abs(d.y) > lim) {
-    if (h < 1e-3) { d.z = 1; d.y = Math.sign(d.y) * Math.min(Math.abs(d.y), d.y < 0 ? 0.35 : 1); }
+    if (h < 1e-3) { d.z = pt.at.z < (bone.box.min.z + bone.box.max.z) / 2 ? -1 : 1; d.y = Math.sign(d.y) * Math.min(Math.abs(d.y), d.y < 0 ? 0.35 : 1); }
     else d.y = Math.sign(d.y) * lim;
     d.normalize();
   }
