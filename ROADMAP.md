@@ -79,5 +79,7 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 
 ## Waiting for the owner
 
+- **The 20-minute loop is paused** (2026-12-03 10:45): about 30 rounds ran since the owner's last message; the remaining useful steps need a person (a therapist's read of `docs/review-palpation.md`, a real-phone test, a choice of direction). Restart when the owner says so.
+
 - **Old branches** can be deleted on GitHub (all merged into `main`): `claude/3d-anatomy-layers-p1keq1`, `gh-pages`, `always-visible-exit`, `exercise-motion`, `ligaments-nerves`.
 - **Real phone test** and a look at a few YouTube videos (they were picked from titles; nobody has watched them).
