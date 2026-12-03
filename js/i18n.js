@@ -174,6 +174,7 @@ const EN = {
   // training exercises
   '訓練動作': 'Exercises',
   '骨頭標記': 'Bony landmark',
+  '觸診方法依一般觸診教科書整理，尚未經治療師逐條審閱，僅供學習；按壓請輕柔，有疼痛就停。': 'Palpation methods follow standard palpation textbooks and have not yet been reviewed line by line by a therapist; for study only. Press gently and stop if it hurts.',
   '接在這些骨頭標記上：': 'Attaches at these landmarks: ',
   '最近新增': "What's new",
   '肌肉觸診導覽': 'Muscle palpation tours',

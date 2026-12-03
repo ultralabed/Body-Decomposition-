@@ -594,7 +594,8 @@ function muscleTourHtml(st, n) {
       return lms.length ? `<div class="chips"><span class="fine">${t('接在這些骨頭標記上：')}</span>${lms.join('')}</div>` : ''; })()}
     <div class="chips">${st.keys.map((k) => `<button class="chip" data-act="tree-go" data-key="${esc(k)}">${esc(keyName(k))}</button>`).join('')}</div>
     <div class="cta"><div class="grid2"><button class="btn" data-act="tour-step" data-d="-1" ${tour.i ? '' : 'disabled'}>${t('上一個')}</button>
-      ${tour.i + 1 < n ? `<button class="btn primary" data-act="tour-step" data-d="1">${t('下一個')}</button>` : `<button class="btn primary" data-act="tour-end">${t('完成')}</button>`}</div></div>`;
+      ${tour.i + 1 < n ? `<button class="btn primary" data-act="tour-step" data-d="1">${t('下一個')}</button>` : `<button class="btn primary" data-act="tour-end">${t('完成')}</button>`}</div></div>
+    <p class="fine">${t('觸診方法依一般觸診教科書整理，尚未經治療師逐條審閱，僅供學習；按壓請輕柔，有疼痛就停。')}</p>`;
 }
 function tourHtml() {
   if (tour.steps[tour.i].keys) return muscleTourHtml(tour.steps[tour.i], tour.steps.length);
