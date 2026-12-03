@@ -686,7 +686,7 @@
         "en": "With the knee at 90 degrees, follow both sides of the patella down to the gap between the femoral condyles and the tibia."
       },
       "attach": [],
-      "near": "bottom"
+      "near": "bottom medial"
     }
   ],
   "patella": [
@@ -1789,7 +1789,7 @@
         "en": "Run your finger along the bony rim under the eyebrow from lateral to medial; about one-third of the way from the medial end you can feel a small notch."
       },
       "attach": [],
-      "near": "front"
+      "near": "front bottom lateral"
     },
     {
       "zh": "眉間與眉弓",
@@ -1812,7 +1812,7 @@
         "en": "It is the most rounded part on each side of the forehead, about 3 cm above the eyebrow."
       },
       "attach": [],
-      "near": "front top"
+      "near": "front top lateral"
     },
     {
       "zh": "額骨顴突與顳線",
@@ -1916,7 +1916,7 @@
         "en": "On each side of the upper head, above and slightly behind the ear, it is the widest and most rounded point of the skull."
       },
       "attach": [],
-      "near": "lateral"
+      "near": "lateral top"
     },
     {
       "zh": "頂骨顳線",
