@@ -200,6 +200,7 @@ export function landmarkPoint(bone, keys, near) {
 // the trunk, the other leg or the skull itself would be in the way; never more
 // than about 20 degrees from below (the shoulders, the other foot, the floor)
 // and, on paired bones, not more than 45 degrees from above (through the thigh).
+// If a bone still blocks that view, a few other directions are tried.
 export function landmarkViewDir(pt, bone) {
   // A little from the front; from behind for the spine, the sacrum and the
   // back of the shoulder blade, which are felt from the back.
@@ -220,6 +221,18 @@ export function landmarkViewDir(pt, bone) {
   const w = bone.box.max.x - bone.box.min.x, inner = bone.side && w > 0 && (bone.side === 'R' ? pt.at.x - bone.box.min.x : bone.box.max.x - pt.at.x) > 0.5 * w;
   if (side && !inner && (bone.region === 'head' || bone.region === 'neck')) d.x = side === 'R' ? Math.min(d.x, -0.7) : Math.max(d.x, 0.7);
   else if (side && !bone.side) d.x *= 0.4; // spine and sternum: mostly from behind or in front
+  const first = clampView(d, pt, bone, side, front);
+  // If another bone (or this one) is in the way, try a few other directions
+  // and take the first clear one; if none is clear, keep the first.
+  if (!blocked(pt, bone, first)) return first;
+  const up = new THREE.Vector3(0, 1, 0), out = new THREE.Vector3(side === 'L' ? 1 : -1, 0, 0);
+  const tries = [first.clone().add(front), front.clone().add(up.clone().multiplyScalar(0.6)), first.clone().add(up),
+    front.clone().add(out), first.clone().add(out), front.clone().negate().add(out.clone().multiplyScalar(0.5)), front.clone()];
+  for (const t of tries) { const c = clampView(t, pt, bone, side, front); if (!blocked(pt, bone, c)) return c; }
+  return first;
+}
+function clampView(v, pt, bone, side, front) {
+  const d = v.clone();
   if (side) { const inward = side === 'R' ? 1 : -1; if (d.x * inward > 0) d.x = 0; }
   if (d.lengthSq() < 1e-6) d.copy(front);
   d.normalize();
@@ -231,4 +244,17 @@ export function landmarkViewDir(pt, bone) {
     d.normalize();
   }
   return d;
+}
+// Is a bone between the landmark and a camera 40 cm away in direction `dir`?
+const ray = new THREE.Raycaster(), wbox = new THREE.Box3();
+function blocked(pt, bone, dir) {
+  const origin = pt.at.clone().add(bone.mesh.position).addScaledVector(dir, 0.004);
+  ray.set(origin, dir); ray.far = 0.4;
+  const near = [];
+  for (const p of app.parts) {
+    if (p.sys !== 'bone') continue;
+    wbox.copy(p.box).translate(p.mesh.position);
+    if (ray.ray.intersectsBox(wbox)) near.push(p.mesh);
+  }
+  return ray.intersectObjects(near, false).length > 0;
 }
