@@ -590,6 +590,8 @@ function muscleTourHtml(st, n) {
     <div class="quiz-q">${esc(L(st.name))}<small>${esc(st.name[getLang() === 'en' ? 0 : 1])}</small></div>
     <p>${esc(tx.p || '')}</p>
     ${tx.a ? `<dl class="facts"><dt>${t('動作')}</dt><dd>${esc(tx.a)}</dd></dl>` : ''}
+    ${(() => { const lms = Object.entries(landmarks || {}).flatMap(([b, list]) => list.filter((x) => x.attach.some((k) => st.keys.includes(k))).map((x) => `<span class="chip"><i class="dot" style="background:#ffd60a;display:inline-block;margin-right:6px;vertical-align:middle"></i>${esc(L([x.zh, x.en]))}</span>`));
+      return lms.length ? `<div class="chips"><span class="fine">${t('接在這些骨頭標記上：')}</span>${lms.join('')}</div>` : ''; })()}
     <div class="chips">${st.keys.map((k) => `<button class="chip" data-act="tree-go" data-key="${esc(k)}">${esc(keyName(k))}</button>`).join('')}</div>
     <div class="cta"><div class="grid2"><button class="btn" data-act="tour-step" data-d="-1" ${tour.i ? '' : 'disabled'}>${t('上一個')}</button>
       ${tour.i + 1 < n ? `<button class="btn primary" data-act="tour-step" data-d="1">${t('下一個')}</button>` : `<button class="btn primary" data-act="tour-end">${t('完成')}</button>`}</div></div>`;

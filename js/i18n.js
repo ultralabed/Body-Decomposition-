@@ -174,6 +174,7 @@ const EN = {
   // training exercises
   '訓練動作': 'Exercises',
   '骨頭標記': 'Bony landmark',
+  '接在這些骨頭標記上：': 'Attaches at these landmarks: ',
   '最近新增': "What's new",
   '肌肉觸診導覽': 'Muscle palpation tours',
   '一塊一塊亮起來，告訴你怎麼摸到它（8 個部位）': 'One muscle at a time, lit, with how to feel it (8 areas)',
