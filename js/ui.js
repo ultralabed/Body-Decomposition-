@@ -1131,7 +1131,7 @@ function aboutHtml() {
     .filter(Boolean).map((c) => `<span class="chip">${esc(c)}</span>`).join('');
   const fact = (label, value, dot) => (value ? `<dt>${dot ? `<i style="background:var(--${dot})"></i>` : ''}${label}</dt><dd>${esc(value)}</dd>` : '');
   const facts = isSoft(p)
-    ? `<dl class="facts">${fact(t('起點'), tx.o, 'origin')}${fact(t('止點'), tx.i, 'insert')}${fact(t('動作'), tx.a)}${fact(t('神經支配'), tx.n)}${fact(t('血液供應'), tx.b)}</dl>`
+    ? `<dl class="facts">${fact(t('起點'), tx.o, 'origin')}${fact(t('止點'), tx.i, 'insert')}${fact(t('動作'), tx.a)}${fact(t('神經支配'), tx.n)}${fact(t('血液供應'), tx.b)}${fact(t('怎麼摸到它'), tx.p)}</dl>`
     : '';
   const fam = familyKeys(key);
   const both = app.byKey.get(key).length > 1;

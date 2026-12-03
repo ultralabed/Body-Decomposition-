@@ -108,6 +108,18 @@ for (const [key, e] of Object.entries(info)) {
     else if (zh[key][k]) problems.push(`${key}: no English for "${k}"`);
   }
 }
+// How to feel a muscle contract (data/src/palpation.json): one sentence per
+// language, shared by the heads listed in `keys`; stored as text field "p".
+const palpFile = path.join(src, 'palpation.json');
+let palpCount = 0;
+if (fs.existsSync(palpFile)) for (const e of readJson(palpFile)) {
+  if (!e.zh || !e.en) { problems.push(`palpation ${e.keys}: text missing`); continue; }
+  for (const key of e.keys) {
+    if (!info[key] || info[key].sys !== 'muscle') { problems.push(`palpation: ${key} is not a muscle`); continue; }
+    zh[key].p = e.zh; en[key].p = e.en; palpCount++;
+  }
+}
+console.log(`${palpCount} muscles with palpation text`);
 fs.writeFileSync(path.join(root, 'data', 'anatomy.json'), JSON.stringify({ parts, info: core }));
 fs.writeFileSync(path.join(root, 'data', 'text-zh.json'), JSON.stringify(zh));
 fs.writeFileSync(path.join(root, 'data', 'text-en.json'), JSON.stringify(en));

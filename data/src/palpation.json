@@ -1,0 +1,127 @@
+[
+  {
+    "keys": ["superficial part of masseter", "deep part of masseter"],
+    "zh": "手指放在下頜角上方的臉頰後側，請對方用力咬緊牙齒，會感覺到一塊肌肉鼓起來；放鬆時又變軟。",
+    "en": "Rest your fingers on the back of the cheek above the angle of the jaw and ask the person to clench their teeth: the muscle bulges under your fingers and softens when they relax."
+  },
+  {
+    "keys": ["temporalis"],
+    "zh": "手指放在太陽穴（顴弓上方），請對方咬緊、放鬆牙齒幾次，可以感覺到肌肉一鼓一鬆。",
+    "en": "Place your fingers on the temple above the zygomatic arch and ask the person to clench and relax their teeth a few times: the muscle tightens and relaxes under your fingers."
+  },
+  {
+    "keys": ["sternocleidomastoid"],
+    "zh": "請對方把頭轉向另一側，再稍微抬頭對抗你的手；從耳後的乳突斜向下到胸骨上方，會浮現一條明顯的肌肉。",
+    "en": "Ask the person to turn the head to the other side and lift it slightly against your hand: a clear band stands out running from the mastoid behind the ear down to the top of the sternum."
+  },
+  {
+    "keys": ["descending part of trapezius"],
+    "zh": "在脖子和肩膀之間的肩上那一塊，請對方聳肩，會感覺到肌肉變硬隆起。",
+    "en": "On top of the shoulder between the neck and the shoulder tip, ask the person to shrug: the muscle hardens and rises under your fingers."
+  },
+  {
+    "keys": ["transverse part of trapezius", "ascending part of trapezius", "rhomboid major", "rhomboid minor"],
+    "zh": "請對方趴著，手臂往兩側伸直後稍微抬起（像飛機翅膀），在肩胛骨內緣和脊椎之間可以摸到肌肉收縮；菱形肌在斜方肌下面，比較深。",
+    "en": "With the person lying face down, ask them to lift the arms out to the sides (like aeroplane wings): the muscle tightens between the inner border of the shoulder blade and the spine. The rhomboids lie deeper, under the trapezius."
+  },
+  {
+    "keys": ["clavicular part of deltoid", "acromial part of deltoid", "spinal part of deltoid"],
+    "zh": "肩膀外面圓圓的那塊。請對方把手臂往外側抬起對抗阻力，中間那束最明顯；往前抬時摸前束，往後伸時摸後束。",
+    "en": "The rounded cap of the shoulder. Ask the person to lift the arm out to the side against resistance: the middle part stands out most. Lifting forward brings out the front part, reaching back the rear part."
+  },
+  {
+    "keys": ["long head of biceps brachii", "short head of biceps brachii"],
+    "zh": "上臂前面。請對方掌心朝上、彎手肘對抗阻力，會鼓起一塊；在手肘前面中間還摸得到繩子般的肌腱。",
+    "en": "The front of the upper arm. Ask the person to bend the elbow, palm up, against resistance: the muscle bulges, and a cord-like tendon can be felt in the middle of the front of the elbow."
+  },
+  {
+    "keys": ["long head of triceps brachii", "lateral head of triceps brachii", "medial head of triceps brachii"],
+    "zh": "上臂後面。請對方把彎著的手肘用力伸直對抗你的手，整個上臂後側會變硬，靠近手肘處摸得到扁平的肌腱。",
+    "en": "The back of the upper arm. Ask the person to straighten the bent elbow against your hand: the whole back of the arm firms up, and a flat tendon can be felt just above the elbow."
+  },
+  {
+    "keys": ["brachioradialis"],
+    "zh": "前臂靠拇指側、手肘下方。請對方拇指朝上（像握杯子）、彎手肘對抗阻力，會浮出一條明顯的肌肉。",
+    "en": "On the thumb side of the forearm just below the elbow. Ask the person to bend the elbow with the thumb pointing up (as if holding a cup) against resistance: a clear ridge stands out."
+  },
+  {
+    "keys": ["clavicular part of pectoralis major", "sternocostal part of pectoralis major", "abdominal part of pectoralis major"],
+    "zh": "胸前、腋窩前面那一片。請對方雙手掌心互壓（像合十用力），胸前會整片變硬；腋窩前緣就是它的下緣。",
+    "en": "The chest and the front fold of the armpit. Ask the person to press the palms together hard: the whole chest firms up, and the front fold of the armpit is its lower border."
+  },
+  {
+    "keys": ["latissimus dorsi"],
+    "zh": "腋窩後緣。請對方把手臂往下壓或咳嗽一下，用拇指和其他手指捏住腋窩後面那條肉，會感覺到它收縮。",
+    "en": "The back fold of the armpit. Pinch the fold between thumb and fingers and ask the person to press the arm down or give a cough: you feel it contract."
+  },
+  {
+    "keys": ["serratus anterior"],
+    "zh": "胸側、腋窩下面的肋骨上。請對方手臂往前推（像推牆），在肋骨上可以摸到一條條像鋸齒的肌肉收縮。",
+    "en": "On the ribs at the side of the chest below the armpit. Ask the person to push the arm forward (as if pushing a wall): finger-like slips contract over the ribs."
+  },
+  {
+    "keys": ["rectus abdominis"],
+    "zh": "肚臍兩側、肚子正前方。請對方仰躺稍微抬起頭和肩膀，肌肉會變硬，常可看到被橫線分成一格一格。",
+    "en": "Either side of the navel, the front of the belly. Ask the person, lying on the back, to lift the head and shoulders slightly: the muscle hardens, often showing segments crossed by lines."
+  },
+  {
+    "keys": ["longissimus thoracis", "iliocostalis lumborum"],
+    "zh": "腰背部脊椎兩側的兩條粗肉柱。請對方趴著稍微抬起上身或一條腿，會感覺到兩條肌肉變硬隆起。",
+    "en": "The two thick columns on either side of the spine in the lower back. Ask the person, lying face down, to lift the chest or one leg slightly: both columns harden and rise."
+  },
+  {
+    "keys": ["gluteus maximus"],
+    "zh": "屁股最大的那塊。請對方趴著、彎膝蓋把大腿往上抬，或站著夾緊屁股，整塊會變硬。",
+    "en": "The big muscle of the buttock. Ask the person, lying face down with the knee bent, to lift the thigh, or standing, to squeeze the buttocks: the whole muscle hardens."
+  },
+  {
+    "keys": ["gluteus medius"],
+    "zh": "骨盆側面、髂嵴下方和大轉子上方之間。請對方側躺把上面的腿往上抬，或單腳站，可以摸到肌肉收縮。",
+    "en": "On the side of the pelvis between the iliac crest and the greater trochanter. Ask the person to lie on their side and lift the top leg, or to stand on one leg: you feel it contract."
+  },
+  {
+    "keys": ["tensor fasciae latae"],
+    "zh": "髂前上棘的下方外側、褲子口袋的位置。請對方把大腿往內轉並往前抬，會感覺到一小塊肌肉鼓起。",
+    "en": "Just below and outside the ASIS, where a trouser pocket sits. Ask the person to turn the thigh in and lift it forward: a small muscle bulges."
+  },
+  {
+    "keys": ["sartorius"],
+    "zh": "從髂前上棘斜向大腿內側的長條。請對方坐著把腳跟放到另一腳的膝蓋上（翹 4 字腿）對抗阻力，在髂前上棘下方最容易摸到。",
+    "en": "The long strap running from the ASIS across to the inner thigh. Ask the seated person to place one heel on the other knee (a figure 4) against resistance: it is easiest to feel just below the ASIS."
+  },
+  {
+    "keys": ["rectus femoris", "vastus lateralis", "vastus medialis", "vastus intermedius"],
+    "zh": "大腿前面。請對方膝蓋伸直、用力繃緊大腿（把膝蓋骨往上提），整片會變硬；膝蓋內上方鼓起的淚滴形是股內側肌，股中間肌在最深處摸不到。",
+    "en": "The front of the thigh. Ask the person to straighten the knee and tighten the thigh (pulling the kneecap up): the whole front hardens. The teardrop bulge above and inside the knee is vastus medialis; vastus intermedius lies deepest and cannot be felt."
+  },
+  {
+    "keys": ["long head of biceps femoris", "short head of biceps femoris", "semitendinosus"],
+    "zh": "大腿後面。請對方趴著彎膝蓋對抗阻力，膝蓋後面外側摸得到股二頭肌的肌腱，內側摸得到半腱肌細長的肌腱。",
+    "en": "The back of the thigh. Ask the person, lying face down, to bend the knee against resistance: the biceps femoris tendon stands out at the outer back of the knee, the thin semitendinosus tendon at the inner back."
+  },
+  {
+    "keys": ["adductor longus"],
+    "zh": "大腿內側最上面、靠近鼠蹊部。請對方把兩腿往內夾（夾枕頭），會摸到一條緊繃的肌腱從恥骨結節附近出來。",
+    "en": "The top of the inner thigh near the groin. Ask the person to squeeze the legs together (on a pillow): a tight tendon stands out near the pubic tubercle."
+  },
+  {
+    "keys": ["medial head of gastrocnemius", "lateral head of gastrocnemius"],
+    "zh": "小腿肚。請對方踮腳尖，小腿後面上半部會出現內外兩塊鼓起的肌肉。",
+    "en": "The calf. Ask the person to rise onto the toes: two bulges, inner and outer, appear on the upper back of the leg."
+  },
+  {
+    "keys": ["soleus"],
+    "zh": "小腿肚下半部的兩側、腓腸肌下面。請對方膝蓋彎著踮腳尖（這樣腓腸肌比較出不了力），在跟腱上方兩側摸得到它收縮。",
+    "en": "The lower half of the calf, on both sides below the gastrocnemius. Ask the person to rise onto the toes with the knee bent (which takes the gastrocnemius partly out): it contracts on both sides above the Achilles tendon."
+  },
+  {
+    "keys": ["tibialis anterior"],
+    "zh": "小腿前面、脛骨外側旁邊。請對方把腳掌往上勾並往內翻，會摸到肌肉變硬，腳踝前面內側浮出一條粗肌腱。",
+    "en": "The front of the leg just outside the shin bone. Ask the person to pull the foot up and turn it in: the muscle hardens and a thick tendon stands out at the inner front of the ankle."
+  },
+  {
+    "keys": ["fibularis longus"],
+    "zh": "小腿外側、腓骨頭下方。請對方把腳掌往外翻並往下踩，會摸到肌肉收縮，肌腱繞過外踝後面。",
+    "en": "The outer side of the leg below the head of the fibula. Ask the person to turn the sole out and press down: the muscle contracts, and its tendon runs behind the lateral malleolus."
+  }
+]

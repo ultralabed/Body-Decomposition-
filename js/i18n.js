@@ -174,6 +174,7 @@ const EN = {
   // training exercises
   '訓練動作': 'Exercises',
   '骨頭標記': 'Bony landmark',
+  '怎麼摸到它': 'How to feel it',
   '接在這些摸得到的骨頭標記上': 'Attaches at these bony landmarks you can feel',
   '選一個訓練動作，用到的肌肉會亮起來：金色主要出力、青色幫忙、藍色負責穩住身體。': 'Pick an exercise to light up the muscles it uses: gold for the main movers, teal for helpers, blue for stabilisers.',
   '出力的那一邊': 'Working side',
