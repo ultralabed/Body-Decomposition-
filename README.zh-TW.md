@@ -135,6 +135,10 @@ python3 05-z-anatomy.py bones.json ../body-atlas/data-sources/z-anatomy ../human
 node 02-build-data.mjs
 ```
 
+## 審閱
+
+`docs/review-palpation.md` 列出 app 裡所有觸診文字（每塊肌肉怎麼摸、每個骨頭標記怎麼找），每條都有勾選框，方便請治療師逐條看過。用 `node tools/06-review-sheet.mjs` 重新產生。
+
 ## 已知限制
 
 - **神經是示意的，而且沒有四肢血管**：神經是沿著 Z-Anatomy 的中心線畫出來的管子，粗細不是真實比例；因為是一塊骨頭一塊骨頭對位的，神經有些地方可能擦過肌肉或骨頭。腦神經和自律神經沒有收錄。

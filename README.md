@@ -140,6 +140,10 @@ python3 05-z-anatomy.py bones.json ../body-atlas/data-sources/z-anatomy ../human
 node 02-build-data.mjs
 ```
 
+## Review
+
+`docs/review-palpation.md` lists every palpation sentence in the app (how to feel each muscle, how to find each bony landmark) with a checkbox each, for a therapist to read through. Regenerate it with `node tools/06-review-sheet.mjs`.
+
 ## Known limits
 
 - **Nerves are schematic and there are no limb vessels**: the nerves are tubes drawn along Z-Anatomy centre lines, so their thickness is not to scale, and because they are fitted bone by bone a nerve can graze a muscle or bone. Cranial nerves and the autonomic system are not included.
