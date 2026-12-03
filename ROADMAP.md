@@ -67,6 +67,10 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 - Tap-the-landmark quiz: the camera shows the whole bone from the side the landmark faces (blended with the usual outward view; since 2026-12-03). Measured headless over 40 random questions: the landmark was in sight at the start in 35 (was 26); the rest (for example the angle of the jaw, the pterion, deep transverse processes) still need the user to turn the model. The tolerance is only as good as the estimated dot (see the landmark limits above). Tested headless by tapping the projected dot (11 of 12 right before the midline fix; the miss was the other angle of the jaw, now accepted), not on a touch screen.
 - Quiz "which movement" only knows the 29 joint movements, so it covers 76 muscles; "which nerve" covers every muscle with a nerve tag (219).
 
+## Checks run (latest)
+
+- 2026-12-03 04:45: `node tools/test/a11y.mjs` 0 findings after the search and quiz additions; phone emulation (iPhone 13, headless) of the quiz setup with nine kinds, an "attached here" question and its answer, and a Chinese landmark search (`髂前` finds the ASIS): no page errors, no sideways scrolling. Not a real phone.
+
 ## Waiting for the owner
 
 - **Old branches** can be deleted on GitHub (all merged into `main`): `claude/3d-anatomy-layers-p1keq1`, `gh-pages`, `always-visible-exit`, `exercise-motion`, `ligaments-nerves`.
