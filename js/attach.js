@@ -196,11 +196,21 @@ export function landmarkPoint(bone, keys, near) {
 
 // Which way to look at a landmark from: out of the bone surface, a little from
 // the front. On a paired bone (limbs, scapula, ribs) the view never comes from
-// the body's midline side, where the trunk or the other leg would be in the way.
+// the body's midline side, where the trunk or the other leg would be in the way,
+// nor more than 45 degrees from above or below.
 export function landmarkViewDir(pt, bone) {
   const front = viewDir('front');
   const d = (pt.normal || front).clone().add(front.clone().multiplyScalar(0.35));
   if (bone.side) { const inward = bone.side === 'R' ? 1 : -1; if (d.x * inward > 0) d.x = 0; }
   if (d.lengthSq() < 1e-6) d.copy(front);
-  return d.normalize();
+  d.normalize();
+  // Nor from steeply above or below (through the thigh, or up through the
+  // sole): at most 45 degrees.
+  const h = Math.hypot(d.x, d.z);
+  if (bone.side && Math.abs(d.y) > h) {
+    const k = Math.abs(d.y);
+    if (h < 1e-3) d.z = k; else { d.x *= k / h; d.z *= k / h; }
+    d.normalize();
+  }
+  return d;
 }

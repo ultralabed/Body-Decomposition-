@@ -428,7 +428,7 @@
         "sternohyoid",
         "sternothyroid"
       ],
-      "near": "top"
+      "near": "top medial"
     },
     {
       "zh": "鎖骨切跡（胸鎖關節）",
@@ -463,7 +463,8 @@
       },
       "attach": [
         "sternocostal part of pectoralis major"
-      ]
+      ],
+      "near": "front medial"
     },
     {
       "zh": "胸肋關節",
@@ -920,7 +921,8 @@
       },
       "attach": [
         "calcaneofibular ligament"
-      ]
+      ],
+      "near": "lateral"
     },
     {
       "zh": "跟骨背外側（跗骨竇底）",
@@ -949,7 +951,8 @@
         "tibialis posterior",
         "plantar calcaneonavicular ligament",
         "deltoid ligament of ankle"
-      ]
+      ],
+      "near": "medial"
     },
     {
       "zh": "舟狀骨背側",
@@ -982,7 +985,8 @@
       },
       "attach": [
         "tibialis posterior"
-      ]
+      ],
+      "near": "bottom"
     }
   ],
   "medial cuneiform bone": [
@@ -997,7 +1001,8 @@
         "tibialis anterior",
         "fibularis longus",
         "tibialis posterior"
-      ]
+      ],
+      "near": "medial"
     },
     {
       "zh": "第一楔蹠關節",
