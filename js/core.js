@@ -401,7 +401,7 @@ export function refresh() {
     if (s.xray && !selected && !tint) opacity = Math.min(opacity, 0.16);
 
     const mesh = p.mesh, mat = mesh.material;
-    mesh.visible = visible && opacity > 0.01;
+    mesh.visible = p.shown = visible && opacity > 0.01;
     if (!mesh.visible) continue;
     const transparent = opacity < 0.995;
     if (mat.transparent !== transparent) { mat.transparent = transparent; mat.needsUpdate = true; }
@@ -433,8 +433,22 @@ export function refresh() {
     }
     if (pickable && opacity > 0.3) pickables.push(mesh);
   }
+  cullUnderSkin();
   applyClip();
   requestRender();
+}
+
+// When the whole-body skin is drawn fully opaque, nothing under it can be
+// seen, yet each of those ~830 parts costs a draw call every frame (heavy on
+// phones). Skip drawing them then. Not with a section plane, X-ray, an
+// exploded view or see-through parts, which all show what is inside. Parts
+// keep `p.shown` (whether they would be drawn), which labels and framing use.
+function cullUnderSkin() {
+  const s = app.state, skin = app.byKey.get('skin')?.[0];
+  const cover = skin && skin.shown && !skin.mesh.material.transparent && !s.clip.on && !s.xray && !(s.explode > 0) && !s.through.size;
+  if (!cover) return;
+  for (const p of app.parts) if (p.shown && p.sys !== 'skin') p.mesh.visible = false;
+  pickables = pickables.filter((m) => m.visible);
 }
 
 function applyClip() {
@@ -452,9 +466,11 @@ function applyClip() {
 
 // Push parts away from a pivot ("exploded view").
 export function setExplode(k) {
+  const was = app.state.explode > 0;
   app.state.explode = k;
+  if (was !== k > 0) refresh(); // the skin no longer hides what is under it
   const box = new THREE.Box3();
-  for (const p of app.parts) if (p.mesh.visible) box.expandByPoint(p.center);
+  for (const p of app.parts) if (p.shown) box.expandByPoint(p.center);
   const pivot = box.isEmpty() ? new THREE.Vector3(0, 0.9, 0) : box.getCenter(new THREE.Vector3());
   for (const p of app.parts) {
     const m = p.mesh;
@@ -544,7 +560,7 @@ export function isolateSelected(mode /* HIDDEN | GHOST */) {
   pushUndo();
   for (const p of app.parts) {
     if (sel.has(p.id)) p.user = NORMAL;
-    else if (p.mesh.visible || p.user !== HIDDEN) p.user = mode;
+    else if (p.shown || p.user !== HIDDEN) p.user = mode;
   }
   refresh();
 }
@@ -712,7 +728,7 @@ export function setView(name) {
   flyTo(target.clone().addScaledVector(viewDir(name), dist), target, 500);
 }
 export function resetView() {
-  const visible = app.parts.filter((p) => p.mesh.visible);
+  const visible = app.parts.filter((p) => p.shown);
   frameBox(visible.length ? boxOfParts(visible) : app.bounds, viewDir('front'), { pad: 1.12 });
 }
 
@@ -743,8 +759,8 @@ function updateLabels() {
   if (!labelLayer) return;
   const s = app.state;
   const items = [];
-  if (s.labels && s.selection.size <= 4) for (const p of selectedParts()) if (p.mesh.visible) items.push({ part: p, cls: 'sel' });
-  for (const e of extraLabels) if (e.part.mesh.visible) items.push(e);
+  if (s.labels && s.selection.size <= 4) for (const p of selectedParts()) if (p.shown) items.push({ part: p, cls: 'sel' });
+  for (const e of extraLabels) if (e.part.shown) items.push(e);
   while (labelPool.length < items.length) {
     const el = document.createElement('div');
     el.className = 'label3d';
