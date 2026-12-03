@@ -10,6 +10,7 @@ Read it before starting, and update it before you stop.
 - **Both languages**: every visible string goes through `t('中文')` in `js/i18n.js` with an English entry; lists in `js/catalog.js` are `[中文, English]` pairs. Two READMEs: `README.md` (English) and `README.zh-TW.md` (中文) — keep them in step.
 - **Offline cache**: when you add or rename a file the app loads, add it to `SHELL` in `sw.js` and raise the number in `CACHE` by one. Edit that line with the Edit tool or a Python replace; a `sed` command once deleted it.
 - **Test before you push**: `node tools/test/smoke.mjs` must print all checks passed (read the FAIL lines, not only the last line; push only after a full pass), and `node tools/test/a11y.mjs` must report 0 findings when you change colours or controls. Add a check when you add a feature.
+- **Videos**: Mandarin (Taiwan or mainland) or English only; no Cantonese videos (owner, 2026-12-03).
 - **Content**: anatomy and exercise text is written from standard textbooks by AI and has not been reviewed line by line by a clinician. Do not present it as verified. Do not invent YouTube IDs: only use URLs that appeared in real search results.
 - **Commits** end with the Co-Authored-By and Claude-Session lines from the session's system reminder.
 - **Reports** to the owner: Traditional Chinese, simple words, result first, say what was and was not tested.
@@ -49,9 +50,9 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 
 ## To do (top = next)
 
-1. [ ] **Videos still missing** (searched three times on 2026-12-02; the third search added a Chinese inner-thigh video for the adductor squeeze, `xnIkMu6R_tg`, and a physiotherapist's thoracic-rotation video for the open-book stretch, `a4TlFx5WNrc`): Chinese single-arm bench press and standing single-arm shoulder press (current zh videos are two-arm / kneeling / kettlebell); Chinese videos for wrist curl, reverse wrist curl (only a Cantonese 6-exercise compilation, `seTU7Ojr28U`, skipped), isometric neck extension and side-bend, cross-body shoulder stretch; Shaker head lift (no Taiwan video found). Accept English only unless the owner wants the Cantonese one.
+1. [ ] **Videos still missing** (searched three times on 2026-12-02; the third search added a Chinese inner-thigh video for the adductor squeeze, `xnIkMu6R_tg`, and a physiotherapist's thoracic-rotation video for the open-book stretch, `a4TlFx5WNrc`): Chinese single-arm bench press and standing single-arm shoulder press (current zh videos are two-arm / kneeling / kettlebell); Chinese videos for wrist curl, reverse wrist curl (only a Cantonese 6-exercise compilation, `seTU7Ojr28U`: the owner said no Cantonese videos on 2026-12-03), isometric neck extension and side-bend, cross-body shoulder stretch; Shaker head lift (no Taiwan video found). Accept English only; do not add Cantonese videos (owner, 2026-12-03).
 2. [ ] **Performance on real phones** (owner needed): headless measurements (`node tools/test/perf.mjs`): default view 834 draw calls / 1.0 M triangles, every layer on 1,136 / 1.35 M; the app only redraws when something changes. Since 2026-12-02 the picture is drawn at pixel ratio 1 instead of 2 while the camera moves and sharp again 0.2 s after it stops; headless Chromium cannot show whether this helps. If phones still stutter while rotating, next steps: merge the meshes of hidden layers out of the scene, or merge small parts per layer into fewer draw calls (keeping picking per part).
-3. [ ] **Asked the owner** (2026-12-02 12:10) whether the landmark text and tours are useful before adding more (e.g. tours for the pelvic floor or the TMJ), and whether to add the Cantonese wrist-curl video; no answer yet.
+3. [ ] **Asked the owner** (2026-12-02 12:10) whether the landmark text and tours are useful before adding more (e.g. tours for the pelvic floor or the TMJ); no answer yet. (The Cantonese video question is answered: no Cantonese.)
 
 ## Known limits
 
