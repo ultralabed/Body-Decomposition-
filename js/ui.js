@@ -961,6 +961,11 @@ function landmarkHtml(key) {
     </div>`).join('') + '</div>';
 }
 
+// On a muscle's card: start the muscle palpation tour that includes it, at it.
+function muscleTourButtons(key) {
+  return MUSCLE_TOURS.filter((d) => d.items.some(([, , keys]) => keys.includes(key)))
+    .map((d) => `<button class="btn wide" data-act="tour-start" data-id="${d.id}" data-from="${esc(key)}" style="margin:8px 0 0">${icon('motion')}${t('從這裡開始肌肉觸診導覽：{name}', { name: L(d.name) })}</button>`).join('');
+}
 // On a muscle's (or tendon's) card: the palpable landmarks it attaches to,
 // each a button that opens the bone and marks the spot.
 function muscleLandmarksHtml(keys) {
@@ -1180,6 +1185,7 @@ function aboutHtml() {
     ${isSoft(p) ? `<button class="btn wide attach-btn" data-act="attach" aria-pressed="${mode === 'attach'}">${icon('pin')}${mode === 'attach' ? t('關閉起止點') : t('在骨頭上看起點／止點')}</button>${mode === 'attach' ? attachLegend() : ''}` : ''}
     ${isSoft(p) ? relatedHtml(p) : ''}
     ${p.info.np?.length ? suppliesHtml(p) : ''}
+    ${isSoft(p) ? muscleTourButtons(key) : ''}
     ${isSoft(p) ? muscleLandmarksHtml(fam) : ''}
     ${p.sys === 'bone' ? landmarkHtml(key) : ''}
     ${tx.d ? `<div class="note">${esc(tx.d)}</div>` : ''}
@@ -1423,7 +1429,7 @@ const actions = {
     const def = m ? { ...m, muscles: true } : TOURS.find((d) => d.id === el.dataset.id); if (!def || (!m && !landmarks)) return;
     const steps = tourSteps(def); if (!steps.length) return;
     // From a bone card: start at that bone's first landmark, in the Regions panel.
-    const from = el.dataset.from ? steps.findIndex((s) => s.key === el.dataset.from) : 0;
+    const from = el.dataset.from ? steps.findIndex((s) => (s.keys ? s.keys.includes(el.dataset.from) : s.key === el.dataset.from)) : 0;
     setMode('tour'); tour = { def, steps, i: Math.max(0, from) };
     if (el.dataset.from) { core.select([]); if (tab !== 'regions') openTab('regions'); }
     showTourStep(); render(); updateSelbar();

@@ -288,6 +288,8 @@ try {
   await p.waitForSelector('[data-act="landmark-goto"]', { timeout: 10000 }).catch(() => {});
   const mlm = await p.evaluate(() => [...document.querySelectorAll('[data-act="landmark-goto"]')].map((x) => x.textContent).join(' | '));
   const palp = await p.evaluate(() => [...document.querySelectorAll('#sheet-body dl.facts dt')].some((d) => /How to feel it/.test(d.textContent)) ? document.querySelector('#sheet-body dl.facts dt:last-of-type + dd')?.textContent || '' : '');
+  const mtb = await p.evaluate(() => document.querySelector('#sheet-body [data-act="tour-start"][data-id^="m-"]')?.textContent || '');
+  check('muscle card offers its muscle palpation tour', /Hip and thigh/.test(mtb), mtb);
   check('muscle card says how to feel it', /figure 4|ASIS/.test(palp), palp.slice(0, 80));
   await p.evaluate(() => document.querySelector('[data-act="landmark-goto"]')?.click()); await p.waitForTimeout(1000);
   const mdot = await p.evaluate(() => [...document.querySelectorAll('.label3d[data-cls="lm"]')].filter((x) => !x.hidden).map((x) => x.textContent).join(','));

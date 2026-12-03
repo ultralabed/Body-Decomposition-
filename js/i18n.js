@@ -174,6 +174,7 @@ const EN = {
   // training exercises
   '訓練動作': 'Exercises',
   '骨頭標記': 'Bony landmark',
+  '從這裡開始肌肉觸診導覽：{name}': 'Start the muscle palpation tour here: {name}',
   '肌肉觸診導覽：一塊一塊摸肌肉': 'Muscle palpation tours: one muscle at a time',
   '每一塊會亮起來，並告訴你請對方做什麼動作來摸到它。': 'Each muscle lights up, with what to ask the person to do so you can feel it.',
   '怎麼摸到它': 'How to feel it',
