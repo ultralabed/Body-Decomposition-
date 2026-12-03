@@ -422,9 +422,7 @@ function setupSearch() {
     const b = e.target.closest('.res'); if (!b) return;
     if (b.dataset.lm) {
       results.hidden = true; input.value = ''; clear.hidden = true; input.blur();
-      spotlight(app.byKey.get(b.dataset.lm) || []);
-      infoView = 'about'; openTab('info');
-      actions['landmark-show']({ dataset: { key: b.dataset.lm, i: b.dataset.i } });
+      actions['landmark-goto']({ dataset: { key: b.dataset.lm, i: b.dataset.i } });
       return;
     }
     if (b.dataset.ex || b.dataset.st) {
@@ -934,6 +932,17 @@ function landmarkHtml(key) {
     </div>`).join('') + '</div>';
 }
 
+// On a muscle's (or tendon's) card: the palpable landmarks it attaches to,
+// each a button that opens the bone and marks the spot.
+function muscleLandmarksHtml(keys) {
+  loadLandmarks();
+  const hits = [];
+  for (const [bone, list] of Object.entries(landmarks || {})) list.forEach((x, i) => { if (x.attach.some((k) => keys.includes(k))) hits.push({ bone, i, x }); });
+  if (!hits.length) return '';
+  return `<div class="h3">${t('接在這些摸得到的骨頭標記上')}</div><div class="chips">` +
+    hits.map((h) => `<button class="chip" data-act="landmark-goto" data-key="${esc(h.bone)}" data-i="${h.i}"><i class="dot" style="background:#ffd60a;display:inline-block;margin-right:6px;vertical-align:middle"></i>${esc(L([h.x.zh, h.x.en]))}<span class="fine">　${esc(keyName(h.bone))}</span></button>`).join('') + '</div>';
+}
+
 // ---- stretches (data/stretches.json, loaded the first time it is needed)
 let stretches = null, stretchesFailed = false, openStretch = null;
 function loadStretches() {
@@ -1142,6 +1151,7 @@ function aboutHtml() {
     ${isSoft(p) ? `<button class="btn wide attach-btn" data-act="attach" aria-pressed="${mode === 'attach'}">${icon('pin')}${mode === 'attach' ? t('關閉起止點') : t('在骨頭上看起點／止點')}</button>${mode === 'attach' ? attachLegend() : ''}` : ''}
     ${isSoft(p) ? relatedHtml(p) : ''}
     ${p.info.np?.length ? suppliesHtml(p) : ''}
+    ${isSoft(p) ? muscleLandmarksHtml(fam) : ''}
     ${p.sys === 'bone' ? landmarkHtml(key) : ''}
     ${tx.d ? `<div class="note">${esc(tx.d)}</div>` : ''}
     ${tx.c ? `<div class="note"><b>${t('臨床重點')}　</b>${esc(tx.c)}</div>` : ''}
@@ -1406,6 +1416,13 @@ const actions = {
     core.focusParts([bone], outwardDir([bone]), { pad: 1.6 });
     announce(t('已在模型上標出 {n} 個骨頭標記', { n: marks.length }));
     render();
+  },
+  // Open a bone's card and mark one of its landmarks (from search or a muscle's card).
+  'landmark-goto': (el) => {
+    spotlight(app.byKey.get(el.dataset.key) || []);
+    infoView = 'about'; openTab('info');
+    shownLandmark = null;
+    actions['landmark-show']({ dataset: { key: el.dataset.key, i: el.dataset.i } });
   },
   'landmark-show': (el) => {
     const key = el.dataset.key, i = +el.dataset.i, x = landmarks?.[key]?.[i];

@@ -275,6 +275,14 @@ try {
   await p.click('#results .res[data-lm]').catch(() => {}); await p.waitForTimeout(1200);
   const lmHit = await p.evaluate(() => ({ dot: [...document.querySelectorAll('.label3d[data-cls="lm"]')].filter((x) => !x.hidden).map((x) => x.textContent).join(','), card: !!document.querySelector('#sheet-body .landmark') }));
   check('search finds a bony landmark and marks it', lmRes.bone === 'hip bone' && /ASIS/.test(lmHit.dot) && lmHit.card, `"${lmRes.name}" on ${lmRes.bone} → dot "${lmHit.dot}", card ${lmHit.card}`);
+  // a muscle's card lists the landmarks it attaches to; a chip marks one
+  await p.evaluate(() => { const b = window.__bd; b.select([b.app.parts.find((x) => x.key === 'sartorius').id]); });
+  await p.evaluate(() => document.querySelector('#selbar [data-act="info"]')?.click());
+  await p.waitForSelector('[data-act="landmark-goto"]', { timeout: 10000 }).catch(() => {});
+  const mlm = await p.evaluate(() => [...document.querySelectorAll('[data-act="landmark-goto"]')].map((x) => x.textContent).join(' | '));
+  await p.evaluate(() => document.querySelector('[data-act="landmark-goto"]')?.click()); await p.waitForTimeout(1000);
+  const mdot = await p.evaluate(() => [...document.querySelectorAll('.label3d[data-cls="lm"]')].filter((x) => !x.hidden).map((x) => x.textContent).join(','));
+  check('muscle card lists its landmarks and marks one', /ASIS/.test(mlm) && /ASIS/.test(mdot), `${mlm} → dot "${mdot}"`);
   // a bone's card lists palpable landmarks; a chip jumps to an attached muscle
   await p.evaluate(() => { const b = window.__bd; const bone = b.app.parts.find((x) => x.key === 'scapula'); b.select([bone.id]); });
   await p.evaluate(() => document.querySelector('#selbar [data-act="info"]')?.click());
