@@ -216,6 +216,16 @@ try {
   const lqa = await p.evaluate(() => ({ verdict: document.querySelector('.feedback')?.textContent || '', dot: [...document.querySelectorAll('.label3d[data-cls="lm"]')].find((x) => !x.hidden)?.textContent || '' }));
   check('quiz: bony landmarks', lq.opts === 4 && lq.dot === '?' && lqa.verdict && lqa.dot.length > 1, `"${lq.q}" dot "${lq.dot}" → ${lqa.verdict}; dot now "${lqa.dot}"`);
   await p.shot('desktop-en-quiz-landmark');
+  // quiz: feel and guess (masked how-to-feel sentence, pick the muscle)
+  if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
+  if ((await p.getAttribute('[data-tab="quiz"]', 'aria-pressed')) !== 'true') { await p.click('[data-tab="quiz"]'); await p.waitForTimeout(200); }
+  await p.click('[data-act="quiz-set"][data-k="scope"][data-v="all"]').catch(() => {});
+  await p.click('[data-act="quiz-set"][data-k="kind"][data-v="palp"]'); await p.waitForTimeout(300);
+  await p.click('[data-act="quiz-start"]'); await p.waitForTimeout(900);
+  const pq = await p.evaluate(() => ({ how: document.querySelector('#sheet-body p.note')?.textContent || '', opts: document.querySelectorAll('[data-act="quiz-opt"]').length }));
+  await p.click('[data-act="quiz-opt"]'); await p.waitForTimeout(300);
+  const pqa = await p.evaluate(() => ({ verdict: document.querySelector('.feedback')?.textContent || '', right: document.querySelectorAll('.choice.right').length }));
+  check('quiz: feel and guess the muscle', pq.opts === 4 && pq.how.length > 30 && pqa.verdict && pqa.right === 1, `${pq.how.slice(0, 60)}… → ${pqa.verdict}`);
   // quiz: which muscle attaches at this landmark
   if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
   if ((await p.getAttribute('[data-tab="quiz"]', 'aria-pressed')) !== 'true') { await p.click('[data-tab="quiz"]'); await p.waitForTimeout(200); }
