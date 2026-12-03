@@ -208,6 +208,8 @@ const EN = {
   '接在這裡：': 'Attached here:',
   '在模型上標出位置': 'Mark it on the model',
   '黃點是哪一個骨頭標記？': 'Which bony landmark is the yellow dot?',
+  '哪一個附著在「{name}」？': 'Which of these attaches at the {name}?',
+  '附著在這裡的：{list}': 'Attached here: {list}',
   '你點的': 'Your tap',
   '結束導覽': 'End tour',
   '從這裡開始觸診導覽：{name}': 'Start the palpation tour here: {name}',

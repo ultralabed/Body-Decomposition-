@@ -216,6 +216,15 @@ try {
   const lqa = await p.evaluate(() => ({ verdict: document.querySelector('.feedback')?.textContent || '', dot: [...document.querySelectorAll('.label3d[data-cls="lm"]')].find((x) => !x.hidden)?.textContent || '' }));
   check('quiz: bony landmarks', lq.opts === 4 && lq.dot === '?' && lqa.verdict && lqa.dot.length > 1, `"${lq.q}" dot "${lq.dot}" → ${lqa.verdict}; dot now "${lqa.dot}"`);
   await p.shot('desktop-en-quiz-landmark');
+  // quiz: which muscle attaches at this landmark
+  if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
+  if ((await p.getAttribute('[data-tab="quiz"]', 'aria-pressed')) !== 'true') { await p.click('[data-tab="quiz"]'); await p.waitForTimeout(200); }
+  await p.click('[data-act="quiz-set"][data-k="kind"][data-v="attach"]'); await p.waitForTimeout(300);
+  await p.click('[data-act="quiz-start"]'); await p.waitForTimeout(900);
+  const aq = await p.evaluate(() => ({ q: document.querySelector('.quiz-q')?.childNodes[0]?.textContent || '', opts: document.querySelectorAll('[data-act="quiz-opt"]').length, dot: [...document.querySelectorAll('.label3d[data-cls="lm"]')].find((x) => !x.hidden)?.textContent || '' }));
+  await p.click('[data-act="quiz-opt"]'); await p.waitForTimeout(300);
+  const aqa = await p.evaluate(() => ({ verdict: document.querySelector('.feedback')?.textContent || '', right: document.querySelectorAll('.choice.right').length, hint: [...document.querySelectorAll('#sheet-body p.hint')].map((x) => x.textContent).find((x) => /Attached here/.test(x)) || '' }));
+  check('quiz: which muscle attaches at a landmark', aq.opts === 4 && /attaches at/.test(aq.q) && aq.dot.length > 1 && aqa.verdict && aqa.right >= 1 && aqa.hint, `"${aq.q}" → ${aqa.verdict}; ${aqa.hint.slice(0, 60)}`);
   // quiz: tap the landmark on the bone
   if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
   if ((await p.getAttribute('[data-tab="quiz"]', 'aria-pressed')) !== 'true') { await p.click('[data-tab="quiz"]'); await p.waitForTimeout(200); }

@@ -29,9 +29,15 @@ const KINDS = [
   { id: 'name', name: ['看圖選名字', 'Name it'] }, { id: 'find', name: ['在模型上找', 'Find it'] },
   { id: 'nerve', name: ['神經支配', 'Nerve'] }, { id: 'action', name: ['負責動作', 'Action'] }, { id: 'mix', name: ['混合', 'Mixed'] },
   { id: 'card', name: ['翻面字卡', 'Flashcards'] }, { id: 'landmark', name: ['骨頭標記', 'Landmarks'] }, { id: 'spot', name: ['點出標記', 'Tap the landmark'] },
+  { id: 'attach', name: ['附著在這裡', 'Attached here'] },
 ];
 // Palpable bony landmarks (data/landmarks.json), loaded when that kind is chosen.
 let landmarks = null, landmarksLoading = false;
+const LM_KINDS = ['landmark', 'spot', 'attach'];
+// The muscles and their tendons listed at a landmark (the 'tendon' system also
+// holds ligaments, retinacula and fascia: those are left out of the answers).
+const NOT_MUSCLE = /ligament|retinacul|fascia|aponeuros|membrane|menisc|labrum|capsule|tract|band|sheath|bursa|linea/;
+const softAt = (x) => x.attach.filter((k) => { const s = app.byKey.get(k)?.[0]?.sys; return s === 'muscle' || (s === 'tendon' && !NOT_MUSCLE.test(k)); });
 const NERVE_LIST = NERVES.flatMap((c) => c.items.map((n) => ({ ...n, cat: c.cat[1] })));
 const nerveOf = (id) => NERVE_LIST.find((n) => n.id === id);
 const MOTION_LIST = MOTIONS.flatMap((c) => c.items);
@@ -57,6 +63,7 @@ const canAsk = {
   card: () => true,
   landmark: (p) => p.sys === 'bone' && !!landmarks?.[p.key]?.length,
   spot: (p) => p.sys === 'bone' && !!landmarks?.[p.key]?.length,
+  attach: (p) => p.sys === 'bone' && !!landmarks?.[p.key]?.some((x) => softAt(x).length),
 };
 
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -74,7 +81,7 @@ export function createQuiz(api) {
     const missed = api.store.get('quizMissed', {});
     const keys = new Map();
     for (const p of app.parts) {
-      if (cfg.kind === 'landmark' || cfg.kind === 'spot' ? (cfg.scope === 'missed' && !(p.key in missed)) : !sc.test(p, missed)) continue;
+      if (LM_KINDS.includes(cfg.kind) ? (cfg.scope === 'missed' && !(p.key in missed)) : !sc.test(p, missed)) continue;
       if (canAsk[cfg.kind] && !canAsk[cfg.kind](p)) continue;
       if (ar.regions && !ar.regions.includes(p.region)) continue;
       if (!keys.has(p.key) || p.side === 'R') keys.set(p.key, p);
@@ -129,6 +136,22 @@ export function createQuiz(api) {
       q.lm = list[i];
       q.pt = landmarkPoint(target, list[i].attach, list[i].near);
     }
+    if (kind === 'attach') {
+      // A named landmark on the bone: which muscle or tendon attaches there?
+      // Wrong options come first from the other landmarks of the same bone,
+      // then from muscles of the same region.
+      const list = landmarks[target.key].filter((x) => softAt(x).length);
+      const x = list[Math.floor(Math.random() * list.length)], soft = softAt(x);
+      const pick = soft[Math.floor(Math.random() * soft.length)];
+      const sameBone = shuffle([...new Set(landmarks[target.key].flatMap(softAt))].filter((k) => !x.attach.includes(k)));
+      const muscles = [...app.byKey.entries()].filter(([k, ps]) => ps[0].sys === 'muscle' && !x.attach.includes(k) && !sameBone.includes(k));
+      const near = shuffle(muscles.filter(([, ps]) => ps[0].region === target.region).map(([k]) => k));
+      const far = shuffle(muscles.filter(([, ps]) => ps[0].region !== target.region).map(([k]) => k));
+      q.right = soft;
+      q.opts = shuffle([pick, ...sameBone.concat(near, far).slice(0, 3)]).map((k) => ({ id: k }));
+      q.lm = x;
+      q.pt = landmarkPoint(target, x.attach, x.near);
+    }
     if (kind === 'spot') {
       // Show a landmark's name; the user taps the spot on the bone. Right when
       // the tap is within 2.5 cm of the estimated point (a third of the bone's
@@ -147,7 +170,7 @@ export function createQuiz(api) {
     }
     st.q = q;
     applyOverlay();
-    if (kind === 'landmark' && q.pt) {
+    if ((kind === 'landmark' || kind === 'attach') && q.pt) {
       const dir = landmarkViewDir(q.pt, q.target);
       frameBox(new THREE.Box3().setFromCenterAndSize(q.pt.at.clone().add(target.mesh.position), new THREE.Vector3(0.16, 0.16, 0.16)), dir);
     } else if (kind === 'spot' && q.pt?.normal) {
@@ -173,6 +196,9 @@ export function createQuiz(api) {
         return hard ? { visible: true, opacity: 1, pickable: !q.answered && p.sys === 'bone' } : { visible: false };
       }
       if (q.kind === 'spot') return p === tg ? { visible: true, opacity: 1, pickable: !q.answered } : p.sys === 'skin' ? { visible: false } : { visible: p.sys === 'bone' || p.sys === 'joint' || p.sys === 'muscle', opacity: p.sys === 'muscle' ? 0.06 : 0.25, pickable: false };
+      if (q.kind === 'attach') return p === tg ? { visible: true, opacity: 1, pickable: false }
+        : q.answered && q.right.includes(p.key) && (!p.side || p.side === tg.side || !tg.side) ? { visible: true, opacity: 1, tint: GOOD, pickable: false }
+        : p.sys === 'skin' ? { visible: false } : { visible: p.sys === 'bone' || p.sys === 'joint' || p.sys === 'muscle', opacity: p.sys === 'muscle' ? 0.06 : 0.25, pickable: false };
       if (q.kind === 'landmark') return p === tg ? { visible: true, opacity: 1, pickable: false } : p.sys === 'skin' ? { visible: false } : { visible: p.sys === 'bone' || p.sys === 'joint' || p.sys === 'muscle', opacity: p.sys === 'muscle' ? 0.06 : 0.25, pickable: false };
       if (p.key === tg.key && (p === tg || !tg.side)) return { visible: true, opacity: 1, tint: q.answered ? GOOD : ASK, pickable: false };
       if (p.sys === 'skin') return { visible: false };
@@ -185,7 +211,8 @@ export function createQuiz(api) {
       if (q.answered && q.pt) marks.push({ part: tg, at: q.pt.at, text: L([q.lm.zh, q.lm.en]), cls: 'lm' });
       if (q.answered && q.tapAt) marks.push({ part: tg, at: q.tapAt, text: t('你點的'), cls: q.correct ? 'good' : 'warn' });
       setExtraLabels(marks);
-    } else if (q.kind === 'landmark') setExtraLabels(q.pt ? [{ part: tg, at: q.pt.at, text: q.answered ? L([q.lm.zh, q.lm.en]) : '?', cls: 'lm' }] : []);
+    } else if (q.kind === 'attach') setExtraLabels(q.pt ? [{ part: tg, at: q.pt.at, text: L([q.lm.zh, q.lm.en]), cls: 'lm' }] : []);
+    else if (q.kind === 'landmark') setExtraLabels(q.pt ? [{ part: tg, at: q.pt.at, text: q.answered ? L([q.lm.zh, q.lm.en]) : '?', cls: 'lm' }] : []);
     else setExtraLabels(q.answered ? [{ part: tg, cls: 'good' }] : []);
     refresh();
   }
@@ -222,7 +249,7 @@ export function createQuiz(api) {
   function html() {
     const seg = (name, list, cur) => `<div class="seg" style="margin-bottom:8px">${list.map((o) => `<button data-act="quiz-set" data-k="${name}" data-v="${o.id}" aria-pressed="${o.id === cur}">${esc(L(o.name))}</button>`).join('')}</div>`;
     if (st.phase === 'setup') {
-      if ((cfg.kind === 'landmark' || cfg.kind === 'spot') && !landmarks && !landmarksLoading) {
+      if (LM_KINDS.includes(cfg.kind) && !landmarks && !landmarksLoading) {
         landmarksLoading = true;
         fetch('data/landmarks.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
           .then((d) => { landmarks = d; }).catch(() => { landmarks = {}; }).finally(() => { landmarksLoading = false; api.rerender(); });
@@ -233,7 +260,7 @@ export function createQuiz(api) {
         <div class="h3">${t('哪個部位')}</div>${seg('area', AREAS, cfg.area)}
         <div class="h3">${t('怎麼考')}</div>${seg('kind', KINDS, cfg.kind).replace('class="seg"', 'class="seg seg-3"')}
         <div class="h3">${t('幾題')}</div>${seg('n', [5, 10, 20].map((n) => ({ id: n, name: [n + ' 題', String(n)] })), cfg.n)}
-        ${cfg.kind === 'landmark' || cfg.kind === 'spot' ? `<p class="hint">${t('骨頭標記測驗只考骨頭（「考什麼」只看「答錯過的」）。')}</p>` : ''}
+        ${LM_KINDS.includes(cfg.kind) ? `<p class="hint">${t('骨頭標記測驗只考骨頭（「考什麼」只看「答錯過的」）。')}</p>` : ''}
         <p class="hint" style="margin-top:10px">${t('這個範圍共有 {n} 個構造', { n: pool().length })}${best !== undefined ? '　·　' + t('你的最高紀錄 {n} 分', { n: best }) : ''}</p>
         <div class="cta"><button class="btn primary wide" data-act="quiz-start">${t('開始測驗')}</button></div>`;
     }
@@ -265,6 +292,16 @@ export function createQuiz(api) {
       return `${head}<div class="quiz-q">${t('請在骨頭上點出：{name}', { name: esc(L([q.lm.zh, q.lm.en])) })}<small>${esc(tg.name)}　·　${t('可以轉動、放大模型來找')}</small></div>
         ${q.answered ? `<p class="hint" style="margin-top:8px">${esc(q.lm.how[getLang()] || q.lm.how.zh)}</p><div class="cta"><div class="feedback ${q.correct ? 'good' : 'bad'}">${esc(verdict)}</div><button class="btn primary wide" data-act="quiz-next">${st.i + 1 >= st.order.length ? t('看成績') : t('下一題')}</button></div>`
           : `<button class="btn wide" data-act="quiz-skip">${t('不知道，看答案')}</button>`}`;
+    }
+    if (q.kind === 'attach') {
+      const names = q.right.map((k) => keyName(k));
+      const verdict = q.correct ? t('答對了！') + (names.length > 1 ? ' ' + t('（也可以是：{list}）', { list: names.filter((n) => n !== keyName(q.picked)).join(t('、')) }) : '')
+        : t('答案是「{name}」', { name: names.join(t('、')) });
+      return `${head}<div class="quiz-q">${t('哪一個附著在「{name}」？', { name: esc(L([q.lm.zh, q.lm.en])) })}<small>${esc(tg.name)}　·　${esc(tg.alt)}</small></div>
+        ${q.opts.map((o) => {
+          const cls = q.answered ? (q.right.includes(o.id) ? 'right' : o.id === q.picked ? 'wrong' : '') : '';
+          return `<button class="choice ${cls}" data-act="quiz-opt" data-id="${esc(o.id)}" ${q.answered ? 'disabled' : ''}><b>${esc(keyName(o.id))}</b><small>${esc(keyAlt(o.id))}</small></button>`;
+        }).join('')}${q.answered ? `<p class="hint" style="margin-top:8px">${esc(t('附著在這裡的：{list}', { list: q.lm.attach.map((k) => keyName(k)).join(t('、')) }))}</p><div class="cta"><div class="feedback ${q.correct ? 'good' : 'bad'}">${esc(verdict)}</div><button class="btn primary wide" data-act="quiz-next">${st.i + 1 >= st.order.length ? t('看成績') : t('下一題')}</button></div>` : ''}`;
     }
     if (q.kind === 'landmark') {
       const verdict = q.correct ? t('答對了！') : t('答案是「{name}」', { name: L([q.lm.zh, q.lm.en]) });
