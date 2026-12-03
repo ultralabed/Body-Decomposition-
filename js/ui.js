@@ -366,8 +366,10 @@ function recentRow(entry) {
   return `<button class="res" data-${m[1]}="${esc(m[2])}"><i class="dot" style="background:${m[1] === 'ex' ? 'var(--warn)' : '#36c5c0'}"></i><span><b>${esc(L(def.name))}</b><small>${esc(def.name[other])}</small></span><span class="tag">${m[1] === 'ex' ? t('訓練動作') : t('伸展')}</span></button>`;
 }
 
+const lmRow = (e) => `<button class="res" data-lm="${esc(e.bone)}" data-i="${e.i}"><i class="dot" style="background:#ffd60a"></i><span><b>${esc(L([e.x.zh, e.x.en]))}</b><small>${esc(keyName(e.bone))}</small></span><span class="tag">${t('骨頭標記')}</span></button>`;
 function setupSearch() {
   const input = $('#q'), results = $('#results'), clear = $('#q-clear');
+  onLandmarks = () => { if (document.activeElement === input && input.value.trim()) run(); };
   const run = () => {
     const raw = input.value.trim();
     clear.hidden = !raw;
@@ -391,14 +393,25 @@ function setupSearch() {
       else if (q.split(/\s+/).every((w) => e.en.includes(w))) s = 4;
       if (s >= 0) scored.push([s + (e.sys === 'muscle' || e.sys === 'bone' ? 0 : 0.5), e]);
     }
+    // Palpable bony landmarks ("ASIS", "髂前上棘", "Lister"): a row opens the
+    // bone's card and marks the spot on the model.
+    for (const [bone, list] of Object.entries(landmarks || {})) list.forEach((x, i) => {
+      const zh = searchNorm(x.zh), en = searchNorm(x.en);
+      let s = -1;
+      if (zh === q || en === q) s = 0;
+      else if (zh.startsWith(q) || en.startsWith(q)) s = 1;
+      else if (zh.includes(q) || (q.length >= 3 && en.includes(q))) s = 2;
+      else if (q.length >= 3 && q.split(/\s+/).every((w) => en.includes(w))) s = 4;
+      if (s >= 0) scored.push([s + 0.25, { lm: true, bone, i, x, en }]);
+    });
     scored.sort((a, b) => a[0] - b[0] || a[1].en.length - b[1].en.length);
     results.hidden = false;
     results.innerHTML = scored.length
-      ? scored.slice(0, 40).map(([, e]) => resRow(e)).join('')
+      ? scored.slice(0, 40).map(([, e]) => (e.lm ? lmRow(e) : resRow(e))).join('')
       : `<div class="res-empty">${t('找不到，換個字試試（例如「二頭」或 biceps）')}</div>`;
   };
   input.addEventListener('input', run);
-  input.addEventListener('focus', run);
+  input.addEventListener('focus', () => { loadLandmarks(); run(); });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { results.querySelector('.res')?.click(); }
     if (e.key === 'Escape') { results.hidden = true; input.blur(); }
@@ -407,6 +420,13 @@ function setupSearch() {
   results.addEventListener('click', (e) => {
     if (e.target.closest('[data-act="recent-clear"]')) { store.set('recent', []); results.hidden = true; input.focus(); return; }
     const b = e.target.closest('.res'); if (!b) return;
+    if (b.dataset.lm) {
+      results.hidden = true; input.value = ''; clear.hidden = true; input.blur();
+      spotlight(app.byKey.get(b.dataset.lm) || []);
+      infoView = 'about'; openTab('info');
+      actions['landmark-show']({ dataset: { key: b.dataset.lm, i: b.dataset.i } });
+      return;
+    }
     if (b.dataset.ex || b.dataset.st) {
       results.hidden = true; input.blur();
       if (b.dataset.ex) actions.exercise({ dataset: { id: b.dataset.ex } }); else actions['sheet-open-stretch']({ dataset: { id: b.dataset.st } });
@@ -890,10 +910,11 @@ function videoList(videos) {
 
 // ---- palpable bony landmarks (data/landmarks.json, loaded the first time a bone is opened)
 let landmarks = null, landmarksFailed = false, shownLandmark = null; // { bone, i }
+let onLandmarks = null; // the search box reruns when the landmarks arrive
 function loadLandmarks() {
   if (landmarks || landmarksFailed) return;
   fetch('data/landmarks.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-    .then((d) => { landmarks = d; if (tab === 'info' || tab === 'regions') render(); })
+    .then((d) => { landmarks = d; if (tab === 'info' || tab === 'regions') render(); onLandmarks?.(); })
     .catch(() => { landmarksFailed = true; });
 }
 function landmarkHtml(key) {

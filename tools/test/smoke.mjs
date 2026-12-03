@@ -260,6 +260,12 @@ try {
   const cmp = await p.evaluate(() => ({ cols: document.querySelectorAll('.compare thead th').length, rows: document.querySelectorAll('.compare tbody tr').length, head: [...document.querySelectorAll('.compare thead th')].map((x) => x.childNodes[0]?.textContent || '').join(' | ') }));
   check('compare two muscles side by side', cmp.cols === 3 && cmp.rows === 5, `${cmp.head} (${cmp.rows} rows)`);
   await p.shot('desktop-en-compare');
+  // search finds a palpable landmark and marks it on its bone
+  await p.click('#q'); await p.fill('#q', 'ASIS'); await p.waitForTimeout(800);
+  const lmRes = await p.evaluate(() => { const r = document.querySelector('#results .res[data-lm]'); return { bone: r?.dataset.lm || '', name: r?.querySelector('b')?.textContent || '' }; });
+  await p.click('#results .res[data-lm]').catch(() => {}); await p.waitForTimeout(1200);
+  const lmHit = await p.evaluate(() => ({ dot: [...document.querySelectorAll('.label3d[data-cls="lm"]')].filter((x) => !x.hidden).map((x) => x.textContent).join(','), card: !!document.querySelector('#sheet-body .landmark') }));
+  check('search finds a bony landmark and marks it', lmRes.bone === 'hip bone' && /ASIS/.test(lmHit.dot) && lmHit.card, `"${lmRes.name}" on ${lmRes.bone} → dot "${lmHit.dot}", card ${lmHit.card}`);
   // a bone's card lists palpable landmarks; a chip jumps to an attached muscle
   await p.evaluate(() => { const b = window.__bd; const bone = b.app.parts.find((x) => x.key === 'scapula'); b.select([bone.id]); });
   await p.evaluate(() => document.querySelector('#selbar [data-act="info"]')?.click());

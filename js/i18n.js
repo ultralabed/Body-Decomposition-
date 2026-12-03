@@ -173,6 +173,7 @@ const EN = {
   '答錯過的題目還不到 4 個，先去考別的範圍吧': 'Fewer than 4 missed structures so far. Try another range first.',
   // training exercises
   '訓練動作': 'Exercises',
+  '骨頭標記': 'Bony landmark',
   '選一個訓練動作，用到的肌肉會亮起來：金色主要出力、青色幫忙、藍色負責穩住身體。': 'Pick an exercise to light up the muscles it uses: gold for the main movers, teal for helpers, blue for stabilisers.',
   '出力的那一邊': 'Working side',
   '負責穩住身體的肌肉（藍色）': 'Stabilisers (blue)',
