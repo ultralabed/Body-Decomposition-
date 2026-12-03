@@ -276,10 +276,21 @@ try {
   const bare = await p.evaluate(async () => {
     const lm = await (await fetch('data/landmarks.json')).json(), at = await import('./js/attach.js'), b = window.__bd.app;
     let n = 0, placed = 0;
-    for (const [k, list] of Object.entries(lm)) { const bone = b.byKey.get(k)?.find((x) => x.side !== 'L'); for (const x of list) { n++; if (bone && at.landmarkPoint(bone, x.attach, x.near)) placed++; } }
-    return { n, placed };
+    // The camera for a landmark never looks from the body's midline side of a
+    // paired bone, nor more than about 20 degrees from below.
+    const badView = [];
+    for (const [k, list] of Object.entries(lm)) {
+      const bone = b.byKey.get(k)?.find((x) => x.side !== 'L');
+      for (const x of list) {
+        n++; const pt = bone && at.landmarkPoint(bone, x.attach, x.near); if (!pt) continue; placed++;
+        const d = at.landmarkViewDir(pt, bone), h = Math.hypot(d.x, d.z);
+        if ((bone.side === 'R' && d.x > 1e-6) || d.y < -0.36 * h - 1e-6) badView.push(x.en);
+      }
+    }
+    return { n, placed, badView };
   });
   check('every landmark can be placed on its bone', bare.n > 100 && bare.placed === bare.n, `${bare.placed}/${bare.n}`);
+  check('landmark camera stays outside the body and above the shoulders', !bare.badView.length, bare.badView.length ? bare.badView.slice(0, 6).join(', ') : `${bare.placed} views`);
   await p.evaluate(() => document.querySelector('.landmark .chip')?.click()); await p.waitForTimeout(400);
   const jumped = await p.evaluate(() => window.__bd.selectedParts().map((x) => x.sys));
   check('bone card: palpable landmarks link to muscles', lm.n >= 2 && jumped.length > 0 && jumped.every((x) => x === 'muscle' || x === 'tendon'), `${lm.n} landmarks, first "${lm.first}", chip "${lm.chip}" -> ${jumped.join(',')}`);

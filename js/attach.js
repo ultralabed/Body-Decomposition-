@@ -201,9 +201,10 @@ export function landmarkPoint(bone, keys, near) {
 // than about 20 degrees from below (the shoulders, the other foot, the floor)
 // and, on paired bones, not more than 45 degrees from above (through the thigh).
 export function landmarkViewDir(pt, bone) {
-  // A little from the front; from behind for the spine and sacrum, which are
-  // felt from the back.
-  const front = viewDir(bone.region === 'back' || bone.key === 'sacrum' ? 'back' : 'front');
+  // A little from the front; from behind for the spine, the sacrum and the
+  // back of the shoulder blade, which are felt from the back.
+  const fromBack = bone.region === 'back' || bone.key === 'sacrum' || (bone.key === 'scapula' && pt.at.z < (bone.box.min.z + bone.box.max.z) / 2);
+  const front = viewDir(fromBack ? 'back' : 'front');
   const d = (pt.normal || front).clone().add(front.clone().multiplyScalar(0.35));
   let side = bone.side;
   if (!side) {
@@ -214,7 +215,10 @@ export function landmarkViewDir(pt, bone) {
   // or the side of the skull is seen from the side, not through the skull. (On
   // the trunk the arm and the hip are at the side: spine spots are seen from
   // behind.)
-  if (side && (bone.region === 'head' || bone.region === 'neck')) d.x = side === 'R' ? Math.min(d.x, -0.7) : Math.max(d.x, 0.7);
+  // (Not for a spot on the inner half of a paired head bone, such as the
+  // frontal process of the maxilla beside the nose: that is seen from the front.)
+  const w = bone.box.max.x - bone.box.min.x, inner = bone.side && w > 0 && (bone.side === 'R' ? pt.at.x - bone.box.min.x : bone.box.max.x - pt.at.x) > 0.5 * w;
+  if (side && !inner && (bone.region === 'head' || bone.region === 'neck')) d.x = side === 'R' ? Math.min(d.x, -0.7) : Math.max(d.x, 0.7);
   else if (side && !bone.side) d.x *= 0.4; // spine and sternum: mostly from behind or in front
   if (side) { const inward = side === 'R' ? 1 : -1; if (d.x * inward > 0) d.x = 0; }
   if (d.lengthSq() < 1e-6) d.copy(front);
