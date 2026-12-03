@@ -150,6 +150,11 @@ export function createQuiz(api) {
     if (kind === 'landmark' && q.pt) {
       const front = viewDir('front'), dir = (q.pt.normal || front).clone().add(front.multiplyScalar(0.35)).normalize();
       frameBox(new THREE.Box3().setFromCenterAndSize(q.pt.at.clone().add(target.mesh.position), new THREE.Vector3(0.16, 0.16, 0.16)), dir);
+    } else if (kind === 'spot' && q.pt?.normal) {
+      // Look at the whole bone from the side the landmark faces (blended with
+      // the usual outward view), so it is in sight without giving away the spot.
+      const dir = api.outwardDir([target]).clone().normalize().add(q.pt.normal.clone().multiplyScalar(1.2)).normalize();
+      focusParts([target], dir, { pad: 2.1 });
     } else if (kind !== 'find') focusParts([target], api.outwardDir([target]), { pad: 2.1 });
     api.rerender();
   }
