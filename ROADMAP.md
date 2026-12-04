@@ -74,6 +74,7 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 
 ## Checks run (latest)
 
+- 2026-12-04 23:58: a different model read the English origin / insertion / action / innervation of all 219 muscles and the 53 ligament entries (`data/src/en/muscles-1…5.json`) against standard textbook anatomy: nothing found that needs changing (root levels are within the range textbooks give). Not yet read this way: blood supply, clinical notes, the `other-*.json` files (bones, joints, nerves, organs), the exercise and stretch how-to text, and whether the Chinese says the same as the English.
 - 2026-12-03 08:00: a11y 0 findings after the muscle tours and the feel-and-guess quiz; on an iPhone SE (English) the muscle tour buttons wrapped to four lines, so they now show a short name (`short` in `MUSCLE_TOURS`: Shoulder, Arm, Hip and thigh…; the full name is the button's title and the tour's heading); now two lines at most, no sideways scrolling.
 - 2026-12-03 04:45: `node tools/test/a11y.mjs` 0 findings after the search and quiz additions; phone emulation (iPhone 13, headless) of the quiz setup with nine kinds, an "attached here" question and its answer, and a Chinese landmark search (`髂前` finds the ASIS): no page errors, no sideways scrolling. Not a real phone.
 
