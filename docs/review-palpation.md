@@ -21,8 +21,8 @@ This list holds every palpation sentence in the app. They were written by AI fro
    - 中文：在脖子和肩膀之間的肩上那一塊，請對方聳肩，會感覺到肌肉變硬隆起。
    - English: On top of the shoulder between the neck and the shoulder tip, ask the person to shrug: the muscle hardens and rises under your fingers.
 5. [ ] **斜方肌中束（橫部）、斜方肌升部（下斜方肌）、大菱形肌、小菱形肌** · transverse part of trapezius, ascending part of trapezius, rhomboid major, rhomboid minor
-   - 中文：請對方趴著，手臂往兩側伸直後稍微抬起（像飛機翅膀），在肩胛骨內緣和脊椎之間可以摸到肌肉收縮；菱形肌在斜方肌下面，比較深。
-   - English: With the person lying face down, ask them to lift the arms out to the sides (like aeroplane wings): the muscle tightens between the inner border of the shoulder blade and the spine. The rhomboids lie deeper, under the trapezius.
+   - 中文：請對方趴著，手臂往兩側伸直後稍微抬起（像飛機翅膀），在肩胛骨內緣和脊椎之間可以摸到斜方肌收縮。菱形肌在斜方肌下面，比較深：請對方把手背放在腰後，再把手抬離腰部，斜方肌比較放鬆，這時在肩胛骨內緣旁摸到的收縮主要是菱形肌。
+   - English: With the person lying face down, ask them to lift the arms out to the sides (like aeroplane wings): the trapezius tightens between the inner border of the shoulder blade and the spine. The rhomboids lie deeper, under the trapezius: ask the person to rest the back of the hand on the low back and lift it off; the trapezius stays fairly relaxed, so the contraction you feel beside the inner border of the shoulder blade is mainly the rhomboids.
 6. [ ] **三角肌鎖骨部（前束）、三角肌肩峰部（中束）、三角肌後束（肩胛棘部）** · clavicular part of deltoid, acromial part of deltoid, spinal part of deltoid
    - 中文：肩膀外面圓圓的那塊。請對方把手臂往外側抬起對抗阻力，中間那束最明顯；往前抬時摸前束，往後伸時摸後束。
    - English: The rounded cap of the shoulder. Ask the person to lift the arm out to the side against resistance: the middle part stands out most. Lifting forward brings out the front part, reaching back the rear part.
@@ -138,8 +138,8 @@ This list holds every palpation sentence in the app. They were written by AI fro
    - 中文：胸大肌下面、喙突下方的肋骨上。請對方把肩膀往前下方推（像把手肘往下壓），隔著胸大肌可以感覺到它收縮。
    - English: Under pectoralis major, on the ribs below the coracoid. Ask the person to push the shoulder down and forward (as if pressing the elbow down): you feel it contract through pectoralis major.
 44. [ ] **腹外斜肌、腹內斜肌** · external oblique, internal oblique
-   - 中文：肚子側面、肋骨下緣到髂嵴之間。請對方仰躺把一邊肩膀抬向對側膝蓋（扭轉捲腹），兩側腹部會變硬。
-   - English: The side of the belly between the lower ribs and the iliac crest. Ask the person, lying on the back, to lift one shoulder towards the opposite knee (a twisting curl-up): both sides of the belly harden.
+   - 中文：肚子側面、肋骨下緣到髂嵴之間。請對方仰躺把一邊肩膀抬向對側膝蓋（扭轉捲腹）：抬起肩膀那一側的腹外斜肌和對側的腹內斜肌會一起變硬。
+   - English: The side of the belly between the lower ribs and the iliac crest. Ask the person, lying on the back, to lift one shoulder towards the opposite knee (a twisting curl-up): the external oblique on the side of the lifted shoulder and the internal oblique on the other side harden together.
 45. [ ] **腰方肌** · quadratus lumborum
    - 中文：腰部兩側、第十二肋和髂嵴之間，豎脊肌外側的深處。請對方趴著把一邊骨盆往上提（往肩膀方向），在豎脊肌外緣深處可以摸到。
    - English: Deep in the side of the low back between the twelfth rib and the iliac crest, outside the erector spinae. Ask the person, lying face down, to hitch one side of the pelvis up towards the shoulder: it can be felt deep at the outer edge of the erector spinae.
@@ -147,8 +147,8 @@ This list holds every palpation sentence in the app. They were written by AI fro
    - 中文：臀部深處、從薦骨中段斜向大轉子。請對方趴著、膝蓋彎 90 度，把腳往內側倒向另一條腿（這是髖外旋）對抗阻力，在臀大肌下面深處可以摸到。
    - English: Deep in the buttock, running from the middle of the sacrum to the greater trochanter. Ask the person, lying face down with the knee bent to 90 degrees, to move the foot inwards towards the other leg (hip external rotation) against resistance: it can be felt deep under gluteus maximus.
 47. [ ] **腰大肌、髂肌** · psoas major, iliacus
-   - 中文：肚子深處。請對方仰躺、膝蓋彎著放鬆肚子，在肚臍外側往深處慢慢按，再請對方把大腿往上抬一點，可以感覺到肌肉收縮。按壓要慢、要輕。
-   - English: Deep in the belly. With the person lying on the back, knees bent and belly relaxed, press slowly and deeply beside the navel, then ask them to lift the thigh slightly: you feel the muscle tighten. Press slowly and gently.
+   - 中文：肚子深處。請對方仰躺、膝蓋彎著放鬆肚子，在腹直肌外緣、肚臍和髂前上棘連線的中間，往深處慢慢按，再請對方把大腿往上抬一點，可以感覺到肌肉收縮。按壓要慢、要輕；摸到強烈的脈搏跳動就移開，那是大血管。
+   - English: Deep in the belly. With the person lying on the back, knees bent and belly relaxed, press slowly and deeply at the outer edge of rectus abdominis, about halfway between the navel and the ASIS, then ask them to lift the thigh slightly: you feel the muscle tighten. Press slowly and gently, and move away if you feel a strong pulse: that is a large artery.
 48. [ ] **股薄肌** · gracilis
    - 中文：大腿內側最內面那條細長的肌肉。請對方把兩腿往內夾並彎一點膝蓋，在大腿內側、膝蓋內後方摸得到繃緊的細肌腱。
    - English: The thin strap on the very inside of the thigh. Ask the person to squeeze the legs together and bend the knee a little: a thin tight tendon stands out at the inner back of the knee.
@@ -363,8 +363,8 @@ This list holds every palpation sentence in the app. They were written by AI fro
    - 中文：拇指伸直讓鼻煙壺凹陷出現，在凹陷底部按壓，手腕尺偏時骨頭會更明顯。
    - English: Extend the thumb to form the snuffbox and press into its floor; ulnar deviation pushes the bone up into your finger.
 23. [ ] **舟狀骨結節** · tubercle of scaphoid
-   - 中文：在手掌面遠端腕橫紋、橈側屈腕肌腱外側摸到的小骨突，手腕伸直時較明顯。
-   - English: At the distal wrist crease on the palm, just lateral to the flexor carpi radialis tendon; wrist extension makes it stand out.
+   - 中文：在手掌面遠端腕橫紋、橈側屈腕肌腱外側摸到的小骨突；手腕稍微往手背翹比較好摸，手腕往拇指側偏（橈偏）時會更凸出來。
+   - English: At the distal wrist crease on the palm, just lateral to the flexor carpi radialis tendon; it is easier to feel with the wrist bent back a little, and it pushes out more when the wrist tilts towards the thumb (radial deviation).
    - 接在這裡 · Attached: 腕屈肌支持帶（腕橫韌帶） (flexor retinaculum of wrist)、外展拇短肌 (abductor pollicis brevis)
 
 ### 豆狀骨 · pisiform
@@ -549,8 +549,8 @@ This list holds every palpation sentence in the app. They were written by AI fro
    - English: With the knee bent, follow the biceps femoris tendon down on the outer back of the knee to the bump level with the tibial tuberosity.
    - 接在這裡 · Attached: 股二頭肌長頭 (long head of biceps femoris)、股二頭肌短頭 (short head of biceps femoris)、外側副韌帶（腓側副韌帶） (fibular collateral ligament)、腓骨長肌 (fibularis longus)、比目魚肌 (soleus)
 62. [ ] **腓骨幹外側** · lateral shaft of fibula
-   - 中文：在小腿外側下半段，腓骨肌之間可摸到皮下的腓骨幹。
-   - English: On the lower half of the outer leg, feel the shaft just under the skin between the fibularis muscles.
+   - 中文：在小腿外側最下面四分之一、外踝正上方，腓骨幹就在皮下、腓骨肌腱的前面；再往上就被腓骨肌蓋住，只能隔著肌肉摸到。
+   - English: On the lowest quarter of the outer leg, just above the lateral malleolus, the shaft lies under the skin in front of the fibularis tendons; higher up it is covered by the fibularis muscles and can only be felt through them.
    - 接在這裡 · Attached: 腓骨長肌 (fibularis longus)、腓骨短肌 (fibularis brevis)
 63. [ ] **外踝** · lateral malleolus
    - 中文：腳踝外側最突出的骨頭，位置比內踝低且偏後。
