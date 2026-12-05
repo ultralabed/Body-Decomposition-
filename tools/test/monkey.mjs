@@ -5,6 +5,9 @@
 //   node tools/test/monkey.mjs                 # 3 runs of 300 steps, desktop and phone
 //   node tools/test/monkey.mjs --seed 7        # one run with this seed (to repeat a failure)
 //   node tools/test/monkey.mjs --steps 1000 --device phone --lang zh
+//   node tools/test/monkey.mjs --seed 7 --log --kinds   # print every step, and which kinds of button were pressed
+//
+// 500 steps on one device take about 1.5 to 3 minutes: give a run enough time.
 //
 // Exit code 0 = no errors. On an error it prints the seed and the last steps.
 
@@ -53,7 +56,16 @@ function pressOne([r1, r2]) {
     return top && (top === el || el.contains(top) || top.contains(el) && top.tagName === 'LABEL');
   });
   if (!ok.length) return 'nothing to press';
-  const el = ok[Math.floor(r1 * ok.length)];
+  // Controls inside the open panel, and kinds of button not pressed yet in this
+  // run, are picked more often, so the walk gets deep into quizzes, tours and
+  // exercises instead of bouncing between the toolbar buttons.
+  const seen = (window.__monkeySeen ||= new Set());
+  const kind = (el) => el.dataset.act || el.id || el.tagName;
+  const weight = ok.map((el) => (el.closest('#sheet-body') ? 4 : 1) * (seen.has(kind(el)) ? 1 : 4));
+  let at = r1 * weight.reduce((x, y) => x + y, 0), n = 0;
+  while (n < ok.length - 1 && (at -= weight[n]) >= 0) n++;
+  const el = ok[n];
+  seen.add(kind(el));
   const name = `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.dataset.act ? '[' + el.dataset.act + ']' : ''} "${(el.getAttribute('aria-label') || el.textContent || el.value || '').trim().slice(0, 30)}"`;
   if (el.tagName === 'SELECT') {
     el.selectedIndex = Math.floor(r2 * el.options.length);
@@ -126,6 +138,7 @@ for (const device of DEVICES) for (const seed of SEEDS) {
   if (sideways) console.log(`  page ${sideways.w[0]} px wide in a ${sideways.w[1]} px window at step ${sideways.at}, after:\n      ${sideways.last.join('\n      ')}`);
   if (fail) bad++;
   if (process.argv.includes('--log')) console.log(log.join('\n'));
+  if (process.argv.includes('--kinds')) console.log('  pressed: ' + (await page.evaluate(() => [...(window.__monkeySeen || [])].sort().join(' '))));
   await ctx.close();
 }
 await browser.close();
