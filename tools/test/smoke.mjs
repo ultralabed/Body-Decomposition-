@@ -501,6 +501,17 @@ try {
     await tapIn('.zone.open .zone-body > [data-act="mz"]', 1000); // "Next zone"
     const stepped = await p.evaluate(() => ({ open: document.querySelector('#sheet-body .zone.open > [data-act="mz"]')?.dataset.id || '', lit: __bd.selectedParts().some((x) => x.key === 'semitendinosus') }));
     await tapIn('[data-act="mdone"][data-i="0"]');
+    // An exercise names the zones that hold its main movers; a tap ends the exercise and opens that zone.
+    await p.fill('#q', 'squat'); await p.waitForTimeout(350); await p.click('#results .res[data-ex]'); await p.waitForTimeout(900);
+    await p.evaluate(() => document.querySelector('#sheet-body [data-act="ex-view"][data-v="muscles"]')?.click()); await p.waitForTimeout(300);
+    const exZones = await p.evaluate(() => [...document.querySelectorAll('#sheet-body [data-act="mz-go"]')].map((b) => b.dataset.id).join(','));
+    await tapIn('[data-act="mz-go"][data-id="glutes"]', 1200);
+    const fromEx = await p.evaluate(() => ({ tab: document.querySelector('[data-tab="massage"]').getAttribute('aria-pressed'), open: document.querySelector('#sheet-body .zone.open > [data-act="mz"]')?.dataset.id || '', lit: __bd.selectedParts().some((x) => x.key === 'gluteus maximus'), exit: !!document.querySelector('#mode-exit:not([hidden])') }));
+    const withZones = await p.evaluate(async () => {
+      const cat = await import('./js/catalog.js'); const keys = [...__bd.app.byKey.keys()];
+      const zoneKeys = new Set(cat.MASSAGE_ZONES.flatMap((z) => z.keys));
+      return cat.EXERCISES.filter((ex) => ex.prime.some((spec) => { const re = new RegExp(spec.replace(/^[BO]:/, '')); return keys.some((k) => zoneKeys.has(k) && re.test(k)); })).length + ' of ' + cat.EXERCISES.length;
+    });
     const untranslated = await p.evaluate('[...(globalThis.__i18nMissing || [])]');
     await p.evaluate(() => { localStorage.removeItem('bd.massDone'); localStorage.removeItem('bd.massWho'); });
     await p.click('[data-act="showall"]'); await p.waitForTimeout(400);
@@ -514,6 +525,8 @@ try {
       && data.days === 5 && data.covered && plan0.days === 5 && plan0.rows === 20 && /0 of 5 days done this week\. Next: day 1\./.test(plan0.status) && /1 of 5 days done this week\. Next: day 2\./.test(plan1.status) && plan1.pressed === 'true' && plan1.stored === '0'
       && stepped.open === 'hams' && stepped.lit,
       `${chips} choices; lower back → ${sore.rows} (first: ${sore.first}), ${sore.lit} structures lit, warning shown: ${sore.flag} | plan: ${plan0.days} days, ${plan0.rows} zones, each zone once: ${data.covered}; "${plan0.status.replace('Progress:', '').trim()}" → ticked: "${plan1.status.replace('Progress:', '').trim()}" (stored days: ${plan1.stored}) | "Next zone" from the front of the thigh opens: ${stepped.open}`);
+    check('massage gun: an exercise names the zones that go with it', /quads/.test(exZones) && /glutes/.test(exZones) && fromEx.tab === 'true' && fromEx.open === 'glutes' && fromEx.lit && !fromEx.exit,
+      `squat → ${exZones}; tapping "Buttocks" opens the Massage tab on: ${fromEx.open}, muscles lit: ${fromEx.lit}, exercise ended: ${!fromEx.exit} | exercises with at least one zone: ${withZones}`);
   }
   check('search finds exercises, stretches, joint movements and spinal roots',
     rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),

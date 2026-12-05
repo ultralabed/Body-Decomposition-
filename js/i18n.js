@@ -361,6 +361,8 @@ const EN = {
   '這一週按完 {n} / 5 天。接下來：第 {d} 天。': '{n} of 5 days done this week. Next: day {d}.',
   '✓ 第 {n} 天按完了（再點一下取消）': '✓ Day {n} done (tap again to undo)', '第 {n} 天按完了': 'Day {n} done',
   '打勾的紀錄只存在這台裝置上，每個星期一會重新開始。': 'The ticks are kept on this device only and start again every Monday.',
+  '搭配按摩槍（點一下看怎麼按）': 'With a massage gun (tap to see how)',
+  '運動前每區約 30 秒，運動後每區 1 到 2 分鐘。': 'About 30 seconds per zone before the exercise, 1 to 2 minutes per zone after.',
   '按摩槍怎麼用': 'How to use a massage gun',
   '20 個按摩區、哪裡酸按哪裡、五天按完全身；自己按和別人幫忙按都有': '20 zones, what to treat for each ache, and a 5-day whole-body plan; for doing it yourself or with a helper',
 };

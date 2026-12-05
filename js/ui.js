@@ -1310,13 +1310,18 @@ function exerciseHtml() {
   const seen = new Set();
   const chips = (set, cls) => [...set].filter((p) => !ex.both || (!seen.has(p.key) && seen.add(p.key))).map((p) => `<button class="chip ${cls}" data-act="ex-muscle" data-id="${p.id}">${esc(ex.both ? keyName(p.key) : p.name)}</button>`).join('');
   const joints = ex.joints.map((id) => motionKeys.get(id)).filter(Boolean);
+  // Massage gun zones that hold this exercise's main movers, the fullest match first.
+  const primeKeys = new Set([...exSets.prime].map((p) => p.key));
+  const zones = MASSAGE_ZONES.map((z) => [z, z.keys.filter((k) => primeKeys.has(k)).length]).filter(([, n]) => n).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([z]) => z);
   const musclesBlock = `    ${ex.both ? '' : `<div class="h3">${t('出力的那一邊')}</div>
     <div class="seg" style="margin-bottom:10px">${[['R', t('右邊')], ['L', t('左邊')]].map(([v, s2]) => `<button data-act="ex-side" data-v="${v}" aria-pressed="${exSide === v}">${s2}</button>`).join('')}</div>`}
     <div class="h3">${t('主要出力的肌肉（金色）')}</div><div class="chips">${chips(exSets.prime, 'prime')}</div>
     ${exSets.assist.size ? `<div class="h3">${t('幫忙的肌肉（青色）')}</div><div class="chips">${chips(exSets.assist, 'assist')}</div>` : ''}
     ${exSets.stab.size ? `<div class="h3">${t('負責穩住身體的肌肉（藍色）')}</div><div class="chips">${chips(exSets.stab, 'stab')}</div>` : ''}
     ${ex.note ? `<div class="note"><b>${t('重點')}　</b>${esc(L(ex.note))}</div>` : ''}
-    ${joints.length ? `<div class="h3">${t('裡面包含的關節動作（點一下看示範）')}</div><div class="chips">${joints.map((j) => `<button class="chip" data-act="ex-joint" data-id="${j.m.id}">▶ ${esc(L(j.m.name))}</button>`).join('')}</div>` : ''}`;
+    ${joints.length ? `<div class="h3">${t('裡面包含的關節動作（點一下看示範）')}</div><div class="chips">${joints.map((j) => `<button class="chip" data-act="ex-joint" data-id="${j.m.id}">▶ ${esc(L(j.m.name))}</button>`).join('')}</div>` : ''}
+    ${zones.length ? `<div class="h3">${t('搭配按摩槍（點一下看怎麼按）')}</div><div class="chips">${zones.map((z) => `<button class="chip" data-act="mz-go" data-id="${z.id}">${esc(L(z.name))}</button>`).join('')}</div>
+      <p class="hint" style="margin:6px 0 0">${t('運動前每區約 30 秒，運動後每區 1 到 2 分鐘。')}</p>` : ''}`;
   const an = ex.anim;
   const STILL = { scapula: t('肩胛骨'), fingers: t('手指'), toes: t('腳趾'), forearm: t('前臂旋轉'), foot: t('腳掌內外翻') };
   const player = !an ? '' : an.iso
@@ -2026,6 +2031,7 @@ const actions = {
   mzview: (el) => { massView = el.dataset.v; openZone = null; render(); sheetBody.scrollTop = 0; },
   mwho: (el) => { massWho = el.dataset.v; store.set('massWho', massWho); render(); },
   mz: (el) => openMassZone(el.dataset.id),
+  'mz-go': (el) => { massView = 'zones'; openZone = null; openTab('massage'); openMassZone(el.dataset.id); },
   mpick: (el) => {
     massPick = massPick === el.dataset.id ? null : el.dataset.id; openZone = null;
     if (massPick) {
