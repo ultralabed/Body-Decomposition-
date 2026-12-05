@@ -155,6 +155,16 @@ try {
     check('leaving a movement with a peel button redraws the panel', before > 0 && stale === 0 && !p.errors.length, `side buttons ${before} -> ${stale}${p.errors.length ? '; ' + p.errors[0] : ''}`);
     await p.click(`#peel [data-peel="${lv < 0 ? 1 : lv}"]`); await p.waitForTimeout(300);
   }
+  // "Only the left side" during a movement: the movement ends and the filter shows
+  // (it used to do nothing visible: a mode draws both sides itself).
+  {
+    await p.click('#sheet-body [data-act="motion"]'); await p.waitForTimeout(400);
+    await p.click('[data-tab="layers"]'); await p.waitForTimeout(200);
+    await p.click('#sheet-body [data-act="side"][data-v="L"]'); await p.waitForTimeout(400);
+    const one = await p.evaluate(() => ({ inMode: !document.querySelector('#mode-exit').hidden, side: __bd.app.state.side, right: __bd.app.parts.filter((x) => x.shown && x.side === 'R').length, left: __bd.app.parts.filter((x) => x.shown && x.side === 'L').length }));
+    check('one side only during a movement ends the movement and applies', !one.inMode && one.side === 'L' && one.right === 0 && one.left > 100, JSON.stringify(one));
+    await p.click('#sheet-body [data-act="side"][data-v="all"]'); await p.waitForTimeout(300);
+  }
   await pick(p, 'gluteus medius');
   await p.click('#selbar [data-act="train"]'); await p.waitForTimeout(300);
   const train = await p.evaluate(() => ({ title: document.querySelector('#sheet-body .info h3')?.textContent, direct: document.querySelectorAll('#sheet-body .card-btn.role-prime').length }));

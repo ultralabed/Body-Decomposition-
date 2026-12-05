@@ -1510,7 +1510,8 @@ const actions = {
     }
   },
   'group-toggle': (el) => { if (mode !== 'normal') setMode('normal'); core.setGroup(el.dataset.id, { on: el.getAttribute('aria-checked') !== 'true' }); },
-  side: (el) => { core.pushUndo(); app.state.side = el.dataset.v; core.refresh(); render(); },
+  // Like the layer switches above it: a mode draws its own parts on both sides, so leave it first.
+  side: (el) => { if (mode !== 'normal') setMode('normal'); core.pushUndo(); app.state.side = el.dataset.v; core.refresh(); render(); },
   'tree-go': (el) => spotlightKey(el.dataset.key),
   'tour-start': (el) => {
     const m = MUSCLE_TOURS.find((d) => d.id === el.dataset.id);

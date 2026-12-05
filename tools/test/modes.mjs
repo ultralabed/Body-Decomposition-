@@ -8,6 +8,7 @@
 //   node tools/test/modes.mjs --progress       # desktop; slow in headless Chromium (10 minutes or more)
 //   node tools/test/modes.mjs --device phone
 //   node tools/test/modes.mjs --only motion    # modes whose name contains this
+//   node tools/test/modes.mjs --leave saved,X-ray   # interrupts whose name contains one of these
 //   node tools/test/modes.mjs --effect clip    # with X-ray (xray), the section plane (clip) or the exploded view (explode) on first
 //
 // Exit code 0 = no errors.
@@ -21,7 +22,7 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (name, dflt) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : dflt; };
-const device = arg('device', 'desktop'), only = arg('only', ''), lang = arg('lang', 'en'), effect = arg('effect', '');
+const device = arg('device', 'desktop'), only = arg('only', ''), lang = arg('lang', 'en'), effect = arg('effect', ''), onlyLeave = arg('leave', '');
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
@@ -91,7 +92,14 @@ const LEAVE = {
   'tab Layers': () => tab('layers'), 'tab Movements': () => tab('motions'), 'tab Quiz': () => tab('quiz'), 'same tab again (closes it)': () => click('#tabs [aria-pressed="true"]'),
   'search a muscle': () => search('deltoid'), 'tap the model': canvasTap,
   'exit button': () => click('#mode-exit'), 'close the panel': () => click('#sheet-close'), 'language': () => click('#lang-btn'),
+  // Things that change the picture while the mode is on.
+  'load a saved view': async () => (await tab('tools')) && (await click('#sheet-body [data-act="load-view"]')),
+  'left side only': async () => (await tab('layers')) && (await click('#sheet-body [data-act="side"][data-v="L"]')),
+  'switch the bones off': async () => (await tab('layers')) && (await click('#sheet-body [data-act="group-toggle"][data-id="bone"]')),
+  'spread the parts out': async () => (await tab('tools')) && (await slide('explode', 50)),
+  'X-ray on': async () => (await tab('tools')) && (await click('#sheet-body [data-act="xray"][aria-checked="false"]')),
 };
+const noLeave = {}; // interrupts that could not be done, with how often
 
 // Buttons that only make sense while their mode is on.
 const MODE_ONLY = ['motion-side', 'motion-play', 'motion-t', 'motion-focus', 'motion-exit', 'ex-side', 'ex-exit', 'ex-focus', 'quiz-opt', 'quiz-next', 'quiz-skip', 'quiz-pick', 'quiz-flip', 'quiz-know', 'quiz-exit', 'tour-step', 'tour-end'];
@@ -115,11 +123,15 @@ function pressSome(n) {
   return names;
 }
 
+// One saved view for the "load a saved view" interrupt: the starting picture.
+await tab('tools'); await click('#sheet-body [data-act="save-view"]');
+
 let combos = 0, bad = 0, skipped = [];
 const seen = new Set();
 for (const [mode, enter] of Object.entries(MODES)) {
   if (only && !mode.includes(only)) continue;
   for (const [leave, doLeave] of Object.entries(LEAVE)) {
+    if (onlyLeave && !onlyLeave.split(',').some((w) => leave.includes(w))) continue;
     // A clean start: out of any mode, everything shown, nothing selected.
     await click('#mode-exit'); await click('[data-act="showall"]'); await click('#peel [data-peel="1"]'); await page.fill('#q', '').catch(() => {});
     errors = [];
@@ -131,7 +143,7 @@ for (const [mode, enter] of Object.entries(MODES)) {
     }
     await wait(250);
     const entered = errors.slice();
-    await doLeave();
+    if (!(await doLeave())) noLeave[leave] = (noLeave[leave] || 0) + 1;
     // No mode is on (no exit button, no mode bar) but the open panel still shows a mode's own buttons: a stale panel.
     const stale = await page.evaluate((acts) => {
       const hid = (id) => { const el = document.querySelector(id); return !el || el.hidden; };
@@ -156,5 +168,6 @@ const alive = await page.evaluate(() => !!(window.__bd && window.__bd.app.parts.
 await browser.close();
 server.close();
 if (skipped.length) console.log(`could not enter: ${skipped.join(', ')}`);
+for (const [k, n] of Object.entries(noLeave)) console.log(`interrupt "${k}" could not be done ${n} time(s)`);
 console.log(`${combos} combinations (${device}, ${lang}${effect ? ', ' + effect + ' on' : ''}), ${bad} with errors, ${seen.size} different error(s)${alive ? '' : ', app gone'}`);
 process.exit(bad || skipped.length || !alive ? 1 : 0);
