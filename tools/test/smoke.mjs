@@ -484,6 +484,39 @@ try {
     check('rarely used buttons work (screenshot, help, about, whole muscle, note, layer-list eye, clear recent)',
       r.shot > 100 && r.help && r.about && r.family === '2>4' && r.noteListed && r.noteKept === 'smoke note' && /^([1-9]\d*)>0>\1$/.test(r.eye) && r.recent === 'true>0', JSON.stringify(r));
   }
+  // After a quiz, a "review the ones you missed" chip opens that structure and the quiz is over.
+  {
+    const tap = async (sel) => { const ok = await p.evaluate((q) => { const el = document.querySelector(q); if (!el) return false; el.click(); return true; }, sel); await p.waitForTimeout(250); return ok; };
+    await p.evaluate(() => { const b = document.querySelector('[data-tab="quiz"]'); if (b.getAttribute('aria-pressed') !== 'true' || document.querySelector('#sheet').hidden) b.click(); }); await p.waitForTimeout(300);
+    await tap('[data-act="quiz-set"][data-k="kind"][data-v="name"]'); await tap('[data-act="quiz-set"][data-k="n"][data-v="5"]'); await tap('[data-act="quiz-start"]'); await p.waitForTimeout(500);
+    for (let i = 0; i < 12 && (await p.evaluate(() => !!document.querySelector('#sheet-body .quiz-bar'))); i++) {
+      // answer wrongly on purpose: any choice that is not the lit structure's own name
+      await p.evaluate(() => { const o = [...document.querySelectorAll('#sheet-body [data-act="quiz-pick"]:not([disabled])')]; if (o.length) o[o.length - 1].click(); }); await p.waitForTimeout(300);
+      await tap('#sheet-body [data-act="quiz-next"]');
+    }
+    const chips = await p.evaluate(() => document.querySelectorAll('#sheet-body [data-act="quiz-review"]').length);
+    const first = await p.evaluate(() => document.querySelector('#sheet-body [data-act="quiz-review"]')?.textContent || '');
+    await tap('#sheet-body [data-act="quiz-review"]'); await p.waitForTimeout(700);
+    const rv = await p.evaluate(() => ({ sel: __bd.app.state.selection.size, inMode: !document.querySelector('#mode-exit').hidden, card: document.querySelector('#sheet-body .info h3')?.textContent || '' }));
+    check('quiz: a review chip opens the missed structure', chips > 0 && rv.sel > 0 && !rv.inMode && rv.card.includes(first), `${chips} missed; "${first}" -> card "${rv.card}", ${rv.sel} selected`);
+    await p.evaluate(() => { const b = document.querySelector('[data-tab="quiz"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(200);
+    await tap('[data-act="quiz-set"][data-k="n"][data-v="10"]');
+    await tap('[data-act="showall"]');
+  }
+  // Section plane: "see the other side" flips the picture, a second press brings the first picture back.
+  {
+    const crypto = await import('node:crypto');
+    const shotOf = async () => { await p.waitForTimeout(1200); return crypto.createHash('md5').update(await p.locator('#gl').screenshot()).digest('hex').slice(0, 8); };
+    await p.evaluate(() => { const b = __bd; b.resetView(); Object.assign(b.app.state.clip, { on: true, axis: 'x', pos: 0.5, flip: false }); b.refresh(); });
+    await p.evaluate(() => { const b = document.querySelector('[data-tab="tools"]'); if (b.getAttribute('aria-pressed') !== 'true' || document.querySelector('#sheet').hidden) b.click(); });
+    await p.waitForTimeout(1500);
+    const a1 = await shotOf();
+    await p.evaluate(() => document.querySelector('#sheet-body [data-act="clip-flip"]').click()); const b1 = await shotOf();
+    const flipped = await p.evaluate(() => __bd.app.state.clip.flip);
+    await p.evaluate(() => document.querySelector('#sheet-body [data-act="clip-flip"]').click()); const c1 = await shotOf();
+    check('section plane: flip shows the other side and back', flipped && a1 !== b1 && a1 === c1, `${a1} -> ${b1} -> ${c1}`);
+    await p.click('[data-act="showall"]'); await p.waitForTimeout(400);
+  }
   check('no errors on desktop', !p.errors.length, p.errors.slice(0, 3).join(' | '));
 
   // a link to one exercise opens it directly
