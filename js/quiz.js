@@ -4,7 +4,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { app, refresh, focusParts, frameBox, boxOfParts, viewDir, setExtraLabels, text } from './core.js';
 import { landmarkPoint, landmarkViewDir } from './attach.js';
-import { SYS, NERVES, MOTIONS, MUSCLE_TOURS } from './catalog.js';
+import { SYS, NERVES, MOTIONS, MUSCLE_TOURS, ROOT_FACTS } from './catalog.js';
 import { t, L, keyName, keyAlt, getLang } from './i18n.js';
 
 const ASK = new THREE.Color('#ffd23f');
@@ -29,7 +29,7 @@ const KINDS = [
   { id: 'name', name: ['看圖選名字', 'Name it'] }, { id: 'find', name: ['在模型上找', 'Find it'] },
   { id: 'nerve', name: ['神經支配', 'Nerve'] }, { id: 'action', name: ['負責動作', 'Action'] }, { id: 'mix', name: ['混合', 'Mixed'] },
   { id: 'card', name: ['翻面字卡', 'Flashcards'] }, { id: 'landmark', name: ['骨頭標記', 'Landmarks'] }, { id: 'spot', name: ['點出標記', 'Tap the landmark'] },
-  { id: 'attach', name: ['附著在這裡', 'Attached here'] }, { id: 'palp', name: ['摸摸看是誰', 'Feel and guess'] },
+  { id: 'attach', name: ['附著在這裡', 'Attached here'] }, { id: 'palp', name: ['摸摸看是誰', 'Feel and guess'] }, { id: 'root', name: ['神經根', 'Roots'] },
 ];
 // Palpable bony landmarks (data/landmarks.json), loaded when that kind is chosen.
 let landmarks = null, landmarksLoading = false;
@@ -38,6 +38,12 @@ const LM_KINDS = ['landmark', 'spot', 'attach'];
 // asked through the first key of the item).
 const PALP_ITEMS = MUSCLE_TOURS.flatMap((d) => d.items.map(([zh, en, keys]) => ({ name: [zh, en], keys, tour: d.id })));
 const palpItem = (key) => PALP_ITEMS.find((it) => it.keys[0] === key);
+// "Roots": the ten key movements of the spinal cord injury examination, each
+// asked through its first key muscle (the diaphragm levels are left out: C3 and
+// C4 share it).
+const ROOT_ITEMS = Object.entries(ROOT_FACTS).filter(([, f]) => f.move && f.keys?.length && f.keys[0] !== 'diaphragm').map(([root, f]) => ({ root, ...f }));
+const rootItem = (key) => ROOT_ITEMS.find((it) => it.keys[0] === key);
+const NO_SCOPE = ['palp', 'root']; // kinds with their own question list
 const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // Hide the muscle's own names in its "how to feel it" sentence.
 function maskNames(textIn, item) {
@@ -81,6 +87,7 @@ const canAsk = {
   landmark: (p) => p.sys === 'bone' && !!landmarks?.[p.key]?.length,
   spot: (p) => p.sys === 'bone' && !!landmarks?.[p.key]?.length,
   palp: (p) => !!palpItem(p.key) && !!text(p.key).p,
+  root: (p) => !!rootItem(p.key),
   attach: (p) => p.sys === 'bone' && !!landmarks?.[p.key]?.some((x) => softAt(x).length),
 };
 
@@ -99,7 +106,7 @@ export function createQuiz(api) {
     const missed = api.store.get('quizMissed', {});
     const keys = new Map();
     for (const p of app.parts) {
-      if (LM_KINDS.includes(cfg.kind) || cfg.kind === 'palp' ? (cfg.scope === 'missed' && !(p.key in missed)) : !sc.test(p, missed)) continue;
+      if (LM_KINDS.includes(cfg.kind) || NO_SCOPE.includes(cfg.kind) ? (cfg.scope === 'missed' && !(p.key in missed)) : !sc.test(p, missed)) continue;
       if (canAsk[cfg.kind] && !canAsk[cfg.kind](p)) continue;
       if (ar.regions && !ar.regions.includes(p.region)) continue;
       if (!keys.has(p.key) || p.side === 'R') keys.set(p.key, p);
@@ -170,6 +177,15 @@ export function createQuiz(api) {
       q.lm = x;
       q.pt = landmarkPoint(target, x.attach, x.near);
     }
+    if (kind === 'root') {
+      // A key movement with its muscles lit: which root does it test? Wrong
+      // options come first from the same limb.
+      const item = rootItem(target.key), limb = (r) => r[0] === 'C' || r[0] === 'T';
+      const others = ROOT_ITEMS.filter((it) => it !== item);
+      const near = shuffle(others.filter((it) => limb(it.root) === limb(item.root))), far = shuffle(others.filter((it) => limb(it.root) !== limb(item.root)));
+      q.item = item; q.right = [item.root];
+      q.opts = shuffle([item, ...near.concat(far).slice(0, 3)]).map((it) => ({ id: it.root }));
+    }
     if (kind === 'palp') {
       // The masked "how to feel it" sentence; pick the muscle. Wrong options
       // come first from the same muscle tour (same body area).
@@ -224,6 +240,10 @@ export function createQuiz(api) {
         return hard ? { visible: true, opacity: 1, pickable: !q.answered && p.sys === 'bone' } : { visible: false };
       }
       if (q.kind === 'spot') return p === tg ? { visible: true, opacity: 1, pickable: !q.answered } : p.sys === 'skin' ? { visible: false } : { visible: p.sys === 'bone' || p.sys === 'joint' || p.sys === 'muscle', opacity: p.sys === 'muscle' ? 0.06 : 0.25, pickable: false };
+      if (q.kind === 'root') {
+        if (q.item.keys.includes(p.key) && p.side !== 'L') return { visible: true, opacity: 1, tint: q.answered ? GOOD : ASK, pickable: false };
+        return p.sys === 'skin' ? { visible: false } : { visible: p.sys === 'bone' || p.sys === 'joint' || p.sys === 'muscle', opacity: p.sys === 'muscle' ? 0.1 : 0.35, pickable: false };
+      }
       if (q.kind === 'palp') {
         if (q.answered && q.item.keys.includes(p.key) && p.side !== 'L') return { visible: true, opacity: 1, tint: GOOD, pickable: false };
         return p.sys === 'skin' ? { visible: false } : { visible: p.sys === 'bone' || p.sys === 'joint' || p.sys === 'muscle', opacity: p.sys === 'muscle' ? 0.12 : 0.3, pickable: false };
@@ -294,6 +314,7 @@ export function createQuiz(api) {
         <div class="h3">${t('怎麼考')}</div>${seg('kind', KINDS, cfg.kind).replace('class="seg"', 'class="seg seg-3"')}
         <div class="h3">${t('幾題')}</div>${seg('n', [5, 10, 20].map((n) => ({ id: n, name: [n + ' 題', String(n)] })), cfg.n)}
         ${LM_KINDS.includes(cfg.kind) ? `<p class="hint">${t('骨頭標記測驗只考骨頭（「考什麼」只看「答錯過的」）。')}</p>` : ''}
+        ${cfg.kind === 'root' ? `<p class="hint">${t('考檢查神經根常用的 10 個代表動作（上肢 5 個、下肢 5 個；「考什麼」只看「答錯過的」）。')}</p>` : ''}
         ${cfg.kind === 'palp' ? `<p class="hint">${t('只考有「怎麼摸到它」說明的肌肉（「考什麼」只看「答錯過的」）。')}</p>` : ''}
         <p class="hint" style="margin-top:10px">${t('這個範圍共有 {n} 個構造', { n: pool().length })}${best !== undefined ? '　·　' + t('你的最高紀錄 {n} 分', { n: best }) : ''}</p>
         <div class="cta"><button class="btn primary wide" data-act="quiz-start">${t('開始測驗')}</button></div>`;
@@ -326,6 +347,14 @@ export function createQuiz(api) {
       return `${head}<div class="quiz-q">${t('請在骨頭上點出：{name}', { name: esc(L([q.lm.zh, q.lm.en])) })}<small>${esc(tg.name)}　·　${t('可以轉動、放大模型來找')}</small></div>
         ${q.answered ? `<p class="hint" style="margin-top:8px">${esc(q.lm.how[getLang()] || q.lm.how.zh)}</p><div class="cta"><div class="feedback ${q.correct ? 'good' : 'bad'}">${esc(verdict)}</div><button class="btn primary wide" data-act="quiz-next">${st.i + 1 >= st.order.length ? t('看成績') : t('下一題')}</button></div>`
           : `<button class="btn wide" data-act="quiz-skip">${t('不知道，看答案')}</button>`}`;
+    }
+    if (q.kind === 'root') {
+      const f = q.item, verdict = q.correct ? t('答對了！') : t('答案是「{name}」', { name: f.root });
+      return `${head}<div class="quiz-q">${t('這個動作主要檢查哪一節神經根？')}<small>${esc(L(f.move))}　·　${esc(f.keys.map((k) => keyName(k)).join(t('、')))}</small></div>
+        <div class="grid2">${q.opts.map((o) => {
+          const cls = q.answered ? (q.right.includes(o.id) ? 'right' : o.id === q.picked ? 'wrong' : '') : '';
+          return `<button class="choice ${cls}" data-act="quiz-opt" data-id="${o.id}" ${q.answered ? 'disabled' : ''}><b>${o.id}</b></button>`;
+        }).join('')}</div>${q.answered ? `<p class="hint" style="margin-top:8px">${esc(f.root)}${t('：')}${t('皮膚感覺點')} ${esc(L(f.skin))}${f.reflex ? (getLang() === 'en' ? '; ' : '；') + t('反射') + ' ' + esc(L(f.reflex)) : ''}</p><div class="cta"><div class="feedback ${q.correct ? 'good' : 'bad'}">${esc(verdict)}</div><button class="btn primary wide" data-act="quiz-next">${st.i + 1 >= st.order.length ? t('看成績') : t('下一題')}</button></div>` : ''}`;
     }
     if (q.kind === 'palp') {
       const verdict = q.correct ? t('答對了！') : t('答案是「{name}」', { name: L(q.item.name) });

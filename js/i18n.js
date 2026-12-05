@@ -174,6 +174,12 @@ const EN = {
   // training exercises
   '訓練動作': 'Exercises',
   '骨頭標記': 'Bony landmark',
+  '神經根小卡': 'Root cards',
+  '點一節神經根，看它的皮膚感覺點、代表動作和反射': 'Pick a spinal root to see its skin point, key movement and reflex',
+  '測驗：神經根': 'Quiz: roots',
+  '看代表動作，選出它檢查的是哪一節': 'See a key movement and pick the root it tests',
+  '這個動作主要檢查哪一節神經根？': 'Which spinal root does this movement mainly test?',
+  '考檢查神經根常用的 10 個代表動作（上肢 5 個、下肢 5 個；「考什麼」只看「答錯過的」）。': 'Asks the 10 key movements used to test the spinal roots (5 in the arm, 5 in the leg; of "What", only "My misses" changes it).',
   '皮膚感覺點': 'Skin point',
   '{root} 感覺點': '{root} skin point',
   '模型上的黃點是感覺點的大概位置。': 'The yellow dot on the model is roughly where the skin point is.',

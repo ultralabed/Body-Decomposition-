@@ -242,6 +242,15 @@ try {
   await p.click('[data-act="quiz-opt"]'); await p.waitForTimeout(300);
   const pqa = await p.evaluate(() => ({ verdict: document.querySelector('.feedback')?.textContent || '', right: document.querySelectorAll('.choice.right').length }));
   check('quiz: feel and guess the muscle', pq.opts === 4 && pq.how.length > 30 && pqa.verdict && pqa.right === 1, `${pq.how.slice(0, 60)}… → ${pqa.verdict}`);
+  // quiz: which root does this key movement test
+  if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
+  if ((await p.getAttribute('[data-tab="quiz"]', 'aria-pressed')) !== 'true') { await p.click('[data-tab="quiz"]'); await p.waitForTimeout(200); }
+  await p.click('[data-act="quiz-set"][data-k="kind"][data-v="root"]'); await p.waitForTimeout(300);
+  await p.click('[data-act="quiz-start"]'); await p.waitForTimeout(900);
+  const rq = await p.evaluate(() => ({ q: document.querySelector('.quiz-q')?.innerText.replace(/\n+/g, ' | ') || '', opts: [...document.querySelectorAll('[data-act="quiz-opt"]')].map((x) => x.textContent).join(' '), lit: window.__bd.app.parts.filter((x) => x.shown && x.mesh.material.emissive.getHex() !== 0).length }));
+  await p.click('[data-act="quiz-opt"]'); await p.waitForTimeout(300);
+  const rqa = await p.evaluate(() => ({ verdict: document.querySelector('.feedback')?.textContent || '', hint: [...document.querySelectorAll('#sheet-body p.hint')].map((x) => x.textContent).find((x) => /Skin point/.test(x)) || '' }));
+  check('quiz: which root a key movement tests', /Which spinal root/.test(rq.q) && rq.opts.split(' ').length === 4 && rq.lit > 0 && rqa.verdict && rqa.hint, `${rq.q.slice(0, 80)} [${rq.opts}] → ${rqa.verdict}; ${rqa.hint.slice(0, 50)}`);
   // quiz: which muscle attaches at this landmark
   if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
   if ((await p.getAttribute('[data-tab="quiz"]', 'aria-pressed')) !== 'true') { await p.click('[data-tab="quiz"]'); await p.waitForTimeout(200); }

@@ -1449,6 +1449,8 @@ langBtn.addEventListener('click', () => changeLang(getLang() === 'en' ? 'zh' : '
 
 // "What's new" in Tools: each row takes you to the feature.
 const NEW_THINGS = [
+  ['rootcard', '神經根小卡', '點一節神經根，看它的皮膚感覺點、代表動作和反射'],
+  ['root', '測驗：神經根', '看代表動作，選出它檢查的是哪一節'],
   ['mtour', '肌肉觸診導覽', '一塊一塊亮起來，告訴你怎麼摸到它（8 個部位）'],
   ['ltour', '骨頭標記觸診導覽', '一個一個摸骨頭上的標記（11 個部位）'],
   ['palp', '測驗：摸摸看是誰', '看「怎麼摸到它」的說明，猜是哪塊肌肉'],
@@ -1463,7 +1465,9 @@ const actions = {
       openTab('regions');
       const head = [...sheetBody.querySelectorAll('.h3')].find((h) => (id === 'mtour' ? /肌肉觸診|Muscle palpation/ : /觸診導覽：一個|Palpation tours/).test(h.textContent));
       head?.scrollIntoView({ block: 'start' });
-    } else if (id === 'palp' || id === 'attach') {
+    } else if (id === 'rootcard') {
+      groupView = 'root'; openTab('groups');
+    } else if (id === 'palp' || id === 'attach' || id === 'root') {
       openTab('quiz');
       sheetBody.querySelector(`[data-act="quiz-set"][data-k="kind"][data-v="${id}"]`)?.click();
     } else if (id === 'feel') {
