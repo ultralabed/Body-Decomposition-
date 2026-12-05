@@ -236,29 +236,31 @@ export const NERVES = [
 // What each spinal root is tested by at the bedside: the key sensory point and
 // key muscle follow the international standard for classifying spinal cord
 // injury (ISNCSCI); reflexes are the usual textbook levels. `keys` are model
-// keys of the key muscles (shown as chips).
+// keys of the key muscles (shown as chips). `at` is where the skin point is
+// marked on the model: [structure key, optional regex on one of its landmarks'
+// English names]; without a landmark the dot sits at the structure's centre.
 export const ROOT_FACTS = {
-  C2: { skin: ['後腦勺（枕外隆凸旁邊）', 'Back of the head, beside the external occipital protuberance'] },
-  C3: { skin: ['鎖骨上窩', 'Supraclavicular fossa'], move: ['和 C4、C5 一起管橫膈（呼吸）', 'With C4 and C5 it supplies the diaphragm (breathing)'], keys: ['diaphragm'] },
-  C4: { skin: ['肩鎖關節上方（肩膀頂端）', 'Over the acromioclavicular joint (top of the shoulder)'], move: ['橫膈的主要來源（C3–C5）', 'Main supply of the diaphragm (C3–C5)'], keys: ['diaphragm'] },
-  C5: { skin: ['手肘前面的外側（上臂外側）', 'Outer side of the front of the elbow (lateral arm)'], move: ['彎手肘', 'Bending the elbow'], keys: ['long head of biceps brachii', 'short head of biceps brachii', 'brachialis'], reflex: ['肱二頭肌反射（C5–C6）', 'Biceps reflex (C5–C6)'] },
-  C6: { skin: ['拇指', 'Thumb'], move: ['手腕往手背翹', 'Extending the wrist'], keys: ['extensor carpi radialis longus', 'extensor carpi radialis brevis'], reflex: ['肱橈肌反射（C5–C6）', 'Brachioradialis reflex (C5–C6)'] },
-  C7: { skin: ['中指', 'Middle finger'], move: ['伸直手肘', 'Straightening the elbow'], keys: ['long head of triceps brachii', 'lateral head of triceps brachii', 'medial head of triceps brachii'], reflex: ['肱三頭肌反射（C7–C8）', 'Triceps reflex (C7–C8)'] },
-  C8: { skin: ['小指', 'Little finger'], move: ['彎手指（中指的指尖）', 'Bending the fingers (tip of the middle finger)'], keys: ['flexor digitorum profundus'] },
-  T1: { skin: ['手肘前面的內側', 'Inner side of the front of the elbow'], move: ['小指往外張開', 'Spreading the little finger'], keys: ['abductor digiti minimi of hand'] },
-  T2: { skin: ['腋窩頂端', 'Apex of the armpit'] },
-  T4: { skin: ['乳頭高度', 'Nipple level'] },
-  T6: { skin: ['劍突高度', 'Level of the xiphoid process'] },
+  C2: { at: ['occipital bone', 'external occipital protuberance'], skin: ['後腦勺（枕外隆凸旁邊）', 'Back of the head, beside the external occipital protuberance'] },
+  C3: { at: ['first rib', 'supraclavicular'], skin: ['鎖骨上窩', 'Supraclavicular fossa'], move: ['和 C4、C5 一起管橫膈（呼吸）', 'With C4 and C5 it supplies the diaphragm (breathing)'], keys: ['diaphragm'] },
+  C4: { at: ['clavicle', 'acromial end'], skin: ['肩鎖關節上方（肩膀頂端）', 'Over the acromioclavicular joint (top of the shoulder)'], move: ['橫膈的主要來源（C3–C5）', 'Main supply of the diaphragm (C3–C5)'], keys: ['diaphragm'] },
+  C5: { at: ['humerus', 'lateral epicondyle'], skin: ['手肘前面的外側（上臂外側）', 'Outer side of the front of the elbow (lateral arm)'], move: ['彎手肘', 'Bending the elbow'], keys: ['long head of biceps brachii', 'short head of biceps brachii', 'brachialis'], reflex: ['肱二頭肌反射（C5–C6）', 'Biceps reflex (C5–C6)'] },
+  C6: { at: ['proximal phalanx of thumb'], skin: ['拇指', 'Thumb'], move: ['手腕往手背翹', 'Extending the wrist'], keys: ['extensor carpi radialis longus', 'extensor carpi radialis brevis'], reflex: ['肱橈肌反射（C5–C6）', 'Brachioradialis reflex (C5–C6)'] },
+  C7: { at: ['proximal phalanx of middle finger'], skin: ['中指', 'Middle finger'], move: ['伸直手肘', 'Straightening the elbow'], keys: ['long head of triceps brachii', 'lateral head of triceps brachii', 'medial head of triceps brachii'], reflex: ['肱三頭肌反射（C7–C8）', 'Triceps reflex (C7–C8)'] },
+  C8: { at: ['proximal phalanx of little finger'], skin: ['小指', 'Little finger'], move: ['彎手指（中指的指尖）', 'Bending the fingers (tip of the middle finger)'], keys: ['flexor digitorum profundus'] },
+  T1: { at: ['humerus', 'medial epicondyle'], skin: ['手肘前面的內側', 'Inner side of the front of the elbow'], move: ['小指往外張開', 'Spreading the little finger'], keys: ['abductor digiti minimi of hand'] },
+  T2: { at: ['second rib', 'axilla'], skin: ['腋窩頂端', 'Apex of the armpit'] },
+  T4: { at: ['body of sternum', 'anterior surface'], skin: ['乳頭高度', 'Nipple level'] },
+  T6: { at: ['xiphoid process', 'xiphoid'], skin: ['劍突高度', 'Level of the xiphoid process'] },
   T10: { skin: ['肚臍高度', 'Level of the navel'] },
-  T12: { skin: ['腹股溝韌帶中點', 'Midpoint of the inguinal ligament'] },
+  T12: { at: ['inguinal ligament'], skin: ['腹股溝韌帶中點', 'Midpoint of the inguinal ligament'] },
   L1: { skin: ['大腿最上面的前側（腹股溝下方）', 'Top of the front of the thigh, just below the groin'] },
-  L2: { skin: ['大腿前面中段', 'Middle of the front of the thigh'], move: ['抬大腿（屈髖）', 'Lifting the thigh (hip flexion)'], keys: ['psoas major', 'iliacus'] },
-  L3: { skin: ['膝蓋內側（股骨內髁）', 'Inner side of the knee (medial femoral condyle)'], move: ['伸直膝蓋', 'Straightening the knee'], keys: ['rectus femoris', 'vastus lateralis', 'vastus medialis', 'vastus intermedius'], reflex: ['膝反射（L3–L4）', 'Knee jerk (L3–L4)'] },
-  L4: { skin: ['內踝', 'Medial malleolus'], move: ['腳掌往上勾', 'Pulling the foot up (ankle dorsiflexion)'], keys: ['tibialis anterior'], reflex: ['膝反射（L3–L4）', 'Knee jerk (L3–L4)'] },
-  L5: { skin: ['腳背（第三蹠趾關節處）', 'Top of the foot at the third toe joint'], move: ['大腳趾往上翹', 'Lifting the big toe'], keys: ['extensor hallucis longus'] },
-  S1: { skin: ['腳跟外側', 'Outer side of the heel'], move: ['踮腳尖', 'Rising onto the toes (ankle plantarflexion)'], keys: ['medial head of gastrocnemius', 'lateral head of gastrocnemius', 'soleus'], reflex: ['跟腱反射（S1–S2）', 'Ankle jerk (S1–S2)'] },
+  L2: { at: ['rectus femoris'], skin: ['大腿前面中段', 'Middle of the front of the thigh'], move: ['抬大腿（屈髖）', 'Lifting the thigh (hip flexion)'], keys: ['psoas major', 'iliacus'] },
+  L3: { at: ['femur', 'medial epicondyle'], skin: ['膝蓋內側（股骨內髁）', 'Inner side of the knee (medial femoral condyle)'], move: ['伸直膝蓋', 'Straightening the knee'], keys: ['rectus femoris', 'vastus lateralis', 'vastus medialis', 'vastus intermedius'], reflex: ['膝反射（L3–L4）', 'Knee jerk (L3–L4)'] },
+  L4: { at: ['tibia', 'medial malleolus'], skin: ['內踝', 'Medial malleolus'], move: ['腳掌往上勾', 'Pulling the foot up (ankle dorsiflexion)'], keys: ['tibialis anterior'], reflex: ['膝反射（L3–L4）', 'Knee jerk (L3–L4)'] },
+  L5: { at: ['proximal phalanx of third toe'], skin: ['腳背（第三蹠趾關節處）', 'Top of the foot at the third toe joint'], move: ['大腳趾往上翹', 'Lifting the big toe'], keys: ['extensor hallucis longus'] },
+  S1: { at: ['calcaneus', 'lateral surface'], skin: ['腳跟外側', 'Outer side of the heel'], move: ['踮腳尖', 'Rising onto the toes (ankle plantarflexion)'], keys: ['medial head of gastrocnemius', 'lateral head of gastrocnemius', 'soleus'], reflex: ['跟腱反射（S1–S2）', 'Ankle jerk (S1–S2)'] },
   S2: { skin: ['膝窩正中', 'Middle of the back of the knee'], move: ['和 S3、S4 一起管膀胱、直腸和骨盆底', 'With S3 and S4 it supplies the bladder, rectum and pelvic floor'] },
-  S3: { skin: ['坐骨粗隆（臀部下緣）', 'Over the ischial tuberosity (lower buttock)'], move: ['和 S2、S4 一起管膀胱、直腸和骨盆底', 'With S2 and S4 it supplies the bladder, rectum and pelvic floor'] },
+  S3: { at: ['hip bone', 'ischial tuberosity'], skin: ['坐骨粗隆（臀部下緣）', 'Over the ischial tuberosity (lower buttock)'], move: ['和 S2、S4 一起管膀胱、直腸和骨盆底', 'With S2 and S4 it supplies the bladder, rectum and pelvic floor'] },
   S4: { skin: ['肛門周圍', 'Around the anus'], move: ['和 S2、S3 一起管膀胱、直腸和骨盆底', 'With S2 and S3 it supplies the bladder, rectum and pelvic floor'] },
   S5: { skin: ['肛門周圍', 'Around the anus'] },
 };

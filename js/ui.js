@@ -639,14 +639,22 @@ const nerveById = (id) => NERVES.flatMap((c) => c.items).find((n) => n.id === id
 // The bedside facts for the chosen root: key skin point, key movement and
 // its muscles, reflex (ROOT_FACTS in catalog.js).
 let activeRoot = null;
+function rootSkinMark(r) {
+  const at = ROOT_FACTS[r]?.at; if (!at) return null;
+  const part = tourBone(at[0]); if (!part) return null;
+  const x = at[1] && landmarks?.[at[0]]?.find((l) => new RegExp(at[1], 'i').test(l.en));
+  const pt = x && attach.landmarkPoint(part, x.attach, x.near);
+  return { part, at: pt?.at, text: t('{root} 感覺點', { root: r }), cls: 'lm' };
+}
 function rootCardHtml() {
+  loadLandmarks();
   const f = activeRoot && ROOT_FACTS[activeRoot];
   if (!activeRoot) return '';
   const row = (label, v) => (v ? `<dt>${label}</dt><dd>${esc(L(v))}</dd>` : '');
   return `<div class="note root-card" style="margin-bottom:10px"><b>${activeRoot}</b>
     ${f ? `<dl class="facts" style="margin:6px 0 0">${row(t('皮膚感覺點'), f.skin)}${row(t('代表動作'), f.move)}${row(t('反射'), f.reflex)}</dl>
       ${f.keys?.length ? `<div class="chips" style="margin-top:6px">${f.keys.filter((k) => app.byKey.has(k)).map((k) => `<button class="chip" data-act="tree-go" data-key="${esc(k)}">${esc(keyName(k))}</button>`).join('')}</div>` : ''}
-      <p class="fine" style="margin:6px 0 0">${t('皮膚感覺點和代表動作依脊髓損傷國際分類標準（ISNCSCI）整理，是檢查這一節最常用的位置。')}</p>`
+      <p class="fine" style="margin:6px 0 0">${t('皮膚感覺點和代表動作依脊髓損傷國際分類標準（ISNCSCI）整理，是檢查這一節最常用的位置。')}${f.at ? ' ' + t('模型上的黃點是感覺點的大概位置。') : ''}</p>`
     : `<p class="fine" style="margin:6px 0 0">${t('這一節沒有常用的單一檢查點；亮起來的是說明文字裡寫到這一節的肌肉。')}</p>`}</div>`;
 }
 function groupsHtml() {
@@ -1548,6 +1556,9 @@ const actions = {
     const parts = rootParts(el.dataset.id);
     activeRoot = el.dataset.id;
     spotlight(parts);
+    // A yellow dot roughly where this root's skin point is (cleared with the selection).
+    const mark = rootSkinMark(activeRoot);
+    if (mark && parts.length) { core.setExtraLabels([mark]); shownLandmark = { key: 'root', i: -1, bone: parts[0].id }; }
     if (tab === 'groups' && groupView === 'root') { render(); sheetBody.scrollTop = 0; }
     toast(t('{name}：亮起來的就是（共 {n} 條）', { name: el.dataset.id, n: countKeys(parts) }));
   },

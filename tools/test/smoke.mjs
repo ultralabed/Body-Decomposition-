@@ -222,7 +222,8 @@ try {
   await p.click('[data-act="gview"][data-v="root"]'); await p.waitForTimeout(300);
   await p.evaluate(() => document.querySelector('[data-act="root"][data-id="L4"]')?.click()); await p.waitForTimeout(600);
   const rootCard = await p.evaluate(() => document.querySelector('.root-card')?.innerText.replace(/\n+/g, ' | ') || '');
-  check('root card shows skin point, key movement and reflex', /L4/.test(rootCard) && /Medial malleolus/.test(rootCard) && /Knee jerk/.test(rootCard) && /Tibialis anterior/i.test(rootCard), rootCard.slice(0, 110));
+  const rootDot = await p.evaluate(() => [...document.querySelectorAll('.label3d[data-cls="lm"]')].filter((x) => !x.hidden).map((x) => x.textContent).join(','));
+  check('root card shows skin point, key movement and reflex', /L4/.test(rootCard) && /Medial malleolus/.test(rootCard) && /Knee jerk/.test(rootCard) && /Tibialis anterior/i.test(rootCard) && /L4 skin point/.test(rootDot), `${rootCard.slice(0, 90)}… dot "${rootDot}"`);
   await p.click('[data-act="gview"][data-v="func"]').catch(() => {});
   // Tools > What's new takes you to a feature
   if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }

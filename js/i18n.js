@@ -175,6 +175,8 @@ const EN = {
   '訓練動作': 'Exercises',
   '骨頭標記': 'Bony landmark',
   '皮膚感覺點': 'Skin point',
+  '{root} 感覺點': '{root} skin point',
+  '模型上的黃點是感覺點的大概位置。': 'The yellow dot on the model is roughly where the skin point is.',
   '代表動作': 'Key movement',
   '反射': 'Reflex',
   '皮膚感覺點和代表動作依脊髓損傷國際分類標準（ISNCSCI）整理，是檢查這一節最常用的位置。': 'Skin points and key movements follow the international standard for classifying spinal cord injury (ISNCSCI): the places most often used to test this level.',
