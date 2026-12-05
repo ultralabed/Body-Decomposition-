@@ -175,6 +175,7 @@ const EN = {
   '訓練動作': 'Exercises',
   '骨頭標記': 'Bony landmark',
   '群組': 'Group',
+  '部位@row': 'Region', '鏡頭已轉到：{name}': 'Camera turned to: {name}',
   '這個模型只有軀幹的大血管，沒有四肢的血管。': 'This model has only the large vessels of the trunk, not the arteries and veins of the limbs.',
   '這個模型沒有髕韌帶（髕腱）。': 'This model has no patellar ligament (patellar tendon).',
   '這個模型沒有這個構造。': 'This model does not have this structure.',

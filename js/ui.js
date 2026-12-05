@@ -355,6 +355,29 @@ const SEARCH_ALIASES = {
   'ulnar nerve': ['funny bone'],
   'articular disc of temporomandibular joint': ['tmj'],
   'lateral temporomandibular ligament': ['tmj'],
+  'colon, nsn': ['large intestine', 'intestine', 'bowel', '大腸'],
+  jejunum: ['small intestine', 'intestine', '小腸'],
+  ileum: ['small intestine', '小腸'],
+  'mitral valve': ['heart valve', '心臟瓣膜', '瓣膜'],
+  'tricuspid valve': ['heart valve', '心臟瓣膜', '瓣膜'],
+  'pulmonary valve': ['heart valve', '心臟瓣膜', '瓣膜'],
+  'set of nasal cartilages': ['nose', '鼻子'],
+  'hip bone': ['acetabulum', '髖臼', 'pelvic bone'],
+};
+// Everyday words for the quick jumps of the Regions tab (keyed by region id),
+// so 「手腕」, 「脖子」 or "lower back" turn the camera to that part of the body.
+const REGION_ALIASES = {
+  head: ['頭', '臉', 'face'],
+  neck: ['脖子', '頸', '頸椎'],
+  shoulder: ['肩', '肩部'],
+  elbow: ['肘', 'upper arm', '上臂', '手臂', 'arm'],
+  hand: ['wrist', 'hand', 'fingers', 'palm', '手腕', '手掌', '手', '手指', '虎口', '前臂', 'forearm'],
+  chest: ['胸', 'thorax'],
+  abdomen: ['肚子', '腹', 'belly', 'tummy', 'stomach area'],
+  back: ['背', '腰', '下背', '腰部', 'lower back', 'low back', 'upper back', 'spine', '脊椎'],
+  hip: ['hip', 'pelvis', '骨盆', '髖', '髖關節'],
+  knee: ['膝', '膝關節', 'thigh', '大腿'],
+  ankle: ['ankle', 'foot', 'toes', 'arch', '腳踝', '腳', '腳掌', '腳趾', '足弓', '足部', '小腿'],
 };
 // Everyday names for the muscle groups of the Groups tab (keyed by the group's
 // English name), so "quads", "calf" or 「腹肌」 find the whole group.
@@ -408,6 +431,7 @@ function recentRow(entry) {
 }
 
 const mgRow = (e) => `<button class="res" data-mg="${e.c}:${e.i}"><i class="dot dot-group"></i><span><b>${esc(L(e.it.name))}</b><small>${esc(e.it.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('群組')}</span></button>`;
+const rgRow = (e) => `<button class="res" data-rg="${e.r.id}"><i class="dot dot-group dot-region"></i><span><b>${esc(L(e.r.name))}</b><small>${esc(e.r.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('部位@row')}</span></button>`;
 const lmRow = (e) => `<button class="res" data-lm="${esc(e.bone)}" data-i="${e.i}"><i class="dot" style="background:#ffd60a"></i><span><b>${esc(L([e.x.zh, e.x.en]))}</b><small>${esc(keyName(e.bone))}</small></span><span class="tag">${t('骨頭標記')}</span></button>`;
 function setupSearch() {
   const input = $('#q'), results = $('#results'), clear = $('#q-clear');
@@ -456,11 +480,22 @@ function setupSearch() {
       else if (zh.includes(q) || (q.length >= 3 && en.includes(q))) s = 2;
       if (s >= 0) scored.push([s + 0.1, { mg: true, c, i, it, en }]);
     }));
+    // Quick jumps of the Regions tab (「手腕」, "lower back"): a row turns the
+    // camera to that part of the body.
+    for (const r of REGIONS) {
+      if (!r.regions) continue;
+      const zh = searchNorm(r.name[0]), en = searchNorm(r.name[1]), alias = REGION_ALIASES[r.id] || [];
+      let s = -1;
+      if (zh === q || en === q || alias.includes(q)) s = 0;
+      else if (zh.startsWith(q) || (q.length >= 3 && (en.startsWith(q) || alias.some((a) => a.startsWith(q))))) s = 1;
+      else if (zh.includes(q) || (q.length >= 3 && en.includes(q))) s = 2;
+      if (s >= 0) scored.push([s + 0.2, { rg: true, r, en }]);
+    }
     scored.sort((a, b) => a[0] - b[0] || a[1].en.length - b[1].en.length);
     results.hidden = false;
     const absent = scored.length ? null : NOT_IN_MODEL.find(([re]) => re.test(q));
     results.innerHTML = scored.length
-      ? scored.slice(0, 40).map(([, e]) => (e.lm ? lmRow(e) : e.mg ? mgRow(e) : resRow(e))).join('')
+      ? scored.slice(0, 40).map(([, e]) => (e.lm ? lmRow(e) : e.mg ? mgRow(e) : e.rg ? rgRow(e) : resRow(e))).join('')
       : `<div class="res-empty">${absent ? `<b>${t(absent[1])}</b><br>` : ''}${t('找不到，換個字試試（例如「二頭」或 biceps）')}</div>`;
   };
   input.addEventListener('input', run);
@@ -482,6 +517,12 @@ function setupSearch() {
       results.hidden = true; input.value = ''; clear.hidden = true; input.blur();
       const [c, i] = b.dataset.mg.split(':');
       actions.mgroup({ dataset: { c, i } });
+      return;
+    }
+    if (b.dataset.rg) {
+      results.hidden = true; input.value = ''; clear.hidden = true; input.blur();
+      goRegion(b.dataset.rg);
+      toast(t('鏡頭已轉到：{name}', { name: L(REGIONS.find((r) => r.id === b.dataset.rg).name) }));
       return;
     }
     if (b.dataset.ex || b.dataset.st) {

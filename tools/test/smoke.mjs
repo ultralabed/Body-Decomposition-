@@ -379,6 +379,15 @@ try {
   check('search finds muscle groups and everyday names', sQuads.group && /Quadriceps/.test(sQuads.name) && sKnee.name === 'Patella' && /limbs/.test(sArt.empty) && sCuff.group && cuffLit === 4,
     `quads → ${sQuads.name}; kneecap → ${sKnee.name}; femoral artery → "${sArt.empty.slice(0, 40)}…"; rotator cuff lights ${cuffLit}`);
   await p.click('[data-act="show-all"]').catch(() => {}); await p.waitForTimeout(300);
+  // ... and a part of the body by its everyday name: the row turns the camera there
+  const camAt = () => p.evaluate(() => window.__bd.app.camera.position.toArray().map((v) => v.toFixed(2)).join(','));
+  const camBefore = await camAt();
+  await p.fill('#q', 'wrist'); await p.waitForTimeout(350);
+  const sWrist = await p.evaluate(() => { const r = document.querySelector('#results .res'); return { region: r?.dataset.rg || '', name: r?.querySelector('b')?.textContent || '' }; });
+  await p.click('#results .res[data-rg]').catch(() => {}); await p.waitForTimeout(1500);
+  const camAfter = await camAt();
+  check('search finds a body region and turns the camera to it', sWrist.region === 'hand' && camAfter !== camBefore, `wrist → ${sWrist.name} (${sWrist.region}); camera ${camBefore} → ${camAfter}`);
+  await p.evaluate(() => document.querySelector('[data-act="reset"]')?.click()); await p.waitForTimeout(900);
   // a muscle's card lists the landmarks it attaches to; a chip marks one
   await p.evaluate(() => { const b = window.__bd; b.select([b.app.parts.find((x) => x.key === 'sartorius').id]); });
   await p.evaluate(() => document.querySelector('#selbar [data-act="info"]')?.click());
