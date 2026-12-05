@@ -195,7 +195,7 @@
     "a": "Draws the medial end of the eyebrow downward, producing transverse wrinkles over the root of the nose",
     "n": "Temporal and buccal branches of the facial nerve (CN VII)",
     "b": "Angular artery of the facial artery",
-    "c": ""
+    "c": "With corrugator supercilii it produces the lines between the eyebrows (glabellar lines), a common site for botulinum toxin injection; ask the patient to wrinkle the nose when testing the facial nerve."
   },
   "pronator quadratus": {
     "kid": "A square muscle deep down just above your wrist that helps you turn your palm over to face down.",
@@ -294,7 +294,7 @@
     "a": "Ipsilateral lateral flexion of the head; stabilises the atlanto-occipital joint",
     "n": "Anterior rami of C1–C2",
     "b": "Vertebral artery; occipital artery",
-    "c": ""
+    "c": "Small and deep, between the transverse process of the atlas and the skull base; it cannot be felt from the surface and mainly steadies the atlanto-occipital joint. The internal jugular vein lies immediately in front of it."
   },
   "rectus capitis posterior major": {
     "kid": "A little muscle under the back of your head that helps you tip your head back and can also turn your head to the same side.",
@@ -348,7 +348,7 @@
     "a": "Draws the angle of the mouth laterally (smiling, grinning)",
     "n": "Buccal branch of the facial nerve (CN VII)",
     "b": "Facial artery",
-    "c": ""
+    "c": "Highly variable and often absent; it pulls the corner of the mouth sideways without lifting it, giving a grin rather than a true smile. In tetanus, spasm of the facial muscles produces the fixed grin called risus sardonicus."
   },
   "sartorius": {
     "kid": "The longest muscle in your whole body, running slantwise across your thigh, that helps you sit cross-legged and cross one leg over the other.",

@@ -254,7 +254,8 @@ try {
     const bone = b.app.parts.find((x) => x.sys === 'bone' && x.mesh.visible && x.mesh.material.opacity === 1);
     if (!bone) return [];
     const a = bone.mesh.geometry.attributes.position.array, out = [], v = new THREE.Vector3();
-    for (let i = 0; i < a.length && out.length < 40; i += 3 * 97) { v.set(a[i], a[i + 1], a[i + 2]).add(bone.mesh.position); const s = b.toScreen(v); if (s && s.x > 0 && s.y > 0 && s.x < innerWidth && s.y < innerHeight) out.push(s); }
+    const step = 3 * Math.max(1, Math.floor(a.length / 3 / 60)); // about 60 samples, also on a small bone
+    for (let i = 0; i < a.length && out.length < 60; i += step) { v.set(a[i], a[i + 1], a[i + 2]).add(bone.mesh.position); const s = b.toScreen(v); if (s && s.x > 0 && s.y > 0 && s.x < innerWidth && s.y < innerHeight) out.push(s); }
     return out;
   });
   let sa = { verdict: '', marks: 0 };
