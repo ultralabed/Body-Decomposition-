@@ -660,6 +660,21 @@ try {
     check('a second link in the same tab is applied without a reload', same && /Deadlift/.test(second.title) && third.title && third.title !== second.title && third.sel > 0 && !picture.exit && picture.side === 'L' && picture.hidden === 0,
       `exercise → "${second.title}" | stretch → "${third.title}" (${third.sel} selected) | picture link → side ${picture.side}, ${picture.hidden} hidden, mode ${picture.exit ? 'still on' : 'ended'} | page reloaded: ${!same}`);
   }
+  // Share pressed while a joint movement or an exercise runs gives a link to that item, and the link opens it.
+  {
+    await lp.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (u) => { window.__url = u; } }, configurable: true }); });
+    const shareNow = async () => { await lp.evaluate(() => { window.__url = ''; document.querySelector('[data-tab="tools"]').click(); }); await lp.waitForTimeout(300); await lp.evaluate(() => document.querySelector('#sheet-body [data-act="share"]')?.click()); await lp.waitForTimeout(300); return lp.evaluate(() => window.__url); };
+    const state = () => lp.evaluate(() => ({ exit: document.querySelector('#modebar')?.textContent.trim() || '', on: !document.querySelector('#mode-exit').hidden || !document.querySelector('#modebar').hidden }));
+    await lp.evaluate(() => { location.hash = '#mo=sh-flex&lang=en'; }); await lp.waitForTimeout(1500);
+    const moOn = await state();
+    const moUrl = await shareNow();
+    await lp.evaluate(() => { location.hash = '#ex=bridge&lang=en'; }); await lp.waitForTimeout(1500);
+    const exUrl = await shareNow();
+    await lp.evaluate((u) => { location.hash = '#g=011111000&c=0,1,4,0,0.9,0&lang=en'; return new Promise((r) => setTimeout(() => { location.hash = new URL(u).hash; r(); }, 900)); }, moUrl); await lp.waitForTimeout(1500);
+    const again = await state();
+    check('share during a joint movement or an exercise links to that item', /[#&]mo=sh-flex/.test(moUrl) && /[#&]ex=bridge/.test(exUrl) && moOn.on && /Shoulder flexion/.test(moOn.exit) && again.on && /Shoulder flexion/.test(again.exit),
+      `movement link …${moUrl.split('#')[1]} | exercise link …${exUrl.split('#')[1]} | opened: "${moOn.exit.replace(/\s+/g, ' ').slice(0, 40)}", opened again from the shared link: "${again.exit.replace(/\s+/g, ' ').slice(0, 40)}"`);
+  }
   check('no errors on the link page', !lp.errors?.length, (lp.errors || []).slice(0, 3).join(' | '));
   await lp.close();
 

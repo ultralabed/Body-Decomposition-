@@ -1575,6 +1575,9 @@ function applyParts(text) {
   list.forEach((p, i) => { const v = (raw.charCodeAt(i >> 2) >> ((i & 3) * 2)) & 3; p.user = v === HIDDEN ? HIDDEN : v === GHOST ? GHOST : NORMAL; });
 }
 function shareLink() {
+  // While an exercise or a joint movement is running, the picture is that item.
+  if (mode === 'exercise' && activeExercise) return itemLink('ex', activeExercise.id);
+  if (mode === 'motion' && activeMotion) return itemLink('mo', activeMotion.id);
   const s = app.state, c = core.cameraState();
   const q = new URLSearchParams({
     g: GROUPS.map((x) => (s.groups[x.id].on ? 1 : 0)).join(''),
@@ -1608,6 +1611,10 @@ export function applyHash() {
   const q = new URLSearchParams(location.hash.slice(1));
   if (q.get('ex') && exerciseById(q.get('ex'))) { actions.exercise({ dataset: { id: q.get('ex') } }); return true; }
   if (q.get('st') && STRETCHES.some((x) => x.id === q.get('st'))) { actions['sheet-open-stretch']({ dataset: { id: q.get('st') } }); return true; }
+  for (const cat of q.get('mo') ? MOTIONS : []) {
+    const m = cat.items.find((x) => x.id === q.get('mo'));
+    if (m) { motionView = 'joint'; startMotion(m, cat.both); openTab('motions'); return true; }
+  }
   const g = q.get('g'), c = q.get('c'), s = q.get('s');
   if (g && g.length === GROUPS.length) GROUPS.forEach((x, i) => { app.state.groups[x.id].on = g[i] === '1'; });
   // Bring the selected parts into view first (an older link says nothing more),
@@ -1738,11 +1745,11 @@ function applyLangToPage() {
   updateSelbar();
   core.requestRender();
 }
-async function changeLang(l) {
+async function changeLang(l, save = true) {
   if (l === getLang()) return;
   try { await core.loadText(l); } catch { toast(l === 'en' ? 'Could not load the English text. Check your connection.' : '中文說明載入失敗，請檢查網路。'); return; }
   setLang(l);
-  store.set('lang', l);
+  if (save) store.set('lang', l);
   applyLangToPage();
 }
 langBtn.addEventListener('click', () => changeLang(getLang() === 'en' ? 'zh' : 'en'));
@@ -2106,9 +2113,9 @@ export function initUI() {
   window.addEventListener('hashchange', async () => {
     if (!app.ready) return;
     const q = new URLSearchParams(location.hash.slice(1));
-    const item = q.get('ex') || q.get('st');
+    const item = q.get('ex') || q.get('st') || q.get('mo');
     if (!item && !q.get('g') && !q.get('c')) return;
-    if (['en', 'zh'].includes(q.get('lang'))) await changeLang(q.get('lang'));
+    if (['en', 'zh'].includes(q.get('lang'))) await changeLang(q.get('lang'), false); // as at start-up: the link's language, the saved choice untouched
     if (!item) {
       // A picture link says only what differs from a fresh start.
       setMode('normal'); core.showAll(); clearEffects(); core.select([]); regionOnly = false;
