@@ -418,6 +418,19 @@ function nameScore(q, zh, en, alias = []) {
   if (q.length >= 4 && tight(en).includes(tight(q))) return 3;
   return -1;
 }
+// Words for the app's own features: [panel, view inside it or '', words].
+// "quiz", 「觸診」 or "x-ray" open the panel that holds them.
+const PANEL_WORDS = [
+  ['layers', '', ['圖層', 'layers', 'layer', 'peel', '剝皮']],
+  ['regions', '', ['部位', 'regions', 'tour', 'tours', '導覽', '觸診', '觸診導覽', 'palpation', 'palpate', 'landmarks', 'bony landmarks', '骨頭標記']],
+  ['groups', 'func', ['肌群', 'groups', 'muscle groups']],
+  ['groups', 'nerve', ['神經支配', 'innervation', 'nerve supply', 'nerves']],
+  ['groups', 'root', ['神經根', 'nerve roots', 'roots', 'myotome', 'myotomes', 'dermatome', 'dermatomes', '肌節', '皮節']],
+  ['motions', 'joint', ['關節動作', 'joint movements', 'movements', 'motion', 'range of motion', 'rom', '活動度']],
+  ['motions', 'exercise', ['訓練', '訓練動作', '運動', 'exercises', 'exercise', 'workout', 'training']],
+  ['quiz', '', ['測驗', 'quiz', 'test', 'flashcards', 'flashcard', '考試', '練習', '閃卡', '字卡']],
+  ['tools', '', ['工具', 'tools', 'x-ray', 'xray', 'x 光', 'x光', '透視', 'section', 'section plane', '切面', 'exploded view', 'explode', '分解圖', 'share', '分享', 'screenshot', 'snapshot', '截圖', 'notes', '筆記', 'help', '使用說明', 'settings', '設定', 'saved views', '存畫面', 'print', '列印']],
+];
 // What people look for that this model does not have: said plainly instead of
 // only "nothing found".
 const NOT_IN_MODEL = [
@@ -456,6 +469,9 @@ const mgRow = (e) => `<button class="res" data-mg="${e.c}:${e.i}"><i class="dot 
 const rgRow = (e) => `<button class="res" data-rg="${e.r.id}"><i class="dot dot-group dot-region"></i><span><b>${esc(L(e.r.name))}</b><small>${esc(e.r.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('部位@row')}</span></button>`;
 const moRow = (e) => `<button class="res" data-mo="${e.c}:${e.i}"><i class="dot" style="background:var(--accent)"></i><span><b>${esc(L(e.m.name))}</b><small>${esc(e.m.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('關節動作@row')}</span></button>`;
 const rootRow = (e) => `<button class="res" data-root="${e.id}"><i class="dot" style="background:#ffd60a"></i><span><b>${e.id}</b><small>${t('這個神經根支配的肌肉')}</small></span><span class="tag">${t('神經根')}</span></button>`;
+const PANEL_NAME = { layers: '圖層', regions: '部位', groups: '肌群', motions: '動作@tab', quiz: '測驗', tools: '工具' };
+const VIEW_NAME = { func: '功能肌群', nerve: '依神經', root: '依神經根', joint: '關節動作', exercise: '訓練動作' };
+const panelRow = (e) => `<button class="res" data-panel="${e.tab}" data-view="${e.view}"><i class="dot dot-group dot-region" style="box-shadow:inset 0 0 0 3px var(--dim)"></i><span><b>${t(PANEL_NAME[e.tab])}${e.view ? ' · ' + t(VIEW_NAME[e.view]) : ''}</b><small>${t('打開這個面板')}</small></span><span class="tag">${t('面板')}</span></button>`;
 const lmRow = (e) => `<button class="res" data-lm="${esc(e.bone)}" data-i="${e.i}"><i class="dot" style="background:#ffd60a"></i><span><b>${esc(L([e.x.zh, e.x.en]))}</b><small>${esc(keyName(e.bone))}</small></span><span class="tag">${t('骨頭標記')}</span></button>`;
 function setupSearch() {
   const input = $('#q'), results = $('#results'), clear = $('#q-clear');
@@ -533,6 +549,12 @@ function setupSearch() {
     }));
     const rootQ = /^([ctls]\d{1,2})(\s*(nerve\s+)?(root|myotome|dermatome|神經根|肌節|皮節))?$/.exec(q);
     if (rootQ && ROOTS.includes(rootQ[1].toUpperCase())) scored.push([-0.1, { row: rootRow({ id: rootQ[1].toUpperCase() }), en: '' }]);
+    // The app's own panels ("quiz", 「觸診」, "x-ray"), after everything else that fits as well.
+    const minLen = /[^\x00-\x7f]/.test(q) ? 2 : 3;
+    for (const [tabName, view, words] of PANEL_WORDS) {
+      const s = words.includes(q) ? 0 : q.length >= minLen && words.some((w) => w.startsWith(q)) ? 1 : -1;
+      if (s >= 0) scored.push([s + 0.4, { row: panelRow({ tab: tabName, view }), en: '' }]);
+    }
     scored.sort((a, b) => a[0] - b[0] || a[1].en.length - b[1].en.length);
     results.hidden = false;
     const absent = scored.length ? null : NOT_IN_MODEL.find(([re]) => re.test(q));
@@ -565,6 +587,14 @@ function setupSearch() {
       results.hidden = true; input.value = ''; clear.hidden = true; input.blur();
       goRegion(b.dataset.rg);
       toast(t('鏡頭已轉到：{name}', { name: L(REGIONS.find((r) => r.id === b.dataset.rg).name) }));
+      return;
+    }
+    if (b.dataset.panel) {
+      results.hidden = true; input.value = ''; clear.hidden = true; input.blur();
+      const v = b.dataset.view;
+      if (b.dataset.panel === 'groups' && v) groupView = v;
+      if (b.dataset.panel === 'motions' && v) motionView = v;
+      openTab(b.dataset.panel);
       return;
     }
     if (b.dataset.mo || b.dataset.root) {

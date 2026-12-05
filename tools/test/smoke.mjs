@@ -396,6 +396,11 @@ try {
   await p.fill('#q', 'dorsiflexion'); await p.waitForTimeout(350); await p.click('#results .res[data-mo]').catch(() => {}); await p.waitForTimeout(900);
   const moOn = await p.evaluate(() => ({ exit: !document.querySelector('#mode-exit').hidden, h: document.querySelector('#sheet-body h3')?.textContent || '' }));
   await p.evaluate(() => document.querySelector('#mode-exit')?.click()); await p.waitForTimeout(300);
+  // ... and the app's own panels by what they hold
+  const rowMyo = await firstRow('myotome');
+  await p.click('#results .res[data-panel]').catch(() => {}); await p.waitForTimeout(500);
+  const myoOpen = await p.evaluate(() => ({ title: document.querySelector('#sheet-title').textContent, roots: document.querySelectorAll('#sheet-body [data-act="root"]').length }));
+  check('search opens a panel by a feature word', /^panel:Groups/.test(rowMyo) && myoOpen.title === 'Groups' && myoOpen.roots > 20, `myotome → ${rowMyo}; panel "${myoOpen.title}" with ${myoOpen.roots} root buttons`);
   check('search finds exercises, stretches, joint movements and spinal roots',
     rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),
     `${rowSquat}; ${rowPush}; ${rowAbd}; ${rowC5}; ${rowPiri} → card ${piriCard}; movement "${moOn.h}" on: ${moOn.exit}`);
