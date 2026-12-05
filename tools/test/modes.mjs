@@ -6,7 +6,7 @@
 // the mode has ended.
 //
 //   node tools/test/modes.mjs --progress       # desktop; slow in headless Chromium (10 minutes or more)
-//   node tools/test/modes.mjs --device phone
+//   node tools/test/modes.mjs --device phone       # or landscape: a phone held sideways
 //   node tools/test/modes.mjs --only motion    # modes whose name contains this
 //   node tools/test/modes.mjs --leave saved,X-ray   # interrupts whose name contains one of these
 //   node tools/test/modes.mjs --effect clip    # with X-ray (xray), the section plane (clip) or the exploded view (explode) on first
@@ -37,8 +37,9 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}/index.html`;
 
 const browser = await chromium.launch();
-const ctx = await browser.newContext(device === 'phone'
-  ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }
+const touch = device !== 'desktop'; // phone, or landscape: a phone held sideways (844 x 390)
+const ctx = await browser.newContext(touch
+  ? { viewport: device === 'landscape' ? { width: 844, height: 390 } : { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }
   : { viewport: { width: 960, height: 600 }, deviceScaleFactor: 1 });
 const page = await ctx.newPage();
 let errors = [];
@@ -85,7 +86,7 @@ const EFFECTS = {
   explode: async () => (await tab('tools')) && (await slide('explode', 60)),
 };
 if (effect && !EFFECTS[effect]) { console.log(`unknown effect "${effect}": use xray, clip or explode`); process.exit(2); }
-const canvasTap = async () => { const s = page.viewportSize(); const x = s.width * 0.5, y = s.height * 0.4; if (device === 'phone') await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); await wait(300); return true; };
+const canvasTap = async () => { const s = page.viewportSize(); const x = s.width * 0.5, y = s.height * 0.4; if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); await wait(300); return true; };
 const LEAVE = {
   'peel: bones': () => click('#peel [data-peel="4"]'),
   'Reset view': () => click('[data-act="reset"]'), 'Show all': () => click('[data-act="showall"]'), 'Undo': () => click('[data-act="undo"]'),

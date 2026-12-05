@@ -6,6 +6,7 @@
 //   node tools/test/monkey.mjs --seed 7        # one run with this seed (to repeat a failure)
 //   node tools/test/monkey.mjs --steps 1000 --device phone --lang zh
 //   node tools/test/monkey.mjs --device landscape   # a phone held sideways, 844 x 390 (not in the default run)
+//   node tools/test/monkey.mjs --device landscape --size 932x430   # another touch screen size
 //   node tools/test/monkey.mjs --seed 7 --log --kinds   # print every step, and which kinds of button were pressed
 //
 // 500 steps on one device take about 1.5 to 3 minutes: give a run enough time.
@@ -26,6 +27,7 @@ const oneSeed = arg('seed', null);
 const SEEDS = oneSeed != null ? [+oneSeed] : [1, 2, 3];
 const DEVICES = arg('device', null) ? [arg('device')] : ['desktop', 'phone'];
 const LANG = arg('lang', null);
+const SIZE = arg('size', null) ? (([width, height]) => ({ width, height }))(arg('size').split('x').map(Number)) : null; // for the touch devices
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
@@ -87,7 +89,7 @@ for (const device of DEVICES) for (const seed of SEEDS) {
   const lang = LANG || (seed % 2 ? 'en' : 'zh');
   const touch = device !== 'desktop';
   const ctx = await browser.newContext(touch
-    ? { viewport: device === 'landscape' ? { width: 844, height: 390 } : { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }
+    ? { viewport: SIZE || (device === 'landscape' ? { width: 844, height: 390 } : { width: 390, height: 844 }), deviceScaleFactor: 1, isMobile: true, hasTouch: true }
     : { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const errors = [], log = [];

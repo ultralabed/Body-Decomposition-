@@ -102,9 +102,9 @@ sw.js                 offline cache
 node tools/test/smoke.mjs          # end-to-end check in headless Chromium (needs Playwright)
 node tools/test/perf.mjs           # draw calls, triangles and frame time for a few views
 node tools/test/a11y.mjs           # unnamed buttons, text contrast (both themes) and keyboard reach
-node tools/test/monkey.mjs         # presses random controls (repeatable by seed) and reports script errors; --device landscape for a phone held sideways
+node tools/test/monkey.mjs         # presses random controls (repeatable by seed) and reports script errors; --device landscape for a phone held sideways, --size 932x430 for another size
 node tools/test/framing.mjs        # after a search row lights something: is it in sight, or behind a panel or bar? (desktop, phone, small phone, phone held sideways)
-node tools/test/modes.mjs          # enters every mode, interrupts it 34 ways (eleven of them search rows), presses what is left; reports script errors
+node tools/test/modes.mjs          # enters every mode, interrupts it 34 ways (eleven of them search rows), presses what is left; reports script errors; --device phone or landscape
 ```
 
 Work notes, the to-do list and the rules for contributors are in [ROADMAP.md](ROADMAP.md).
