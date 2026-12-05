@@ -1672,6 +1672,7 @@ langBtn.addEventListener('click', () => changeLang(getLang() === 'en' ? 'zh' : '
 
 // "What's new" in Tools: each row takes you to the feature.
 const NEW_THINGS = [
+  ['searchall', '搜尋找得到更多東西', '訓練動作、伸展、身體部位、肌群、神經根都可以搜：點搜尋框看範例'],
   ['rootcard', '神經根小卡', '點一節神經根，看它的皮膚感覺點、代表動作和反射'],
   ['root', '測驗：神經根', '看代表動作，選出它檢查的是哪一節'],
   ['mtour', '肌肉觸診導覽', '一塊一塊亮起來，告訴你怎麼摸到它（8 個部位）'],
@@ -1698,6 +1699,8 @@ const actions = {
     } else if (id === 'feel') {
       spotlightKey('sartorius'); infoView = 'about'; openTab('info');
       setTimeout(() => [...sheetBody.querySelectorAll('dl.facts dt')].pop()?.scrollIntoView({ block: 'center' }), 50);
+    } else if (id === 'searchall') {
+      closeSheet(); const q = $('#q'); q.value = ''; q.focus(); // the empty box shows the example words
     } else if (id === 'search') {
       closeSheet(); const q = $('#q'); q.value = getLang() === 'en' ? 'ASIS' : '髂前上棘'; q.focus(); q.dispatchEvent(new Event('input'));
     }

@@ -211,6 +211,7 @@ const EN = {
   '說明卡：怎麼摸到它': 'Info card: how to feel it',
   '123 塊肌肉的說明卡多了觸診方法（例：縫匠肌）': 'The cards of 123 muscles say how to feel them (for example sartorius)',
   '搜尋骨頭標記': 'Search for bony landmarks',
+  '搜尋找得到更多東西': 'Search finds much more', '訓練動作、伸展、身體部位、肌群、神經根都可以搜：點搜尋框看範例': 'Exercises, stretches, parts of the body, muscle groups and spinal roots: tap the search box for examples',
   '在搜尋框打「髂前上棘」或 ASIS': 'Type ASIS or 髂前上棘 in the search box',
   '這樣摸到的是哪一塊肌肉？': 'Which muscle do you feel this way?',
   '只考有「怎麼摸到它」說明的肌肉（「考什麼」只看「答錯過的」）。': 'Asks only about muscles with a "How to feel it" note (of "What", only "My misses" changes it).',

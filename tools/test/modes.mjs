@@ -58,6 +58,7 @@ const click = async (sel, nth = 0) => { const ok = await page.evaluate(([s, n]) 
 const tab = async (name) => { const ok = await page.evaluate((n) => { const b = document.querySelector(`[data-tab="${n}"]`); if (!b) return false; if (b.getAttribute('aria-pressed') !== 'true' || document.querySelector('#sheet').hidden) b.click(); return true; }, name); await wait(); return ok; };
 const card = async (q) => (await search(q)) && (await click('#selbar [data-act="info"]')); // open the card on its facts (a phone does not open it by itself)
 const search = async (q) => { await page.fill('#q', q); await wait(350); const ok = await click('#results .res[data-key]'); await wait(500); return ok; };
+const searchRow = async (q, kind) => { await page.fill('#q', q); await wait(350); const ok = await click(`#results .res[data-${kind}]`); await wait(500); return ok; };
 const quiz = (kind) => async () => (await tab('quiz')) && (await click(`[data-act="quiz-set"][data-k="kind"][data-v="${kind}"]`)) && (await click('[data-act="quiz-start"]'));
 
 const MODES = {
@@ -91,6 +92,12 @@ const LEAVE = {
   'Escape': async () => { await page.keyboard.press('Escape'); await wait(); return true; },
   'tab Layers': () => tab('layers'), 'tab Movements': () => tab('motions'), 'tab Quiz': () => tab('quiz'), 'same tab again (closes it)': () => click('#tabs [aria-pressed="true"]'),
   'search a muscle': () => search('deltoid'), 'tap the model': canvasTap,
+  // The other kinds of search row: each one starts or opens something else.
+  'search: group row': () => searchRow('hamstrings', 'mg'), 'search: region row': () => searchRow('wrist', 'rg'),
+  'search: exercise row': () => searchRow('deadlift', 'ex'), 'search: stretch row': () => searchRow('hamstring stretch', 'st'),
+  'search: movement row': () => searchRow('hip abduction', 'mo'), 'search: root row': () => searchRow('l4', 'root'),
+  'search: panel row': () => searchRow('myotome', 'panel'), 'search: landmark row': () => searchRow('asis', 'lm'),
+  'search: example word': async () => { await page.fill('#q', ''); await page.evaluate(() => document.querySelector('#q').focus()); await wait(250); return click('#results [data-try]', 2); },
   'exit button': () => click('#mode-exit'), 'close the panel': () => click('#sheet-close'), 'language': () => click('#lang-btn'),
   // Things that change the picture while the mode is on.
   'load a saved view': async () => (await tab('tools')) && (await click('#sheet-body [data-act="load-view"]')),
