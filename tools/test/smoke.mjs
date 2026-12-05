@@ -633,6 +633,8 @@ try {
 
   // a link to one exercise opens it directly
   const lp = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  lp.errors = [];
+  lp.on('pageerror', (e) => lp.errors.push('pageerror: ' + e.message));
   await lp.addInitScript(() => { try { localStorage.setItem('bd.seenHelp', 'true'); } catch { /* ignore */ } });
   await lp.goto(`${base}?lang=en#ex=squat`);
   await lp.waitForFunction('window.__bd && window.__bd.app.ready', null, { timeout: 120000 });
@@ -645,6 +647,20 @@ try {
   await lp.evaluate(() => document.querySelector('#sheet-body [data-act="video"]')?.click()); await lp.waitForTimeout(400);
   const player = await lp.evaluate(() => document.querySelector('#sheet-body iframe')?.src || '');
   check('exercise video opens inline', rows > 0 && /youtube(-nocookie)?\.com\/embed\//.test(player), `${rows} videos, ${player.slice(0, 70)}`);
+  // A second link in the same tab changes only the part after "#" (no reload): it is applied all the same.
+  {
+    const look = () => lp.evaluate(() => { const a = __bd.app; return { title: document.querySelector('#sheet-body .info h3')?.textContent || '', exit: !document.querySelector('#mode-exit').hidden, side: a.state.side, hidden: a.parts.filter((x) => x.user === 2).length, lang: document.documentElement.lang, sel: a.state.selection.size }; });
+    await lp.evaluate(() => { window.__same = true; location.hash = '#ex=deadlift&lang=en'; }); await lp.waitForTimeout(1200);
+    const second = await look();
+    await lp.evaluate(() => { location.hash = '#st=upper-trap&lang=en'; }); await lp.waitForTimeout(1200);
+    const third = await look();
+    await lp.evaluate(() => { for (const x of __bd.app.byKey.get('femur')) x.user = 2; __bd.refresh(); location.hash = '#g=011111000&c=0,1,4,0,0.9,0&side=L&lang=en'; }); await lp.waitForTimeout(1200);
+    const picture = await look();
+    const same = await lp.evaluate(() => window.__same === true);
+    check('a second link in the same tab is applied without a reload', same && /Deadlift/.test(second.title) && third.title && third.title !== second.title && third.sel > 0 && !picture.exit && picture.side === 'L' && picture.hidden === 0,
+      `exercise → "${second.title}" | stretch → "${third.title}" (${third.sel} selected) | picture link → side ${picture.side}, ${picture.hidden} hidden, mode ${picture.exit ? 'still on' : 'ended'} | page reloaded: ${!same}`);
+  }
+  check('no errors on the link page', !lp.errors?.length, (lp.errors || []).slice(0, 3).join(' | '));
   await lp.close();
 
   // ---------- phone, Chinese: layout checks

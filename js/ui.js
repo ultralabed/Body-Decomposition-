@@ -2101,5 +2101,21 @@ export function initUI() {
     if (desktop.matches && !tab) openTab('layers');
     if (!store.get('seenHelp', false)) { showHelp(); store.set('seenHelp', true); }
   });
+  // A second link opened in the same tab, or in the installed app, changes only
+  // the part after "#": the page is not loaded again, so the link is applied here.
+  window.addEventListener('hashchange', async () => {
+    if (!app.ready) return;
+    const q = new URLSearchParams(location.hash.slice(1));
+    const item = q.get('ex') || q.get('st');
+    if (!item && !q.get('g') && !q.get('c')) return;
+    if (['en', 'zh'].includes(q.get('lang'))) await changeLang(q.get('lang'));
+    if (!item) {
+      // A picture link says only what differs from a fresh start.
+      setMode('normal'); core.showAll(); clearEffects(); core.select([]); regionOnly = false;
+      for (const g of GROUPS) app.state.groups[g.id].op = 1;
+    }
+    applyHash();
+    render();
+  });
   syncLayout();
 }
