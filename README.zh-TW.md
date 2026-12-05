@@ -100,6 +100,7 @@ node tools/test/smoke.mjs          # 用無頭瀏覽器自動檢查主要功能�
 node tools/test/perf.mjs           # 量幾種畫面的繪製次數、三角形數和每格時間
 node tools/test/a11y.mjs           # 無障礙檢查：沒有名稱的按鈕、文字對比（深淺兩種主題）、鍵盤能不能走到
 node tools/test/monkey.mjs         # 亂按測試：隨機按畫面上的按鈕（用種子可以重現），回報程式錯誤
+node tools/test/framing.mjs        # 鏡頭測試：搜尋後亮起來的構造看得到嗎，還是被面板或選取條擋住？（桌機、手機、小手機）
 node tools/test/modes.mjs          # 進入每一種模式，用 34 種方式打斷（其中 11 種是搜尋結果列），再按剩下的按鈕，回報程式錯誤
 ```
 
