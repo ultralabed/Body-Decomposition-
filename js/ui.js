@@ -1116,12 +1116,12 @@ function startExercise(ex) {
 }
 const exerciseById = (id) => EXERCISES.find((x) => x.id === id);
 
-// ---- home-exercise sheet: exercises and stretches collected for a patient
+// ---- home-exercise sheet: exercises, stretches and massage zones collected for a patient
 const sheetItems = () => store.get('homeSheet', []);
 const inSheet = (type, id) => sheetItems().some((x) => x.type === type && x.id === id);
 function toggleSheet(type, id) {
   const list = sheetItems(), i = list.findIndex((x) => x.type === type && x.id === id);
-  if (i >= 0) list.splice(i, 1); else list.push({ type, id });
+  if (i >= 0) list.splice(i, 1); else list.push(type === 'mz' ? { type, id, who: massWho } : { type, id }); // a zone keeps the wording it was added with
   store.set('homeSheet', list);
   toast(i >= 0 ? t('已從居家運動單移除') : t('已加入居家運動單（在「工具」裡）'));
 }
@@ -1131,7 +1131,14 @@ async function sheetData() {
   const get = async (url) => { try { const r = await fetch(url); return r.ok ? r.json() : {}; } catch { return {}; } };
   const [g, st] = await Promise.all([guides || get('data/guides.json'), stretches || get('data/stretches.json')]);
   const lang = getLang();
-  return sheetItems().map(({ type, id }) => {
+  return sheetItems().map(({ type, id, who }) => {
+    if (type === 'mz') {
+      const z = zoneById(id); if (!z) return null;
+      const partner = who === 'partner';
+      return { type, id, who: partner ? 'partner' : 'self', name: L(z.name), alt: z.name[lang === 'en' ? 0 : 1],
+        steps: [`${partner ? t('姿勢（別人幫忙）') : t('姿勢（自己按）')}${t('：')}${L(partner ? z.partner : z.self)}`, `${t('怎麼走')}${t('：')}${L(z.path)}`, `${t('按多久')}${t('：')}${zoneTimeText(z)}`],
+        notes: [L(z.avoid)], easier: '', harder: '' };
+    }
     const def = type === 'ex' ? exerciseById(id) : STRETCHES.find((x) => x.id === id);
     const d = (type === 'ex' ? g : st)[id];
     if (!def) return null;
@@ -1140,19 +1147,21 @@ async function sheetData() {
       easier: d?.easier?.[lang] || '', harder: d?.harder?.[lang] || '' };
   }).filter(Boolean);
 }
+const sheetKind = (type) => (type === 'ex' ? t('訓練') : type === 'mz' ? t('按摩槍') : t('伸展'));
+const sheetNoteLabel = (type) => (type === 'ex' ? t('常見錯誤') : type === 'mz' ? t('避開') : t('注意'));
 const siteLink = () => location.origin + location.pathname + `?lang=${getLang()}`;
 async function sheetText() {
   const items = await sheetData();
   const lines = [t('居家運動單'), new Date().toLocaleDateString(getLang() === 'en' ? 'en' : 'zh-TW'), ''];
   items.forEach((x, i) => {
-    const kind = x.type === 'ex' ? t('訓練') : t('伸展');
+    const kind = sheetKind(x.type);
     lines.push(`${i + 1}. ${x.name}${getLang() === 'en' ? ` (${kind})` : `（${kind}）`}`);
     x.steps.forEach((s, j) => lines.push(`   ${j + 1}) ${s}`));
-    if (x.notes.length) lines.push(`   ${x.type === 'ex' ? t('常見錯誤') : t('注意')}${t('：')}${x.notes.join(' ')}`);
+    if (x.notes.length) lines.push(`   ${sheetNoteLabel(x.type)}${t('：')}${x.notes.join(' ')}`);
     if (x.easier) lines.push(`   ${t('簡單版')}${t('：')}${x.easier}`);
     if (x.harder) lines.push(`   ${t('進階版')}${t('：')}${x.harder}`);
     // A link that opens straight on this item (not inside the card: its address is not the site's).
-    if (!window.claude) lines.push(`   ${t('看示範：{url}', { url: itemLink(x.type, x.id) })}`);
+    if (!window.claude) lines.push(`   ${t('看示範：{url}', { url: itemLink(x.type, x.id, x.who) })}`);
     lines.push('');
   });
   lines.push(t('動作示範與影片：{url}', { url: siteLink() }));
@@ -1164,9 +1173,9 @@ async function printSheet() {
   const box = $('#print-sheet');
   box.innerHTML = `<h1>${t('居家運動單')}</h1><p class="ps-date">${esc(new Date().toLocaleDateString(getLang() === 'en' ? 'en' : 'zh-TW'))}</p>` +
     items.map((x, i) => `<section><h2>${i + 1}. ${esc(x.name)} <small>${esc(x.alt)}</small></h2><ol>${x.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
-      ${x.notes.length ? `<p><b>${x.type === 'ex' ? t('常見錯誤') : t('注意')}${t('：')}</b>${x.notes.map(esc).join(' ')}</p>` : ''}
+      ${x.notes.length ? `<p><b>${sheetNoteLabel(x.type)}${t('：')}</b>${x.notes.map(esc).join(' ')}</p>` : ''}
       ${x.easier ? `<p><b>${t('簡單版')}${t('：')}</b>${esc(x.easier)}</p>` : ''}${x.harder ? `<p><b>${t('進階版')}${t('：')}</b>${esc(x.harder)}</p>` : ''}
-      <p class="ps-dose">${t('次數／組數：')}＿＿＿＿　${t('每天：')}＿＿＿＿</p></section>`).join('') +
+      <p class="ps-dose">${x.type === 'mz' ? `${t('一週幾天：')}＿＿＿＿` : `${t('次數／組數：')}＿＿＿＿　${t('每天：')}＿＿＿＿`}</p></section>`).join('') +
     `<p class="ps-foot">${esc(t('動作示範與影片：{url}', { url: siteLink() }))}<br>${esc(t('這是一般性的參考，請依照治療師給你的次數和強度做；有疼痛就停下來。'))}</p>`;
   window.print();
 }
@@ -1654,7 +1663,7 @@ function shareLink() {
 }
 // Link that opens one exercise or stretch directly (for a patient).
 // A joint movement shown on the left side says so; the right side is what a link opens by default.
-const itemLink = (type, id) => location.origin + location.pathname + '#' + new URLSearchParams({ [type]: id, ...(type === 'mo' && motionSide === 'L' && !motionBoth ? { side: 'L' } : {}), ...(type === 'mz' ? { who: massWho } : {}), lang: getLang() }).toString();
+const itemLink = (type, id, who) => location.origin + location.pathname + '#' + new URLSearchParams({ [type]: id, ...(type === 'mo' && motionSide === 'L' && !motionBoth ? { side: 'L' } : {}), ...(type === 'mz' ? { who: who || massWho } : {}), lang: getLang() }).toString();
 async function shareItem(type, id, name) {
   const url = itemLink(type, id);
   try {
@@ -1718,6 +1727,7 @@ const zoneParts = (ids) => [...new Set(ids.flatMap((id) => zoneById(id).keys))].
 const pickById = (id) => MASSAGE_PICKS.flatMap((g) => g.items).find((x) => x.id === id);
 const HEAD_NAME = { ball: '圓球頭@use', flat: '平頭@use', soft: '軟頭@use', small: '小圓頭@use' };
 const secText = (s) => (s % 60 ? t('{n} 秒', { n: s }) : t('{n} 分鐘', { n: s / 60 }));
+const zoneTimeText = (z) => t('每邊約 {time}（運動前暖身只要約 30 秒），用{head}。左右兩邊都要按。', { time: secText(z.sec), head: t(HEAD_NAME[z.head]) });
 const dayMinutes = (d) => Math.round(d.zones.reduce((n, id) => n + zoneById(id).sec, 0) * 2 / 60);
 // The ticks of the plan start again every Monday.
 function weekStart() { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
@@ -1788,12 +1798,13 @@ function zoneBody(z, next) {
     <ol class="steps">
       <li><b>${partner ? t('姿勢（別人幫忙）') : t('姿勢（自己按）')}</b>${t('：')}${esc(L(partner ? z.partner : z.self))}</li>
       <li><b>${t('怎麼走')}</b>${t('：')}${esc(L(z.path))}</li>
-      <li><b>${t('按多久')}</b>${t('：')}${t('每邊約 {time}（運動前暖身只要約 30 秒），用{head}。左右兩邊都要按。', { time: secText(z.sec), head: t(HEAD_NAME[z.head]) })}</li>
+      <li><b>${t('按多久')}</b>${t('：')}${zoneTimeText(z)}</li>
     </ol>
     <div class="note"><b>${t('避開')}　</b>${esc(L(z.avoid))}</div>
     <div class="ztimer"><button class="btn${zoneTimer?.id === z.id ? '' : ' primary'}" data-act="mz-timer" data-id="${z.id}">${zoneTimer?.id === z.id ? t('停止計時') : t('開始計時')}</button><span id="zone-timer" role="timer">${timerText(z)}</span></div>
     <div class="h3">${t('按完接著伸展')}</div>${stretchHtml(sts)}
     <div class="h3">${t('練這裡的動作（點一下看示範）')}</div>${exs.map((ex) => exerciseCard(ex)).join('')}
+    ${sheetBtn('mz', z.id).replace('margin:8px 0', 'margin:10px 0 0')}
     ${shareItemBtn('mz', z.id).replace('margin:0 0 8px', 'margin:6px 0 0')}
     ${next ? `<button class="btn wide" data-act="mz" data-id="${next.id}" style="margin-top:6px">${t('下一區：{name}', { name: esc(L(next.name)) })}</button>` : ''}
   </div>`;
@@ -1882,9 +1893,9 @@ function toolsHtml() {
     <input type="range" min="0" max="100" value="${Math.round(s.explode * 100)}" data-act="explode" aria-label="${t('分解程度')}">
 
     <div class="h3">${t('居家運動單')}（${sheetItems().length}）</div>
-    ${sheetItems().length ? sheetItems().map((x, i) => { const def = x.type === 'ex' ? exerciseById(x.id) : STRETCHES.find((s) => s.id === x.id); return def ? `<div class="saved"><button data-act="${x.type === 'ex' ? 'exercise' : 'sheet-open-stretch'}" data-id="${x.id}">${i + 1}. ${esc(L(def.name))}</button><button class="icon-btn" data-act="sheet-toggle" data-type="${x.type}" data-id="${x.id}" aria-label="${t('刪除')}">${icon('x')}</button></div>` : ''; }).join('')
+    ${sheetItems().length ? sheetItems().map((x, i) => { const def = x.type === 'ex' ? exerciseById(x.id) : x.type === 'mz' ? zoneById(x.id) : STRETCHES.find((s) => s.id === x.id); return def ? `<div class="saved"><button data-act="${x.type === 'ex' ? 'exercise' : x.type === 'mz' ? 'mz-go' : 'sheet-open-stretch'}" data-id="${x.id}"${x.type === 'mz' ? ` data-who="${x.who === 'partner' ? 'partner' : 'self'}"` : ''}>${i + 1}. ${x.type === 'mz' ? t('按摩槍') + t('：') : ''}${esc(L(def.name))}${x.type === 'mz' ? (x.who === 'partner' ? t('（別人幫忙）') : t('（自己按）')) : ''}</button><button class="icon-btn" data-act="sheet-toggle" data-type="${x.type}" data-id="${x.id}" aria-label="${t('刪除')}">${icon('x')}</button></div>` : ''; }).join('')
       + `<div class="grid2" style="margin-top:6px">${window.claude ? '' : `<button class="btn" data-act="sheet-print">${icon('help')}${t('列印')}</button>`}<button class="btn" data-act="sheet-copy">${icon('share')}${t('複製文字')}</button></div>`
-      : `<p class="hint">${t('在訓練動作或伸展的說明裡按「加入居家運動單」，就可以把它們整理成一張單子列印或複製給病人。')}</p>`}
+      : `<p class="hint">${t('在訓練動作、伸展或按摩區的說明裡按「加入居家運動單」，就可以把它們整理成一張單子列印或複製給病人。')}</p>`}
 
     <div class="h3">${t('儲存與分享')}</div>
     <div class="grid3">
@@ -2086,7 +2097,7 @@ const actions = {
   mwho: (el) => { massWho = el.dataset.v; store.set('massWho', massWho); render(); },
   mz: (el) => openMassZone(el.dataset.id),
   'mz-timer': (el) => { if (zoneTimer?.id === el.dataset.id) stopZoneTimer(); else startZoneTimer(el.dataset.id); render(); },
-  'mz-go': (el) => { massView = 'zones'; openZone = null; openTab('massage'); openMassZone(el.dataset.id); },
+  'mz-go': (el) => { if (el.dataset.who) massWho = el.dataset.who; massView = 'zones'; openZone = null; openTab('massage'); openMassZone(el.dataset.id); }, // from the home sheet: the wording it was added with, for this visit
   mpick: (el) => {
     massPick = massPick === el.dataset.id ? null : el.dataset.id; openZone = null;
     if (massPick) {

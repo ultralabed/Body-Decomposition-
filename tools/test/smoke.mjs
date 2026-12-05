@@ -519,6 +519,26 @@ try {
     await p.waitForTimeout(300);
     const tm6 = await timerNow();
     await p.evaluate(() => { delete window.__bdTickMs; });
+    // A zone goes on the home sheet with the wording chosen at that moment (changing the wording later does not change the sheet).
+    await tapIn('[data-act="mzview"][data-v="zones"]'); await tapIn('[data-act="mwho"][data-v="partner"]'); await tapIn('[data-act="mz"][data-id="calf"]', 900);
+    await tapIn('.zone.open [data-act="sheet-toggle"][data-type="mz"]');
+    const onSheet = await p.evaluate(() => document.querySelector('#sheet-body .zone.open [data-act="sheet-toggle"][data-type="mz"]')?.getAttribute('aria-pressed'));
+    await tapIn('[data-act="mwho"][data-v="self"]');
+    const toTools = async () => { await p.evaluate(() => { const b = document.querySelector('[data-tab="tools"]'); if (b.getAttribute('aria-pressed') !== 'true' || document.querySelector('#sheet').hidden) b.click(); }); await p.waitForTimeout(300); };
+    await toTools();
+    const sheetRow = await p.evaluate(() => [...document.querySelectorAll('#sheet-body .saved [data-act="mz-go"]')].map((b) => b.textContent).join(' | '));
+    await p.evaluate(() => { window.__copied = ''; window.__printed = false; });
+    await tapIn('[data-act="sheet-copy"]', 500);
+    const sheetCopy = await p.evaluate(() => window.__copied || '');
+    await tapIn('[data-act="sheet-print"]', 500);
+    const sheetPrint = await p.evaluate(() => ({ called: !!window.__printed, zone: [...document.querySelectorAll('#print-sheet section')].map((x) => x.textContent.replace(/\s+/g, ' ')).find((x) => /Calf/.test(x)) || '' }));
+    await tapIn('.saved [data-act="mz-go"]', 1000);
+    const fromSheet = await p.evaluate(() => ({ zone: document.querySelector('#sheet-body .zone.open > [data-act="mz"]')?.dataset.id || '', who: document.querySelector('#sheet-body [data-act="mwho"][aria-pressed="true"]')?.dataset.v || '', saved: localStorage.getItem('bd.massWho') }));
+    await toTools();
+    await p.evaluate(() => document.querySelector('#sheet-body .saved [data-act="mz-go"]').parentElement.querySelector('[data-act="sheet-toggle"]').click()); await p.waitForTimeout(300);
+    const sheetLeft = await p.evaluate(() => document.querySelectorAll('#sheet-body .saved [data-act="mz-go"]').length);
+    await p.evaluate(() => document.querySelector('[data-tab="massage"]').click()); await p.waitForTimeout(300);
+    await tapIn('[data-act="mwho"][data-v="self"]');
     // An exercise names the zones that hold its main movers; a tap ends the exercise and opens that zone.
     await p.fill('#q', 'squat'); await p.waitForTimeout(350); await p.click('#results .res[data-ex]'); await p.waitForTimeout(900);
     await p.evaluate(() => document.querySelector('#sheet-body [data-act="ex-view"][data-v="muscles"]')?.click()); await p.waitForTimeout(300);
@@ -549,6 +569,9 @@ try {
       tm0.btn === 'Start timer' && /30 seconds a side/.test(tm0.text) && tm1.btn === 'Stop timer' && /^Side 1: \d+ s left$/.test(tm1.text) && side2 && tm2.toast === 'Now the other side' && finished && tm3.btn === 'Start timer' && tm3.toast === 'Palm: both sides done'
       && tm4.btn === 'Start timer' && /30 seconds a side/.test(tm4.text) && tm5.btn === 'Start timer' && /45 seconds a side/.test(tm5.text) && tm6.text === tm5.text,
       `before: "${tm0.btn}" / "${tm0.text.slice(0, 22)}…" | started: "${tm1.btn}" / "${tm1.text}" | reached side 2: ${side2} (notice "${tm2.toast}") | finished: ${finished} ("${tm3.text}", notice "${tm3.toast}") | start then stop: "${tm4.btn}" | started, then another zone opened: "${tm5.btn}" / "${tm5.text.slice(0, 22)}…", still the same 0.3 s later: ${tm6.text === tm5.text}`);
+    check('massage gun: a zone goes on the home sheet with its wording', onSheet === 'true' && /Massage gun: Calf \(with a helper\)/.test(sheetRow) && /Calf \(Massage gun\)/.test(sheetCopy) && /1\) Position \(with a helper\): The person lies face down/.test(sheetCopy) && /Keep off: The hollow behind the knee/.test(sheetCopy) && sheetCopy.includes('#mz=calf&who=partner&lang=en')
+      && sheetPrint.called && /Keep off: The hollow behind the knee/.test(sheetPrint.zone) && /Days a week/.test(sheetPrint.zone) && fromSheet.zone === 'calf' && fromSheet.who === 'partner' && fromSheet.saved === '"self"' && sheetLeft === 0,
+      `row in Tools: "${sheetRow}" | copied text has the helper's position: ${/Position \(with a helper\)/.test(sheetCopy)}, the keep-off line: ${/Keep off:/.test(sheetCopy)}, link …${(sheetCopy.split('\n').find((l) => /#mz=/.test(l)) || '').split('#')[1] || 'none'} | print view: ${sheetPrint.called ? sheetPrint.zone.slice(0, 60) + '…' : 'not called'} | opened from the sheet: ${fromSheet.zone}, ${fromSheet.who} (saved choice still ${fromSheet.saved}) | after removing: ${sheetLeft} left`);
   }
   check('search finds exercises, stretches, joint movements and spinal roots',
     rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),

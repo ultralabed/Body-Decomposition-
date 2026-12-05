@@ -295,7 +295,7 @@ const EN = {
   '已加入居家運動單（在「工具」裡）': 'Added to the home exercise sheet (in Tools)', '已從居家運動單移除': 'Removed from the home exercise sheet',
   '訓練': 'exercise', '伸展': 'stretch', '列印': 'Print', '複製文字': 'Copy text',
   '已複製，可以貼到訊息或文件裡': 'Copied. Paste it into a message or a document.',
-  '在訓練動作或伸展的說明裡按「加入居家運動單」，就可以把它們整理成一張單子列印或複製給病人。': 'Tap "Add to home exercise sheet" on an exercise or a stretch to collect them into one sheet you can print or copy for a patient.',
+  '在訓練動作、伸展或按摩區的說明裡按「加入居家運動單」，就可以把它們整理成一張單子列印或複製給病人。': 'Tap "Add to home exercise sheet" on an exercise, a stretch or a massage zone to collect them into one sheet you can print or copy for a patient.',
   '動作示範與影片：{url}': 'Demonstrations and videos: {url}', '看示範：{url}': 'Watch it: {url}',
   '這是一般性的參考，請依照治療師給你的次數和強度做；有疼痛就停下來。': 'This is general guidance: follow the amount and intensity your therapist gives you, and stop if it hurts.',
   '次數／組數：': 'Reps / sets: ', '每天：': 'Per day: ',
@@ -368,6 +368,7 @@ const EN = {
   '第 {side} 邊：剩 {n} 秒': 'Side {side}: {n} s left', '換另一邊': 'Now the other side',
   '兩邊都按完了。': 'Both sides done.', '{name}：兩邊都按完了': '{name}: both sides done',
   '分享這個按摩區的連結': 'Share a link to this zone', '連結已複製，對方打開就會看到這個按摩區': 'Link copied. Send it and it opens straight on this zone.',
+  '（別人幫忙）': ' (with a helper)', '（自己按）': ' (on your own)', '一週幾天：': 'Days a week: ',
   '按摩槍怎麼用': 'How to use a massage gun',
   '20 個按摩區、哪裡酸按哪裡、五天按完全身；自己按和別人幫忙按都有': '20 zones, what to treat for each ache, and a 5-day whole-body plan; for doing it yourself or with a helper',
 };
