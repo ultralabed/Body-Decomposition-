@@ -401,6 +401,13 @@ try {
   await p.click('#results .res[data-panel]').catch(() => {}); await p.waitForTimeout(500);
   const myoOpen = await p.evaluate(() => ({ title: document.querySelector('#sheet-title').textContent, roots: document.querySelectorAll('#sheet-body [data-act="root"]').length }));
   check('search opens a panel by a feature word', /^panel:Groups/.test(rowMyo) && myoOpen.title === 'Groups' && myoOpen.roots > 20, `myotome → ${rowMyo}; panel "${myoOpen.title}" with ${myoOpen.roots} root buttons`);
+  // the empty search box offers example words; pressing one searches for it
+  await p.fill('#q', ''); await p.click('#q'); await p.waitForTimeout(300);
+  const tryN = await p.evaluate(() => document.querySelectorAll('#results [data-try]').length);
+  await p.evaluate(() => [...document.querySelectorAll('#results [data-try]')].find((b) => b.textContent === 'squat')?.click()); await p.waitForTimeout(350);
+  const tryGot = await p.evaluate(() => ({ q: document.querySelector('#q').value, ex: document.querySelector('#results .res')?.dataset.ex || '' }));
+  check('empty search box offers example words', tryN === 8 && tryGot.q === 'squat' && tryGot.ex === 'squat', `${tryN} examples; "squat" → box "${tryGot.q}", first row exercise ${tryGot.ex}`);
+  await p.fill('#q', ''); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   check('search finds exercises, stretches, joint movements and spinal roots',
     rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),
     `${rowSquat}; ${rowPush}; ${rowAbd}; ${rowC5}; ${rowPiri} → card ${piriCard}; movement "${moOn.h}" on: ${moOn.exit}`);

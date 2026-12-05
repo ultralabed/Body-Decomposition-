@@ -481,10 +481,14 @@ function setupSearch() {
     clear.hidden = !raw;
     if (!raw) {
       const recent = store.get('recent', []).map(recentRow).filter(Boolean);
-      if (!recent.length || document.activeElement !== input) { results.hidden = true; return; }
+      if (document.activeElement !== input) { results.hidden = true; return; }
       results.hidden = false;
-      results.innerHTML = `<div class="res-head">${t('最近看過')}</div>` + recent.join('') +
-        `<button class="res-clear" data-act="recent-clear">${t('清除紀錄')}</button>`;
+      // One example of each kind of thing the search knows: a muscle, a group,
+      // an exercise, a stretch, a part of the body, a root, a landmark, a panel.
+      const tries = getLang() === 'en' ? ['biceps', 'quads', 'squat', 'stretch', 'wrist', 'C5', 'ASIS', 'quiz'] : ['二頭', '股四頭', '深蹲', '拉筋', '手腕', 'C5', '髂前上棘', '測驗'];
+      results.innerHTML = (recent.length ? `<div class="res-head">${t('最近看過')}</div>` + recent.join('') +
+        `<button class="res-clear" data-act="recent-clear">${t('清除紀錄')}</button>` : '') +
+        `<div class="res-head">${t('試試看')}</div><div class="res-try">${tries.map((w) => `<button class="res-chip" data-try="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
       return;
     }
     const q = searchNorm(raw).replace(/^[左右]|^(left|right)\s+/, '') || searchNorm(raw);
@@ -533,19 +537,22 @@ function setupSearch() {
     }
     // Exercises, stretches (「拉筋」 is the everyday word), joint movements and
     // spinal roots ("C5", "L4 root").
+    // A whole name ("squat") goes near the top; a part of one ("biceps" in
+    // "biceps curl") goes after the structures, which are what the app is about.
+    const after = (s, k) => (s === 0 ? k : s + 2 + k);
     for (const x of EXERCISES) {
       const s = nameScore(q, searchNorm(x.name[0]), searchNorm(x.name[1]), EXERCISE_ALIASES[x.name[1]]);
-      if (s >= 0) scored.push([s + 0.3, { row: recentRow('ex:' + x.id), en: x.name[1] }]);
+      if (s >= 0) scored.push([after(s, 0.3), { row: recentRow('ex:' + x.id), en: x.name[1] }]);
     }
     const qStretch = q.replace(/拉筋/, '伸展');
     for (const x of STRETCHES) {
       const s = nameScore(qStretch, searchNorm(x.name[0]), searchNorm(x.name[1]));
-      if (s >= 0) scored.push([s + 0.35, { row: recentRow('st:' + x.id), en: x.name[1] }]);
+      if (s >= 0) scored.push([after(s, 0.35), { row: recentRow('st:' + x.id), en: x.name[1] }]);
     }
     MOTIONS.forEach((cat, c) => cat.items.forEach((m, i) => {
       if (EXERCISES.some((x) => x.name[1] === m.name[1])) return; // "Squat" is listed as an exercise
       const s = nameScore(q, searchNorm(m.name[0]), searchNorm(m.name[1]));
-      if (s >= 0) scored.push([s + 0.3, { row: moRow({ c, i, m }), en: m.name[1] }]);
+      if (s >= 0) scored.push([after(s, 0.3), { row: moRow({ c, i, m }), en: m.name[1] }]);
     }));
     const rootQ = /^([ctls]\d{1,2})(\s*(nerve\s+)?(root|myotome|dermatome|神經根|肌節|皮節))?$/.exec(q);
     if (rootQ && ROOTS.includes(rootQ[1].toUpperCase())) scored.push([-0.1, { row: rootRow({ id: rootQ[1].toUpperCase() }), en: '' }]);
@@ -570,7 +577,9 @@ function setupSearch() {
   });
   clear.addEventListener('click', () => { input.value = ''; run(); input.focus(); });
   results.addEventListener('click', (e) => {
-    if (e.target.closest('[data-act="recent-clear"]')) { store.set('recent', []); results.hidden = true; input.focus(); return; }
+    if (e.target.closest('[data-act="recent-clear"]')) { store.set('recent', []); input.focus(); run(); return; }
+    const tr = e.target.closest('[data-try]');
+    if (tr) { input.value = tr.dataset.try; clear.hidden = false; input.focus(); run(); return; }
     const b = e.target.closest('.res'); if (!b) return;
     if (b.dataset.lm) {
       results.hidden = true; input.value = ''; clear.hidden = true; input.blur();

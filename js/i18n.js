@@ -175,6 +175,7 @@ const EN = {
   '訓練動作': 'Exercises',
   '骨頭標記': 'Bony landmark',
   '群組': 'Group',
+  '試試看': 'Try',
   '面板': 'Panel', '打開這個面板': 'Open this panel',
   '關節動作@row': 'Joint movement', '神經根': 'Nerve root', '這個神經根支配的肌肉': 'The muscles this root supplies',
   '部位@row': 'Region', '鏡頭已轉到：{name}': 'Camera turned to: {name}',
