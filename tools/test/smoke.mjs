@@ -388,6 +388,18 @@ try {
   const camAfter = await camAt();
   check('search finds a body region and turns the camera to it', sWrist.region === 'hand' && camAfter !== camBefore, `wrist → ${sWrist.name} (${sWrist.region}); camera ${camBefore} → ${camAfter}`);
   await p.evaluate(() => document.querySelector('[data-act="reset"]')?.click()); await p.waitForTimeout(900);
+  // ... and exercises, stretches, joint movements and spinal roots
+  const firstRow = async (q) => { await p.fill('#q', q); await p.waitForTimeout(350); return p.evaluate(() => { const r = document.querySelector('#results .res'); return r ? Object.keys(r.dataset).filter((k) => k !== 'i')[0] + ':' + r.querySelector('b').textContent : ''; }); };
+  const rowSquat = await firstRow('squat'), rowPush = await firstRow('pushup'), rowAbd = await firstRow('shoulder abduction'), rowC5 = await firstRow('c5'), rowPiri = await firstRow('piriformis stretch');
+  await p.click('#results .res[data-st]').catch(() => {}); await p.waitForTimeout(900);
+  const piriCard = await p.evaluate(() => [...new Set(window.__bd.selectedParts().map((x) => x.key))].join(','));
+  await p.fill('#q', 'dorsiflexion'); await p.waitForTimeout(350); await p.click('#results .res[data-mo]').catch(() => {}); await p.waitForTimeout(900);
+  const moOn = await p.evaluate(() => ({ exit: !document.querySelector('#mode-exit').hidden, h: document.querySelector('#sheet-body h3')?.textContent || '' }));
+  await p.evaluate(() => document.querySelector('#mode-exit')?.click()); await p.waitForTimeout(300);
+  check('search finds exercises, stretches, joint movements and spinal roots',
+    rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),
+    `${rowSquat}; ${rowPush}; ${rowAbd}; ${rowC5}; ${rowPiri} → card ${piriCard}; movement "${moOn.h}" on: ${moOn.exit}`);
+  await p.click('[data-act="show-all"]').catch(() => {}); await p.waitForTimeout(300);
   // a muscle's card lists the landmarks it attaches to; a chip marks one
   await p.evaluate(() => { const b = window.__bd; b.select([b.app.parts.find((x) => x.key === 'sartorius').id]); });
   await p.evaluate(() => document.querySelector('#selbar [data-act="info"]')?.click());

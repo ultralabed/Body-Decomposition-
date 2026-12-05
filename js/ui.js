@@ -396,6 +396,28 @@ const GROUP_ALIASES = {
   'Fibularis (peroneal) group': ['peroneals', 'peroneal'],
   'Muscles of mastication': ['chewing muscles', 'jaw muscles'],
 };
+// Other names for exercises (keyed by the exercise's English name).
+const EXERCISE_ALIASES = {
+  'Crunch / curl-up': ['sit-up', 'situp', 'sit up', '仰臥起坐'],
+  'Pull-up / lat pulldown': ['chin-up', 'chinup', 'chin up'],
+  'Plank / dead bug': ['平板支撐'],
+  'Calf raise': ['heel raise', '踮腳尖', '墊腳尖'],
+  'Hip thrust / glute bridge': ['臀橋'],
+  'Push-up': ['press-up', '俯臥撐'],
+  Squat: ['蹲'],
+};
+// How well a search word fits a name: 0 the same, 1 starts with it, 2 has it
+// inside, 3 has every word (or the same letters without spaces and dashes), -1 no.
+function nameScore(q, zh, en, alias = []) {
+  if (zh === q || en === q || alias.includes(q)) return 0;
+  const long = q.length >= 3;
+  if (zh.startsWith(q) || (long && (en.startsWith(q) || alias.some((a) => a.startsWith(q))))) return 1;
+  if (zh.includes(q) || (long && en.includes(q))) return 2;
+  if (long && q.split(/\s+/).every((w) => en.includes(w))) return 3;
+  const tight = (x) => x.replace(/[\s-]/g, '');
+  if (q.length >= 4 && tight(en).includes(tight(q))) return 3;
+  return -1;
+}
 // What people look for that this model does not have: said plainly instead of
 // only "nothing found".
 const NOT_IN_MODEL = [
@@ -432,6 +454,8 @@ function recentRow(entry) {
 
 const mgRow = (e) => `<button class="res" data-mg="${e.c}:${e.i}"><i class="dot dot-group"></i><span><b>${esc(L(e.it.name))}</b><small>${esc(e.it.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('群組')}</span></button>`;
 const rgRow = (e) => `<button class="res" data-rg="${e.r.id}"><i class="dot dot-group dot-region"></i><span><b>${esc(L(e.r.name))}</b><small>${esc(e.r.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('部位@row')}</span></button>`;
+const moRow = (e) => `<button class="res" data-mo="${e.c}:${e.i}"><i class="dot" style="background:var(--accent)"></i><span><b>${esc(L(e.m.name))}</b><small>${esc(e.m.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('關節動作@row')}</span></button>`;
+const rootRow = (e) => `<button class="res" data-root="${e.id}"><i class="dot" style="background:#ffd60a"></i><span><b>${e.id}</b><small>${t('這個神經根支配的肌肉')}</small></span><span class="tag">${t('神經根')}</span></button>`;
 const lmRow = (e) => `<button class="res" data-lm="${esc(e.bone)}" data-i="${e.i}"><i class="dot" style="background:#ffd60a"></i><span><b>${esc(L([e.x.zh, e.x.en]))}</b><small>${esc(keyName(e.bone))}</small></span><span class="tag">${t('骨頭標記')}</span></button>`;
 function setupSearch() {
   const input = $('#q'), results = $('#results'), clear = $('#q-clear');
@@ -491,11 +515,29 @@ function setupSearch() {
       else if (zh.includes(q) || (q.length >= 3 && en.includes(q))) s = 2;
       if (s >= 0) scored.push([s + 0.2, { rg: true, r, en }]);
     }
+    // Exercises, stretches (「拉筋」 is the everyday word), joint movements and
+    // spinal roots ("C5", "L4 root").
+    for (const x of EXERCISES) {
+      const s = nameScore(q, searchNorm(x.name[0]), searchNorm(x.name[1]), EXERCISE_ALIASES[x.name[1]]);
+      if (s >= 0) scored.push([s + 0.3, { row: recentRow('ex:' + x.id), en: x.name[1] }]);
+    }
+    const qStretch = q.replace(/拉筋/, '伸展');
+    for (const x of STRETCHES) {
+      const s = nameScore(qStretch, searchNorm(x.name[0]), searchNorm(x.name[1]));
+      if (s >= 0) scored.push([s + 0.35, { row: recentRow('st:' + x.id), en: x.name[1] }]);
+    }
+    MOTIONS.forEach((cat, c) => cat.items.forEach((m, i) => {
+      if (EXERCISES.some((x) => x.name[1] === m.name[1])) return; // "Squat" is listed as an exercise
+      const s = nameScore(q, searchNorm(m.name[0]), searchNorm(m.name[1]));
+      if (s >= 0) scored.push([s + 0.3, { row: moRow({ c, i, m }), en: m.name[1] }]);
+    }));
+    const rootQ = /^([ctls]\d{1,2})(\s*(nerve\s+)?(root|myotome|dermatome|神經根|肌節|皮節))?$/.exec(q);
+    if (rootQ && ROOTS.includes(rootQ[1].toUpperCase())) scored.push([-0.1, { row: rootRow({ id: rootQ[1].toUpperCase() }), en: '' }]);
     scored.sort((a, b) => a[0] - b[0] || a[1].en.length - b[1].en.length);
     results.hidden = false;
     const absent = scored.length ? null : NOT_IN_MODEL.find(([re]) => re.test(q));
     results.innerHTML = scored.length
-      ? scored.slice(0, 40).map(([, e]) => (e.lm ? lmRow(e) : e.mg ? mgRow(e) : e.rg ? rgRow(e) : resRow(e))).join('')
+      ? scored.slice(0, 40).map(([, e]) => (e.row || (e.lm ? lmRow(e) : e.mg ? mgRow(e) : e.rg ? rgRow(e) : resRow(e)))).join('')
       : `<div class="res-empty">${absent ? `<b>${t(absent[1])}</b><br>` : ''}${t('找不到，換個字試試（例如「二頭」或 biceps）')}</div>`;
   };
   input.addEventListener('input', run);
@@ -525,8 +567,14 @@ function setupSearch() {
       toast(t('鏡頭已轉到：{name}', { name: L(REGIONS.find((r) => r.id === b.dataset.rg).name) }));
       return;
     }
+    if (b.dataset.mo || b.dataset.root) {
+      results.hidden = true; input.value = ''; clear.hidden = true; input.blur();
+      if (b.dataset.mo) { const [c, i] = b.dataset.mo.split(':'); motionView = 'joint'; actions.motion({ dataset: { c, i } }); openTab('motions'); }
+      else { groupView = 'root'; actions.root({ dataset: { id: b.dataset.root } }); openTab('groups'); }
+      return;
+    }
     if (b.dataset.ex || b.dataset.st) {
-      results.hidden = true; input.blur();
+      results.hidden = true; input.value = ''; clear.hidden = true; input.blur();
       if (b.dataset.ex) actions.exercise({ dataset: { id: b.dataset.ex } }); else actions['sheet-open-stretch']({ dataset: { id: b.dataset.st } });
       return;
     }
@@ -1785,7 +1833,9 @@ const actions = {
   },
   'sheet-open-stretch': (el) => {
     const st = STRETCHES.find((x) => x.id === el.dataset.id); if (!st) return;
-    const part = app.parts.find((p) => isSoft(p) && st.targets.some((sp) => new RegExp(sp).test(p.key)) && p.side !== 'L');
+    // The first target named is the stretch's main muscle (piriformis before the small rotators under it).
+    let part = null;
+    for (const sp of st.targets) { const re = new RegExp(sp); part = app.parts.find((p) => isSoft(p) && re.test(p.key) && p.side !== 'L'); if (part) break; }
     if (!part) return;
     spotlight([part]); infoView = 'train'; openStretch = st.id; openTab('info');
   },
