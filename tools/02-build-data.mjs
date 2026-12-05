@@ -107,6 +107,10 @@ for (const [key, e] of Object.entries(info)) {
     if (v) en[key][k] = v;
     else if (zh[key][k]) problems.push(`${key}: no English for "${k}"`);
   }
+  // The nerve field must name the same spinal levels in both languages
+  // (a correction made in one file only would otherwise go unnoticed).
+  const lv = (t) => [...(t || '').matchAll(/(?<![A-Za-z])[CTLS]\d{1,2}(?:\s?[–-]\s?[CTLS]?\d{1,2})?/g)].map((m) => m[0].replace(/\s/g, '')).sort().join(' ');
+  if (zh[key].n && en[key].n && lv(zh[key].n) !== lv(en[key].n)) problems.push(`${key}: nerve levels differ between languages (${lv(zh[key].n)} / ${lv(en[key].n)})`);
 }
 // How to feel a muscle contract (data/src/palpation.json): one sentence per
 // language, shared by the heads listed in `keys`; stored as text field "p".
