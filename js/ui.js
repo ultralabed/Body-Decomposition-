@@ -410,6 +410,7 @@ const GROUP_ALIASES = {
 };
 // Other names for exercises (keyed by the exercise's English name).
 const EXERCISE_ALIASES = {
+  'Bulgarian split squat': ['lunge', 'lunges', 'split squat', '弓箭步', '分腿蹲'],
   'Crunch / curl-up': ['sit-up', 'situp', 'sit up', '仰臥起坐'],
   'Pull-up / lat pulldown': ['chin-up', 'chinup', 'chin up'],
   'Plank / dead bug': ['平板支撐'],
@@ -418,14 +419,18 @@ const EXERCISE_ALIASES = {
   'Push-up': ['press-up', '俯臥撐'],
   Squat: ['蹲'],
 };
+// Is the word inside the name? A short Latin word (4 letters or fewer) must
+// stand at the start of a word, so "acl" does not find "supraclavicular",
+// "ear" not "forearm" and "rom" not "acromion".
+const hasWord = (hay, q) => (q.length > 4 || /[^\x00-\x7f]/.test(q) ? hay.includes(q) : new RegExp('(^|[^a-z0-9])' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(hay));
 // How well a search word fits a name: 0 the same, 1 starts with it, 2 has it
 // inside, 3 has every word (or the same letters without spaces and dashes), -1 no.
 function nameScore(q, zh, en, alias = []) {
   if (zh === q || en === q || alias.includes(q)) return 0;
   const long = q.length >= 3;
   if (zh.startsWith(q) || (long && (en.startsWith(q) || alias.some((a) => a.startsWith(q))))) return 1;
-  if (zh.includes(q) || (long && en.includes(q))) return 2;
-  if (long && q.split(/\s+/).every((w) => en.includes(w))) return 3;
+  if (zh.includes(q) || (long && hasWord(en, q))) return 2;
+  if (long && q.split(/\s+/).every((w) => hasWord(en, w))) return 3;
   const tight = (x) => x.replace(/[\s-]/g, '');
   if (q.length >= 4 && tight(en).includes(tight(q))) return 3;
   return -1;
@@ -524,8 +529,8 @@ function setupSearch() {
       else if (q.length >= 3 && e.alias.some((a) => a.startsWith(q))) s = 1;
       else if (e.zh.startsWith(q) || e.en.startsWith(q)) s = 1;
       else if (e.zh.includes(q)) s = 2;
-      else if (e.en.includes(q)) s = 3;
-      else if (q.split(/\s+/).every((w) => e.en.includes(w))) s = 4;
+      else if (hasWord(e.en, q)) s = 3;
+      else if (q.split(/\s+/).every((w) => hasWord(e.en, w))) s = 4;
       if (s >= 0) scored.push([s + (e.sys === 'muscle' || e.sys === 'bone' ? 0 : 0.5), e]);
     }
     // Palpable bony landmarks ("ASIS", "髂前上棘", "Lister"): a row opens the
@@ -535,8 +540,8 @@ function setupSearch() {
       let s = -1;
       if (zh === q || en === q) s = 0;
       else if (zh.startsWith(q) || en.startsWith(q)) s = 1;
-      else if (zh.includes(q) || (q.length >= 3 && en.includes(q))) s = 2;
-      else if (q.length >= 3 && q.split(/\s+/).every((w) => en.includes(w))) s = 4;
+      else if (zh.includes(q) || (q.length >= 3 && hasWord(en, q))) s = 2;
+      else if (q.length >= 3 && q.split(/\s+/).every((w) => hasWord(en, w))) s = 4;
       if (s >= 0) scored.push([s + 0.25, { lm: true, bone, i, x, en }]);
     });
     // Muscle groups of the Groups tab ("rotator cuff", "quads", 「股四頭」): a
@@ -546,7 +551,7 @@ function setupSearch() {
       let s = -1;
       if (zh === q || en === q || alias.includes(q)) s = 0;
       else if (zh.startsWith(q) || (q.length >= 3 && (en.startsWith(q) || alias.some((a) => a.startsWith(q))))) s = 1;
-      else if (zh.includes(q) || (q.length >= 3 && en.includes(q))) s = 2;
+      else if (zh.includes(q) || (q.length >= 3 && hasWord(en, q))) s = 2;
       if (s >= 0) scored.push([s + 0.1, { mg: true, c, i, it, en }]);
     }));
     // Quick jumps of the Regions tab (「手腕」, "lower back"): a row turns the
@@ -557,14 +562,14 @@ function setupSearch() {
       let s = -1;
       if (zh === q || en === q || alias.includes(q)) s = 0;
       else if (zh.startsWith(q) || (q.length >= 3 && (en.startsWith(q) || alias.some((a) => a.startsWith(q))))) s = 1;
-      else if (zh.includes(q) || (q.length >= 3 && en.includes(q))) s = 2;
+      else if (zh.includes(q) || (q.length >= 3 && hasWord(en, q))) s = 2;
       if (s >= 0) scored.push([s + 0.2, { rg: true, r, en }]);
     }
     // Exercises, stretches (「拉筋」 is the everyday word), joint movements and
     // spinal roots ("C5", "L4 root").
     // A whole name ("squat") goes near the top; a part of one ("biceps" in
     // "biceps curl") goes after the structures, which are what the app is about.
-    const after = (s, k) => (s === 0 ? k : s + 2 + k);
+    const after = (s, k) => (s === 0 ? k : s + 2.6 + k);
     for (const x of EXERCISES) {
       const s = nameScore(q, searchNorm(x.name[0]), searchNorm(x.name[1]), EXERCISE_ALIASES[x.name[1]]);
       if (s >= 0) scored.push([after(s, 0.3), { row: recentRow('ex:' + x.id), en: x.name[1] }]);

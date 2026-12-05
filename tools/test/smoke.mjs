@@ -421,6 +421,10 @@ try {
   // words the way people type them: a plural, a filler word
   const rowSquats = await firstRow('squats'), rowBm = await firstRow('biceps muscle'), rowKp = await firstRow('knee pain'), rowNone = await firstRow('zzzz muscle');
   check('search retries without plurals and filler words', rowSquats === 'ex:Squat' && /^mg:Biceps brachii/.test(rowBm) && rowKp === 'rg:Knee' && rowNone === '', `squats → ${rowSquats}; biceps muscle → ${rowBm}; knee pain → ${rowKp}; zzzz muscle → "${rowNone}"`);
+  // a short word must start a word: "acl" is not "supraclavicular", "ear" is not "forearm"
+  const rowsFor = async (q) => { await p.fill('#q', q); await p.waitForTimeout(350); return p.evaluate(() => [...document.querySelectorAll('#results .res b')].map((b) => b.textContent).join(' | ')); };
+  const rowsAcl = await rowsFor('acl'), rowsEar = await rowsFor('ear');
+  check('short search words match whole word starts only', rowsAcl === 'Anterior cruciate ligament' && rowsEar === 'Ear', `acl → ${rowsAcl}; ear → ${rowsEar}`);
   check('search finds exercises, stretches, joint movements and spinal roots',
     rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),
     `${rowSquat}; ${rowPush}; ${rowAbd}; ${rowC5}; ${rowPiri} → card ${piriCard}; movement "${moOn.h}" on: ${moOn.exit}`);
