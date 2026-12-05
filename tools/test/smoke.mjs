@@ -596,6 +596,35 @@ try {
       && zoneOpen.tab === 'true' && zoneOpen.open === 'calf' && zoneOpen.lit && zoneOpen.box === '' && pickOpen.pressed === 'neck' && /^upper-trap,/.test(pickOpen.zones) && pickOpen.lit && recentZone,
       `massage calf → ${mCalf[0]} | sore neck → ${mNeck.slice(0, 2).join(', ')} | stiff neck → ${mStiff.slice(0, 2).join(', ')} | swimming → ${mSwim.join()} | calf → ${mPlain.join(', ')} | massage scalene: no massage row ${noMassage(mScal)} | massage piriformis → ${mPiri[0]} | knee pain: no massage row ${noMassage(mPain)} | massage head: no massage row ${noMassage(mHead)} | massage xyzzy → ${mNone.join()} | row opens zone "${zoneOpen.open}" (lit: ${zoneOpen.lit}); row picks "${pickOpen.pressed}" → ${pickOpen.zones}; zone in the recent list: ${recentZone}`);
   }
+  {
+    // The 5-day plan on paper: one table with a row per zone and four tick boxes per
+    // day, printed in the wording of the switch (myself / a helper); and as plain text.
+    await p.evaluate(() => { window.__copied = ''; window.__printed = false; const b = document.querySelector('[data-tab="massage"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(300);
+    const tapPlan = async (sel, ms = 300) => { await p.evaluate((q) => document.querySelector('#sheet-body ' + q).click(), sel); await p.waitForTimeout(ms); };
+    const readPlan = () => p.evaluate(() => {
+      const box = document.querySelector('#print-sheet'), rows = [...box.querySelectorAll('.ps-plan tbody tr:not(.ps-day)')].map((r) => [...r.cells].map((c) => c.textContent.replace(/\s+/g, ' ').trim()));
+      return { called: !!window.__printed, title: box.querySelector('h1')?.textContent || '', days: box.querySelectorAll('.ps-plan .ps-day').length, rows: rows.length, boxes: box.querySelectorAll('.ps-box').length,
+        calf: (rows.find((r) => r[0] === 'Calf') || []).join(' | '), far: rows.filter((r) => /ask a helper/.test(r[0])).map((r) => r[0]).join('; '), never: /Never use it here: Bones and joints/.test(box.querySelector('.ps-never')?.textContent || ''), foot: /Positions and paths: http/.test(box.querySelector('.ps-foot')?.textContent || '') };
+    });
+    await tapPlan('[data-act="mwho"][data-v="self"]'); await tapPlan('[data-act="mzview"][data-v="plan"]');
+    await tapPlan('[data-act="plan-print"]');
+    const planSelf = await readPlan();
+    const pdf = await p.pdf({ format: 'A4', margin: { top: '12mm', bottom: '12mm', left: '12mm', right: '12mm' } });
+    const planPages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+    await tapPlan('[data-act="plan-copy"]');
+    const planCopy = await p.evaluate(() => window.__copied || '');
+    await tapPlan('[data-act="mwho"][data-v="partner"]'); await p.evaluate(() => { window.__printed = false; }); await tapPlan('[data-act="plan-print"]');
+    const planHelper = await readPlan();
+    await tapPlan('[data-act="mwho"][data-v="self"]');
+    const planMissing = await p.evaluate('[...(globalThis.__i18nMissing || [])]');
+    await p.evaluate(() => { localStorage.removeItem('bd.massWho'); });
+    check('massage gun: the 5-day plan prints as one table and copies as text',
+      planSelf.called && planSelf.title === 'Massage gun: 5-day plan (on your own)' && planSelf.days === 5 && planSelf.rows === 20 && planSelf.boxes === 20 && /^Calf \| 90 seconds \| Ball \| The hollow behind the knee/.test(planSelf.calf)
+      && /^Upper back[^;]*ask a helper$/.test(planSelf.far) && planSelf.never && planSelf.foot && planPages >= 1 && planPages <= 2
+      && planHelper.called && planHelper.title === 'Massage gun: 5-day plan (with a helper)' && planHelper.far === '' && planHelper.rows === 20
+      && planCopy.startsWith('Massage gun: 5-day plan (on your own)') && (planCopy.match(/\[ \]/g) || []).length === 20 && (planCopy.match(/Keep off: /g) || []).length === 20 && /Day 5　Chest and arms　·　about 11 min/.test(planCopy) && /\?lang=en/.test(planCopy) && !planMissing.length,
+      `"${planSelf.title}": ${planSelf.days} days, ${planSelf.rows} zone rows, ${planSelf.boxes} tick boxes, ${planPages} A4 page(s) | calf row: ${planSelf.calf.slice(0, 60)}… | out of reach when alone: ${planSelf.far} | helper: "${planHelper.title}", out-of-reach notes: "${planHelper.far}" | copied text: ${planCopy.length} characters, ${(planCopy.match(/\[ \]/g) || []).length} zones${planMissing.length ? ' | untranslated: ' + planMissing.join(', ') : ''}`);
+  }
   check('search finds exercises, stretches, joint movements and spinal roots',
     rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),
     `${rowSquat}; ${rowPush}; ${rowAbd}; ${rowC5}; ${rowPiri} → card ${piriCard}; movement "${moOn.h}" on: ${moOn.exit}`);

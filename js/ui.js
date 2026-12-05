@@ -1938,6 +1938,44 @@ function zoneCard(z, { first = false, next = null } = {}) {
   const reach = massWho === 'self' && z.reach !== 'easy' ? (z.reach === 'no' ? t('自己按不到') : t('自己比較難按到')) : t('每邊 {time}', { time: secText(z.sec) });
   return `<div class="zone${open ? ' open' : ''}"><button class="card-btn${first ? ' role-prime' : ''}" data-act="mz" data-id="${z.id}" aria-expanded="${open}"><b>${esc(L(z.name))}</b><em>${reach}</em><small>${first ? t('先按這裡') + ' · ' : ''}${esc(z.name[other])}</small></button>${open ? zoneBody(z, next) : ''}</div>`;
 }
+// The 5-day plan on paper: one row per zone (time for one side, head, what to
+// keep off) and four weeks of tick boxes per day. Positions and paths stay in
+// the app; the sheet is the thing on the fridge door.
+const HEAD_CELL = { ball: '圓球頭@cell', flat: '平頭@cell', soft: '軟頭@cell', small: '小圓頭@cell' };
+function planData() {
+  return MASSAGE_DAYS.map((d, i) => ({
+    title: `${t('第 {n} 天', { n: i + 1 })}　${L(d.area)}`, minutes: t('約 {n} 分鐘', { n: dayMinutes(d) }),
+    zones: d.zones.map((id) => {
+      const z = zoneById(id);
+      return { name: L(z.name), time: secText(z.sec), head: t(HEAD_CELL[z.head]), avoid: L(z.avoid), far: massWho === 'self' && z.reach === 'no' };
+    }),
+  }));
+}
+const planTitle = () => `${t('按摩槍五天計畫')}${massWho === 'partner' ? t('（別人幫忙）') : t('（自己按）')}`;
+const PLAN_LEAD = ['一天按一組，五天按完全身，另外兩天休息。', '寫的時間是一邊的時間，左右兩邊都要按。', '先開最低速，讓按摩槍浮在肌肉上慢慢移動；感覺是舒服的酸，10 分裡不超過 6 分。會刺痛、會麻就停。'];
+function printPlan() {
+  const box = $('#print-sheet'), weeks = [1, 2, 3, 4];
+  box.innerHTML = `<h1 class="ps-h1">${esc(planTitle())}</h1><p class="ps-date">${esc(new Date().toLocaleDateString(getLang() === 'en' ? 'en' : 'zh-TW'))}</p>
+    <p class="ps-lead">${PLAN_LEAD.map((x) => t(x)).join(' ')}</p>
+    <table class="ps-plan"><thead><tr><th>${t('按摩區')}</th><th>${t('每邊@col')}</th><th>${t('按摩頭@col')}</th><th>${t('避開')}</th></tr></thead>` +
+    planData().map((d) => `<tbody><tr class="ps-day"><th colspan="3">${esc(d.title)}　·　${d.minutes}</th><td>${t('按完打勾，第幾週：')}${weeks.map((w) => `<span class="ps-box">${w}</span>`).join('')}</td></tr>` +
+      d.zones.map((z) => `<tr><td>${esc(z.name)}${z.far ? `<small>${t('自己按不到，請人幫忙')}</small>` : ''}</td><td>${z.time}</td><td>${z.head}</td><td>${esc(z.avoid)}</td></tr>`).join('') + '</tbody>').join('') +
+    `</table><p class="ps-never"><b>${t('這些地方不要按')}${t('：')}</b>${MASSAGE_HOW.never.map((x) => esc(L(x))).join(t('；'))}${t('。')}</p>
+    <p class="ps-foot">${esc(t('姿勢和路線請看：{url}', { url: siteLink() }))}<br>${t('這些是一般的保健建議，不是治療。會痛、會麻，或不確定能不能按，請先問醫師或物理治療師。')}</p>`;
+  window.print();
+}
+function planText() {
+  const lines = [planTitle(), new Date().toLocaleDateString(getLang() === 'en' ? 'en' : 'zh-TW'), '', PLAN_LEAD.map((x) => t(x)).join(' '), ''];
+  for (const d of planData()) {
+    lines.push(`${d.title}　·　${d.minutes}`);
+    for (const z of d.zones) lines.push(`   [ ] ${z.name}${t('：')}${t('每邊 {time}', { time: z.time })}${t('，')}${z.head}${z.far ? `${t('，')}${t('自己按不到，請人幫忙')}` : ''}`, `       ${t('避開')}${t('：')}${z.avoid}`);
+    lines.push('');
+  }
+  lines.push(`${t('這些地方不要按')}${t('：')}${MASSAGE_HOW.never.map((x) => L(x)).join(t('；'))}${t('。')}`, '');
+  if (!window.claude) lines.push(t('姿勢和路線請看：{url}', { url: siteLink() }));
+  lines.push(t('這些是一般的保健建議，不是治療。會痛、會麻，或不確定能不能按，請先問醫師或物理治療師。'));
+  return lines.join('\n');
+}
 function massageHowHtml() {
   const H = MASSAGE_HOW, li = (xs) => xs.map((x) => `<li>${esc(L(x))}</li>`).join('');
   return `<p class="hint">${t('按摩槍用很快的小敲打讓肌肉放鬆。先看這六步，再到「按哪裡」看每個地方怎麼按。')}</p>
@@ -1979,7 +2017,10 @@ function massageHtml() {
         return `<div class="h3">${ok ? '✓ ' : ''}${t('第 {n} 天', { n: i + 1 })}　${esc(L(d.area))}　·　${t('約 {n} 分鐘', { n: dayMinutes(d) })}</div>` +
           d.zones.map((id, j) => zoneCard(zoneById(id), { next: d.zones[j + 1] ? zoneById(d.zones[j + 1]) : null })).join('') +
           `<button class="btn wide" data-act="mdone" data-i="${i}" aria-pressed="${ok}">${ok ? t('✓ 第 {n} 天按完了（再點一下取消）', { n: i + 1 }) : t('第 {n} 天按完了', { n: i + 1 })}</button>`;
-      }).join('') + `<p class="fine">${t('打勾的紀錄只存在這台裝置上，每個星期一會重新開始。')}</p>` + fine;
+      }).join('') + `<p class="fine">${t('打勾的紀錄只存在這台裝置上，每個星期一會重新開始。')}</p>
+        <div class="h3">${t('帶著走')}</div>
+        <p class="hint">${t('整份計畫印成一張表：每一區按多久、用哪個頭、要避開哪裡，還有四個星期的打勾格。')}</p>
+        <div class="grid2">${window.claude ? '' : `<button class="btn" data-act="plan-print">${icon('help')}${t('列印這張計畫')}</button>`}<button class="btn" data-act="plan-copy">${icon('share')}${t('複製文字')}</button></div>` + fine;
   }
   return who + seg + massageHowHtml() + fine;
 }
@@ -2330,6 +2371,12 @@ const actions = {
   },
   'sheet-toggle': (el) => { toggleSheet(el.dataset.type, el.dataset.id); render(); },
   'sheet-print': () => printSheet(),
+  'plan-print': () => printPlan(),
+  'plan-copy': async () => {
+    const text = planText();
+    try { await navigator.clipboard.writeText(text); toast(t('已複製，可以貼到訊息或文件裡')); }
+    catch { modal(`<h2>${esc(planTitle())}</h2><textarea readonly style="width:100%;min-height:50vh">${esc(text)}</textarea><button class="btn primary wide" data-close>${t('關閉')}</button>`); }
+  },
   'share-item': (el) => {
     const type = ['ex', 'mo', 'mz'].includes(el.dataset.type) ? el.dataset.type : 'st', id = el.dataset.id;
     const def = type === 'ex' ? exerciseById(id) : type === 'mz' ? zoneById(id) : type === 'mo' ? MOTIONS.flatMap((c) => c.items).find((x) => x.id === id) : STRETCHES.find((x) => x.id === id);
