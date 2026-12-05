@@ -451,6 +451,39 @@ try {
     await p.click('[data-act="showall"]'); await p.waitForTimeout(600);
     check('saved view and share link keep X-ray, section plane and exploded view', saved === 'x y40f 60' && cleared === '- - 0' && loaded === 'x y40f 60' && linked === 'x z25 30', `saved ${saved} | after Show all ${cleared} | loaded ${loaded} | from a link ${linked}`);
   }
+  // Buttons no other check presses: screenshot, help, about, whole muscle, notes, the layer list's eye, clearing the recent list.
+  {
+    const tap = async (sel, n = 0) => { const ok = await p.evaluate(([q, i]) => { const el = document.querySelectorAll(q)[i]; if (!el) return false; el.click(); return true; }, [sel, n]); await p.waitForTimeout(300); return ok; };
+    const openTab = async (name) => { await p.evaluate((n) => { const b = document.querySelector(`[data-tab="${n}"]`); if (b.getAttribute('aria-pressed') !== 'true' || document.querySelector('#sheet').hidden) b.click(); }, name); await p.waitForTimeout(300); };
+    const type = (v) => p.evaluate((val) => { const el = document.querySelector('#sheet-body textarea[data-act="note"]'); if (!el) return false; el.value = val; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); return true; }, v);
+    const r = {};
+    await openTab('tools'); await tap('#sheet-body [data-act="shot"]'); await p.waitForTimeout(700);
+    r.shot = await p.evaluate(async () => { const img = document.querySelector('img[alt]'); if (!img) return 0; if (!img.complete) await new Promise((res) => { img.onload = res; img.onerror = res; }); return document.querySelector('a[download]') ? img.naturalWidth : 0; });
+    await tap('[data-close]');
+    await openTab('tools'); await tap('#sheet-body [data-act="help"]'); r.help = await p.evaluate(() => /rotate/i.test(document.body.innerText)); await tap('[data-close]'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    await openTab('tools'); await tap('#sheet-body [data-act="about"]'); r.about = await p.evaluate(() => /BodyParts3D/i.test(document.body.innerText)); await tap('[data-close]'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    await pick(p, 'biceps brachii'); await tap('#selbar [data-act="info"]');
+    const one = await p.evaluate(() => __bd.app.state.selection.size);
+    await tap('#sheet-body [data-act="info-family"]'); await p.waitForTimeout(500);
+    r.family = `${one}>${await p.evaluate(() => __bd.app.state.selection.size)}`;
+    await pick(p, 'sartorius'); await tap('#selbar [data-act="info"]');
+    await type('smoke note'); await p.waitForTimeout(400); await openTab('tools');
+    r.noteListed = await p.evaluate(() => [...document.querySelectorAll('#sheet-body [data-act="tree-go"]')].some((x) => /sartorius/i.test(x.textContent)));
+    await pick(p, 'sartorius'); await tap('#selbar [data-act="info"]');
+    r.noteKept = await p.evaluate(() => document.querySelector('#sheet-body textarea[data-act="note"]')?.value);
+    await type(''); await p.waitForTimeout(300);
+    await tap('[data-act="showall"]'); await openTab('layers');
+    await p.evaluate(() => { const d = document.querySelector('#sheet-body details.tree[data-sys="bone"]'); d.open = true; d.dispatchEvent(new Event('toggle', { bubbles: true })); });
+    await p.waitForTimeout(500);
+    r.eye = await p.evaluate(() => { const b = document.querySelector('#sheet-body [data-act="tree-eye"]'); if (!b) return 'no eye'; const n = () => __bd.app.byKey.get(b.dataset.key).filter((x) => x.shown).length; const a = n(); b.click(); const h = n(); b.click(); return `${a}>${h}>${n()}`; });
+    await p.fill('#q', ''); await p.click('#q'); await p.waitForTimeout(300);
+    const had = await p.evaluate(() => document.querySelectorAll('#results .res').length);
+    await tap('#results [data-act="recent-clear"]'); await p.click('#q'); await p.waitForTimeout(300);
+    r.recent = `${had > 0}>${await p.evaluate(() => (document.querySelector('#results').hidden ? 0 : document.querySelectorAll('#results .res').length))}`;
+    await p.keyboard.press('Escape');
+    check('rarely used buttons work (screenshot, help, about, whole muscle, note, layer-list eye, clear recent)',
+      r.shot > 100 && r.help && r.about && r.family === '2>4' && r.noteListed && r.noteKept === 'smoke note' && /^([1-9]\d*)>0>\1$/.test(r.eye) && r.recent === 'true>0', JSON.stringify(r));
+  }
   check('no errors on desktop', !p.errors.length, p.errors.slice(0, 3).join(' | '));
 
   // a link to one exercise opens it directly
@@ -461,6 +494,12 @@ try {
   await lp.waitForTimeout(1200);
   const opened = await lp.evaluate(() => document.querySelector('#sheet-body .info h3')?.textContent || '');
   check('link to one exercise opens it', /Squat/.test(opened), opened);
+  // a video row on the how-to view opens the player in place
+  await lp.evaluate(() => document.querySelector('#sheet-body [data-act="ex-view"][data-v="guide"]')?.click()); await lp.waitForTimeout(300);
+  const rows = await lp.evaluate(() => document.querySelectorAll('#sheet-body [data-act="video"]').length);
+  await lp.evaluate(() => document.querySelector('#sheet-body [data-act="video"]')?.click()); await lp.waitForTimeout(400);
+  const player = await lp.evaluate(() => document.querySelector('#sheet-body iframe')?.src || '');
+  check('exercise video opens inline', rows > 0 && /youtube(-nocookie)?\.com\/embed\//.test(player), `${rows} videos, ${player.slice(0, 70)}`);
   await lp.close();
 
   // ---------- phone, Chinese: layout checks
