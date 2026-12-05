@@ -6,7 +6,7 @@
 
 A 3D model of the human body that you can rotate with a finger, peel layer by layer, and tap to read about
 every muscle and bone. It is made for physical therapy study and patient education.
-It runs in the browser with nothing to install, on phones and computers (hold a phone sideways and the panel moves to the left side, so the model stays in view). The interface and all descriptions
+It runs in the browser with nothing to install, on phones and computers (hold a phone sideways and the panel moves to the left side, so the model stays in view; on a phone with a notch everything keeps clear of it). The interface and all descriptions
 come in **English** and **Traditional Chinese**; switch at any time with the `EN` / `中` button at the top.
 
 - **1,136 selectable structures**: 424 muscle parts, 231 bones and teeth, 100 ligaments and retinacula, 85 peripheral nerves, plus cartilage, menisci, intervertebral discs, organs, heart and vessels, and the brain.

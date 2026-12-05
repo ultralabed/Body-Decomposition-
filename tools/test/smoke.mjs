@@ -800,12 +800,30 @@ try {
       });
     };
     const sw = [await sideways(844, 390), await sideways(932, 430)];
+    // The same on a phone with a notch: 47 px unusable at both sides and 21 px at the
+    // bottom (the page runs edge to edge, so it has to keep clear of them itself).
+    await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(300);
+    const notch = await p.evaluate(async () => {
+      const st = document.documentElement.style;
+      st.setProperty('--safe-l', '47px'); st.setProperty('--safe-r', '47px'); st.setProperty('--safe-b', '21px');
+      window.dispatchEvent(new Event('resize')); await new Promise((r) => setTimeout(r, 300));
+      const r = (q) => document.querySelector(q).getBoundingClientRect();
+      const tabs = [...document.querySelectorAll('#tabs [data-tab]')].map((x) => x.getBoundingClientRect());
+      const out = { title: Math.round(r('#sheet-title').left), lang: Math.round(innerWidth - r('#lang-btn').right), tabL: Math.round(tabs[0].left), tabR: Math.round(innerWidth - tabs.at(-1).right), tabB: Math.round(innerHeight - tabs[0].bottom),
+        bar: Math.round(r('#selbar').left - r('#sheet').right), barR: Math.round(innerWidth - r('#selbar').right), sheetR: Math.round(r('#sheet').right), inset: { ...window.__bd.app.insets } };
+      for (const k of ['--safe-l', '--safe-r', '--safe-b']) st.removeProperty(k);
+      window.dispatchEvent(new Event('resize')); await new Promise((r) => setTimeout(r, 200));
+      return out;
+    });
     await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(400);
     await p.evaluate(() => { window.__bd.select([]); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(300);
     const swOk = (x) => x.sheet.t === 0 && x.sheet.l === 0 && x.sheet.r <= x.w * 0.47 && x.sheet.b === x.tabs.t && x.bar.l >= x.sheet.r && x.search.l >= x.sheet.r && x.inset.left === x.sheet.r && x.inset.bottom === 58 && x.bar.b <= x.tabs.t && x.tabs.b === x.h && x.tabsIn === 7 && x.tabsN === 7;
     check('phone held sideways: the panel stands at the left, the model keeps the right',
       sw.every(swOk),
       sw.map((x) => `${x.w} x ${x.h}: panel x ${x.sheet.l}..${x.sheet.r}, y ${x.sheet.t}..${x.sheet.b} | selection bar from x ${x.bar.l}, search box from x ${x.search.l} | ${x.tabsIn} of ${x.tabsN} tabs on screen | camera keeps clear of left ${x.inset.left} px, bottom ${x.inset.bottom} px`).join(' || '));
+    check('phone held sideways with a notch: nothing sits under the notch or the home indicator',
+      notch.title >= 47 && notch.lang >= 47 && notch.tabL >= 47 && notch.tabR >= 47 && notch.tabB >= 21 && notch.bar >= 0 && notch.barR >= 47 && notch.inset.left === notch.sheetR && notch.inset.bottom === 79,
+      `844 x 390, 47 px at each side and 21 px at the bottom: panel title starts at x ${notch.title} | language button ends ${notch.lang} px from the right edge, selection bar ${notch.barR} px | first tab starts at x ${notch.tabL}, last ends ${notch.tabR} px from the right, tabs end ${notch.tabB} px above the bottom | camera keeps clear of left ${notch.inset.left} px (panel ends at ${notch.sheetR}), bottom ${notch.inset.bottom} px`);
   }
   check('search finds exercises, stretches, joint movements and spinal roots',
     rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),

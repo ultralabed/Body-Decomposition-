@@ -85,12 +85,12 @@ function syncLayout() {
     const w = open ? sheet.offsetWidth : 0;
     root.style.setProperty('--panel-open', w + 'px');
     root.style.setProperty('--sheet-h', '0px');
-    core.setInsets(w, 58);
+    core.setInsets(w, tabs.offsetHeight || 58);
   } else {
     const h = open ? sheet.offsetHeight : 0;
     root.style.setProperty('--panel-open', '0px');
     root.style.setProperty('--sheet-h', h + 'px');
-    core.setInsets(0, h + 58);
+    core.setInsets(0, h + (tabs.offsetHeight || 58)); // the tab bar is taller on a phone with a home indicator
   }
 }
 
