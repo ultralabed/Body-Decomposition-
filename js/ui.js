@@ -1336,6 +1336,7 @@ function motionsHtml() {
     <div class="h3">${t('主要出力的肌肉（金色）')}</div><div class="chips">${uniq(primeSet).map((p) => chip(p, 'prime')).join('')}</div>
     ${assistSet.size ? `<div class="h3">${t('幫忙的肌肉（青色）')}</div><div class="chips">${uniq(assistSet).map((p) => chip(p, 'assist')).join('')}</div>` : ''}
     ${antSet.size ? `<div class="h3">${t('對手肌肉：做相反的動作，這時會被拉長（紫色）')}</div><div class="chips">${uniq(antSet).map((p) => chip(p, 'antag')).join('')}</div>` : ''}
+    <div style="margin-top:10px">${shareItemBtn('mo', m.id)}</div>
     <div class="opt" style="margin-top:10px"><div class="txt"><b>${t('其他肌肉變淡')}</b><small>${t('只留下有出力的肌肉，比較好看清楚')}</small></div>
       <button class="switch" role="switch" aria-checked="${motionFocus}" aria-label="${t('其他肌肉變淡')}" data-act="motion-focus"></button></div>
     <button class="btn wide" data-act="motion-exit" style="margin-top:12px">${t('結束這個動作')}</button>
@@ -1594,7 +1595,8 @@ function shareLink() {
   return location.origin + location.pathname + '#' + q.toString();
 }
 // Link that opens one exercise or stretch directly (for a patient).
-const itemLink = (type, id) => location.origin + location.pathname + '#' + new URLSearchParams({ [type]: id, lang: getLang() }).toString();
+// A joint movement shown on the left side says so; the right side is what a link opens by default.
+const itemLink = (type, id) => location.origin + location.pathname + '#' + new URLSearchParams({ [type]: id, ...(type === 'mo' && motionSide === 'L' && !motionBoth ? { side: 'L' } : {}), lang: getLang() }).toString();
 async function shareItem(type, id, name) {
   const url = itemLink(type, id);
   try {
@@ -1613,7 +1615,7 @@ export function applyHash() {
   if (q.get('st') && STRETCHES.some((x) => x.id === q.get('st'))) { actions['sheet-open-stretch']({ dataset: { id: q.get('st') } }); return true; }
   for (const cat of q.get('mo') ? MOTIONS : []) {
     const m = cat.items.find((x) => x.id === q.get('mo'));
-    if (m) { motionView = 'joint'; startMotion(m, cat.both); openTab('motions'); return true; }
+    if (m) { motionView = 'joint'; motionSide = q.get('side') === 'L' ? 'L' : 'R'; startMotion(m, cat.both); openTab('motions'); return true; }
   }
   const g = q.get('g'), c = q.get('c'), s = q.get('s');
   if (g && g.length === GROUPS.length) GROUPS.forEach((x, i) => { app.state.groups[x.id].on = g[i] === '1'; });
@@ -1960,8 +1962,8 @@ const actions = {
   'sheet-toggle': (el) => { toggleSheet(el.dataset.type, el.dataset.id); render(); },
   'sheet-print': () => printSheet(),
   'share-item': (el) => {
-    const type = el.dataset.type === 'ex' ? 'ex' : 'st', id = el.dataset.id;
-    const def = type === 'ex' ? exerciseById(id) : STRETCHES.find((x) => x.id === id);
+    const type = ['ex', 'mo'].includes(el.dataset.type) ? el.dataset.type : 'st', id = el.dataset.id;
+    const def = type === 'ex' ? exerciseById(id) : type === 'mo' ? MOTIONS.flatMap((c) => c.items).find((x) => x.id === id) : STRETCHES.find((x) => x.id === id);
     if (def) shareItem(type, id, L(def.name));
   },
   'sheet-copy': async () => {
