@@ -2,7 +2,8 @@
 // kind, tours, attachments, root card, section plane...), then does one thing
 // that can pull the app out of it (a peel button, Reset view, another tab, a
 // search, Escape...), then presses what is left in the open panel. It looks
-// for script errors from buttons that outlived their mode.
+// for script errors, and for a panel that still shows a mode's buttons after
+// the mode has ended.
 //
 //   node tools/test/modes.mjs --progress       # desktop; slow in headless Chromium (10 minutes or more)
 //   node tools/test/modes.mjs --device phone
@@ -53,7 +54,7 @@ const wait = (ms = 120) => page.waitForTimeout(ms);
 const click = async (sel, nth = 0) => { const ok = await page.evaluate(([s, n]) => { const el = document.querySelectorAll(s)[n]; if (!el || el.disabled) return false; el.click(); return true; }, [sel, nth]); await wait(); return ok; };
 // Open a panel (pressing the tab of the panel that is already open would close it).
 const tab = async (name) => { const ok = await page.evaluate((n) => { const b = document.querySelector(`[data-tab="${n}"]`); if (!b) return false; if (b.getAttribute('aria-pressed') !== 'true' || document.querySelector('#sheet').hidden) b.click(); return true; }, name); await wait(); return ok; };
-const card = async (q) => (await search(q)) && ((await click('#sheet-body [data-act="iview"]')), true); // the card's first view: the facts
+const card = async (q) => (await search(q)) && (await click('#selbar [data-act="info"]')); // open the card on its facts (a phone does not open it by itself)
 const search = async (q) => { await page.fill('#q', q); await wait(350); const ok = await click('#results .res'); await wait(500); return ok; };
 const quiz = (kind) => async () => (await tab('quiz')) && (await click(`[data-act="quiz-set"][data-k="kind"][data-v="${kind}"]`)) && (await click('[data-act="quiz-start"]'));
 
@@ -67,7 +68,7 @@ const MODES = {
   'muscle tour': async () => (await tab('regions')) && (await click('#sheet-body [data-act="tour-start"][data-id^="m-"]')),
   'attachments': async () => (await card('biceps brachii')) && (await click('#sheet-body [data-act="attach"], #selbar [data-act="attach"]')),
   'train view': async () => (await search('gluteus medius')) && (await click('#selbar [data-act="train"]')),
-  'bone card landmark': async () => (await search('tibia')) && (await click('#sheet-body [data-act="landmark-show"]')),
+  'bone card landmark': async () => (await card('tibia')) && (await click('#sheet-body [data-act="landmark-show"]')),
   'root card': async () => (await tab('groups')) && ((await click('[data-act="gview"][data-v="root"]')), await click('#sheet-body [data-act="root"]', 4)),
   'nerve': async () => (await tab('groups')) && ((await click('[data-act="gview"][data-v="nerve"]')), await click('#sheet-body [data-act="nerve"]', 2)),
   'section plane': async () => (await tab('tools')) && (await click('#sheet-body [data-act="clip-axis"]')),
@@ -82,6 +83,9 @@ const LEAVE = {
   'search a muscle': () => search('deltoid'), 'tap the model': canvasTap,
   'exit button': () => click('#mode-exit'), 'close the panel': () => click('#sheet-close'), 'language': () => click('#lang-btn'),
 };
+
+// Buttons that only make sense while their mode is on.
+const MODE_ONLY = ['motion-side', 'motion-play', 'motion-t', 'motion-focus', 'motion-exit', 'ex-side', 'ex-exit', 'ex-focus', 'quiz-opt', 'quiz-next', 'quiz-skip', 'quiz-pick', 'quiz-flip', 'quiz-know', 'quiz-exit', 'tour-step', 'tour-end'];
 
 // Press up to n controls that are showing in the panel, the selection bar and the mode bar.
 function pressSome(n) {
@@ -118,6 +122,13 @@ for (const [mode, enter] of Object.entries(MODES)) {
     await wait(250);
     const entered = errors.slice();
     await doLeave();
+    // No mode is on (no exit button, no mode bar) but the open panel still shows a mode's own buttons: a stale panel.
+    const stale = await page.evaluate((acts) => {
+      const hid = (id) => { const el = document.querySelector(id); return !el || el.hidden; };
+      if (!hid('#mode-exit') || !hid('#modebar') || hid('#sheet')) return '';
+      return [...new Set([...document.querySelectorAll('#sheet-body [data-act]')].map((el) => el.dataset.act).filter((a) => acts.includes(a)))].join(', ');
+    }, MODE_ONLY);
+    if (stale) errors.push(`stale panel: no mode is on, but the panel still shows ${stale}`);
     const pressed = await page.evaluate(pressSome, 6).catch((e) => ['(page: ' + String(e.message).split('\n')[0] + ')']);
     await wait(300);
     combos++;
