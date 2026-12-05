@@ -1,0 +1,137 @@
+// Mode-crossing test: goes into every mode (joint movement, exercise, each quiz
+// kind, tours, attachments, root card, section plane...), then does one thing
+// that can pull the app out of it (a peel button, Reset view, another tab, a
+// search, Escape...), then presses what is left in the open panel. It looks
+// for script errors from buttons that outlived their mode.
+//
+//   node tools/test/modes.mjs --progress       # desktop; slow in headless Chromium (10 minutes or more)
+//   node tools/test/modes.mjs --device phone
+//   node tools/test/modes.mjs --only motion    # modes whose name contains this
+//
+// Exit code 0 = no errors.
+
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const arg = (name, dflt) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : dflt; };
+const device = arg('device', 'desktop'), only = arg('only', ''), lang = arg('lang', 'en');
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
+const server = http.createServer((req, res) => {
+  const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  const file = path.join(root, url.endsWith('/') ? url + 'index.html' : url);
+  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
+  fs.createReadStream(file).pipe(res);
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const base = `http://127.0.0.1:${server.address().port}/index.html`;
+
+const browser = await chromium.launch();
+const ctx = await browser.newContext(device === 'phone'
+  ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }
+  : { viewport: { width: 960, height: 600 }, deviceScaleFactor: 1 });
+const page = await ctx.newPage();
+let errors = [];
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message + ' | ' + (e.stack || '').split('\n').slice(1, 3).map((s) => s.trim().replace(/http:\/\/[^/]+\//, '')).join(' < ')));
+page.on('console', (m) => { if (m.type() === 'error' && !/GL Driver|GPU stall|youtube|ERR_|Failed to load resource/i.test(m.text())) errors.push('console: ' + m.text()); });
+page.on('dialog', (d) => d.accept().catch(() => {}));
+page.on('popup', (p) => p.close().catch(() => {}));
+await page.addInitScript(() => { try { localStorage.setItem('bd.seenHelp', 'true'); } catch { /* ignore */ } window.print = () => {}; });
+await page.goto(`${base}?lang=${lang}`);
+await page.waitForFunction('window.__bd && window.__bd.app.ready', null, { timeout: 120000 });
+await page.waitForTimeout(500);
+
+const wait = (ms = 120) => page.waitForTimeout(ms);
+// Click the first element that matches, straight in the page (no scrolling needed). False if none.
+const click = async (sel, nth = 0) => { const ok = await page.evaluate(([s, n]) => { const el = document.querySelectorAll(s)[n]; if (!el || el.disabled) return false; el.click(); return true; }, [sel, nth]); await wait(); return ok; };
+// Open a panel (pressing the tab of the panel that is already open would close it).
+const tab = async (name) => { const ok = await page.evaluate((n) => { const b = document.querySelector(`[data-tab="${n}"]`); if (!b) return false; if (b.getAttribute('aria-pressed') !== 'true' || document.querySelector('#sheet').hidden) b.click(); return true; }, name); await wait(); return ok; };
+const card = async (q) => (await search(q)) && ((await click('#sheet-body [data-act="iview"]')), true); // the card's first view: the facts
+const search = async (q) => { await page.fill('#q', q); await wait(350); const ok = await click('#results .res'); await wait(500); return ok; };
+const quiz = (kind) => async () => (await tab('quiz')) && (await click(`[data-act="quiz-set"][data-k="kind"][data-v="${kind}"]`)) && (await click('[data-act="quiz-start"]'));
+
+const MODES = {
+  'joint movement': async () => (await tab('motions')) && ((await click('[data-act="mview"][data-v="joint"]')), await click('#sheet-body [data-act="motion"]', 3)),
+  'exercise': async () => (await tab('motions')) && ((await click('[data-act="mview"][data-v="exercise"]')), await click('#sheet-body [data-act="exercise"]', 2)),
+  'exercise joint demo': async () => (await MODES.exercise()) && (await click('#sheet-body [data-act="ex-joint"]')),
+  'quiz name': quiz('name'), 'quiz find': quiz('find'), 'quiz nerve': quiz('nerve'), 'quiz action': quiz('action'), 'quiz flashcards': quiz('card'),
+  'quiz landmark': quiz('landmark'), 'quiz tap landmark': quiz('spot'), 'quiz attached here': quiz('attach'), 'quiz feel and guess': quiz('palp'), 'quiz root': quiz('root'),
+  'landmark tour': async () => (await tab('regions')) && (await click('#sheet-body [data-act="tour-start"]', 1)),
+  'muscle tour': async () => (await tab('regions')) && (await click('#sheet-body [data-act="tour-start"][data-id^="m-"]')),
+  'attachments': async () => (await card('biceps brachii')) && (await click('#sheet-body [data-act="attach"], #selbar [data-act="attach"]')),
+  'train view': async () => (await search('gluteus medius')) && (await click('#selbar [data-act="train"]')),
+  'bone card landmark': async () => (await search('tibia')) && (await click('#sheet-body [data-act="landmark-show"]')),
+  'root card': async () => (await tab('groups')) && ((await click('[data-act="gview"][data-v="root"]')), await click('#sheet-body [data-act="root"]', 4)),
+  'nerve': async () => (await tab('groups')) && ((await click('[data-act="gview"][data-v="nerve"]')), await click('#sheet-body [data-act="nerve"]', 2)),
+  'section plane': async () => (await tab('tools')) && (await click('#sheet-body [data-act="clip-axis"]')),
+  'compare': async () => (await card('biceps femoris')) && (await click('#sheet-body [data-act="compare-start"]')) && (await search('semitendinosus')),
+};
+const canvasTap = async () => { const s = page.viewportSize(); const x = s.width * 0.5, y = s.height * 0.4; if (device === 'phone') await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); await wait(300); return true; };
+const LEAVE = {
+  'peel: bones': () => click('#peel [data-peel="4"]'),
+  'Reset view': () => click('[data-act="reset"]'), 'Show all': () => click('[data-act="showall"]'), 'Undo': () => click('[data-act="undo"]'),
+  'Escape': async () => { await page.keyboard.press('Escape'); await wait(); return true; },
+  'tab Layers': () => tab('layers'), 'tab Movements': () => tab('motions'), 'tab Quiz': () => tab('quiz'), 'same tab again (closes it)': () => click('#tabs [aria-pressed="true"]'),
+  'search a muscle': () => search('deltoid'), 'tap the model': canvasTap,
+  'exit button': () => click('#mode-exit'), 'close the panel': () => click('#sheet-close'), 'language': () => click('#lang-btn'),
+};
+
+// Press up to n controls that are showing in the panel, the selection bar and the mode bar.
+function pressSome(n) {
+  const names = [];
+  for (let k = 0; k < n; k++) {
+    const all = [...document.querySelectorAll('#sheet-body button, #sheet-body [data-act], #sheet-body input, #selbar button, #modebar button, #fxbar button')].filter((el) => {
+      if (el.disabled || el.type === 'file' || (el.closest('a[href]') && !el.closest('a[href^="#"]'))) return false;
+      const b = el.getBoundingClientRect(); return b.width > 2 && b.height > 2;
+    });
+    if (!all.length) break;
+    // Go through the kinds of button in turn, so each kind in the panel gets pressed.
+    const kinds = [...new Set(all.map((el) => el.dataset.act || el.id || el.tagName))];
+    const kind = kinds[(window.__turn = (window.__turn || 0) + 1) % kinds.length];
+    const el = all.find((x) => (x.dataset.act || x.id || x.tagName) === kind);
+    names.push(kind);
+    if (el.type === 'range') { el.value = String((+el.min + +el.max) / 2); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } else el.click();
+  }
+  return names;
+}
+
+let combos = 0, bad = 0, skipped = [];
+const seen = new Set();
+for (const [mode, enter] of Object.entries(MODES)) {
+  if (only && !mode.includes(only)) continue;
+  for (const [leave, doLeave] of Object.entries(LEAVE)) {
+    // A clean start: out of any mode, everything shown, nothing selected.
+    await click('#mode-exit'); await click('[data-act="showall"]'); await click('#peel [data-peel="1"]'); await page.fill('#q', '').catch(() => {});
+    errors = [];
+    if (!(await enter())) {
+      if (!skipped.includes(mode)) skipped.push(mode);
+      console.log(`could not enter "${mode}" (before "${leave}"): panel "${await page.evaluate(() => document.querySelector('#sheet-title')?.textContent + ' | ' + (document.querySelector('#sheet-body')?.innerText || '').replace(/\s+/g, ' ').slice(0, 160))}"`);
+      break;
+    }
+    await wait(250);
+    const entered = errors.slice();
+    await doLeave();
+    const pressed = await page.evaluate(pressSome, 6).catch((e) => ['(page: ' + String(e.message).split('\n')[0] + ')']);
+    await wait(300);
+    combos++;
+    if (errors.length) {
+      bad++;
+      for (const e of new Set(errors)) { if (seen.has(e)) continue; seen.add(e); console.log(`FAIL  ${mode} -> ${leave}${entered.includes(e) ? ' (while entering)' : ''} -> ${pressed.join(', ')}\n      ${e}`); }
+    }
+    if (leave === 'language') await click('#lang-btn'); // back to the starting language
+  }
+  if (process.argv.includes('--progress')) console.log(`      done: ${mode} (${combos} so far, ${bad} with errors)`);
+}
+const alive = await page.evaluate(() => !!(window.__bd && window.__bd.app.parts.length)).catch(() => false);
+await browser.close();
+server.close();
+if (skipped.length) console.log(`could not enter: ${skipped.join(', ')}`);
+console.log(`${combos} combinations (${device}, ${lang}), ${bad} with errors, ${seen.size} different error(s)${alive ? '' : ', app gone'}`);
+process.exit(bad || skipped.length || !alive ? 1 : 0);
