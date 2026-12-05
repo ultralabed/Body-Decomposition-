@@ -198,9 +198,11 @@ try {
   await p.click('[data-act="sheet-print"]'); await p.waitForTimeout(500);
   const printed = await p.evaluate(() => ({ called: !!window.__printed, steps: document.querySelectorAll('#print-sheet ol li').length, title: document.querySelector('#print-sheet h2')?.textContent || '' }));
   check('home exercise sheet: list and print view', listed === 1 && printed.called && printed.steps >= 3, `${listed} item; print: ${printed.title} (${printed.steps} steps)`);
+  await p.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (u) => { window.__copied = u; } }, configurable: true }); });
   await p.click('[data-act="sheet-copy"]'); await p.waitForTimeout(500);
-  const copied = await p.evaluate(() => document.querySelector('.modal textarea')?.value || document.querySelector('#toast')?.textContent || '');
-  check('home exercise sheet: copy text', copied.length > 10, copied.slice(0, 60).replace(/\n/g, ' / '));
+  const copied = await p.evaluate(() => window.__copied || '');
+  // the copied text names the exercise, lists its steps and gives a link that opens straight on it
+  check('home exercise sheet: copy text', copied.includes(recentEx.name) && /\n {3}1\) /.test(copied) && copied.includes(`#ex=${recentEx.ex}&lang=en`), `${copied.length} characters; ${copied.split('\n').filter((l) => /#ex=/.test(l)).join(' ').trim().slice(0, 120)}`);
   await p.evaluate(() => document.querySelector('.modal')?.remove());
   const missing = await p.evaluate('[...(globalThis.__i18nMissing || [])]');
   check('no missing English strings', !missing.length, missing.slice(0, 8).join(' | '));

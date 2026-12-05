@@ -293,7 +293,7 @@ const EN = {
   '訓練': 'exercise', '伸展': 'stretch', '列印': 'Print', '複製文字': 'Copy text',
   '已複製，可以貼到訊息或文件裡': 'Copied. Paste it into a message or a document.',
   '在訓練動作或伸展的說明裡按「加入居家運動單」，就可以把它們整理成一張單子列印或複製給病人。': 'Tap "Add to home exercise sheet" on an exercise or a stretch to collect them into one sheet you can print or copy for a patient.',
-  '動作示範與影片：{url}': 'Demonstrations and videos: {url}',
+  '動作示範與影片：{url}': 'Demonstrations and videos: {url}', '看示範：{url}': 'Watch it: {url}',
   '這是一般性的參考，請依照治療師給你的次數和強度做；有疼痛就停下來。': 'This is general guidance: follow the amount and intensity your therapist gives you, and stop if it hurts.',
   '次數／組數：': 'Reps / sets: ', '每天：': 'Per day: ',
   // recent

@@ -1109,7 +1109,7 @@ async function sheetData() {
     const def = type === 'ex' ? exerciseById(id) : STRETCHES.find((x) => x.id === id);
     const d = (type === 'ex' ? g : st)[id];
     if (!def) return null;
-    return { type, name: L(def.name), alt: def.name[lang === 'en' ? 0 : 1], steps: d?.steps?.[lang] || d?.steps?.zh || [],
+    return { type, id, name: L(def.name), alt: def.name[lang === 'en' ? 0 : 1], steps: d?.steps?.[lang] || d?.steps?.zh || [],
       notes: (type === 'ex' ? d?.mistakes : d?.caution)?.[lang] || [],
       easier: d?.easier?.[lang] || '', harder: d?.harder?.[lang] || '' };
   }).filter(Boolean);
@@ -1120,11 +1120,13 @@ async function sheetText() {
   const lines = [t('居家運動單'), new Date().toLocaleDateString(getLang() === 'en' ? 'en' : 'zh-TW'), ''];
   items.forEach((x, i) => {
     const kind = x.type === 'ex' ? t('訓練') : t('伸展');
-    lines.push(`${i + 1}. ${x.name} ${getLang() === 'en' ? `(${kind})` : `（${kind}）`}`);
+    lines.push(`${i + 1}. ${x.name}${getLang() === 'en' ? ` (${kind})` : `（${kind}）`}`);
     x.steps.forEach((s, j) => lines.push(`   ${j + 1}) ${s}`));
     if (x.notes.length) lines.push(`   ${x.type === 'ex' ? t('常見錯誤') : t('注意')}${t('：')}${x.notes.join(' ')}`);
     if (x.easier) lines.push(`   ${t('簡單版')}${t('：')}${x.easier}`);
     if (x.harder) lines.push(`   ${t('進階版')}${t('：')}${x.harder}`);
+    // A link that opens straight on this item (not inside the card: its address is not the site's).
+    if (!window.claude) lines.push(`   ${t('看示範：{url}', { url: itemLink(x.type, x.id) })}`);
     lines.push('');
   });
   lines.push(t('動作示範與影片：{url}', { url: siteLink() }));
