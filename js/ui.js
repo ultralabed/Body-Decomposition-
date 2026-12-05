@@ -574,6 +574,16 @@ function setupSearch() {
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { results.querySelector('.res')?.click(); }
     if (e.key === 'Escape') { results.hidden = true; input.blur(); }
+    if (e.key === 'ArrowDown' && !results.hidden) { const first = results.querySelector('.res, .res-chip'); if (first) { e.preventDefault(); first.focus(); } }
+  });
+  // Arrow keys walk through the rows; up from the first row goes back to the box.
+  results.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Escape') return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.key === 'Escape') { input.focus(); return; } // back to the box; Escape there closes the list
+    const rows = [...results.querySelectorAll('.res, .res-chip, .res-clear')];
+    const at = rows.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1);
+    if (at < 0) input.focus(); else rows[Math.min(at, rows.length - 1)].focus();
   });
   clear.addEventListener('click', () => { input.value = ''; run(); input.focus(); });
   results.addEventListener('click', (e) => {

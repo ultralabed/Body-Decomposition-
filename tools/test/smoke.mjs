@@ -408,6 +408,16 @@ try {
   const tryGot = await p.evaluate(() => ({ q: document.querySelector('#q').value, ex: document.querySelector('#results .res')?.dataset.ex || '' }));
   check('empty search box offers example words', tryN === 8 && tryGot.q === 'squat' && tryGot.ex === 'squat', `${tryN} examples; "squat" → box "${tryGot.q}", first row exercise ${tryGot.ex}`);
   await p.fill('#q', ''); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  // arrow keys walk through the rows, Enter opens the one in focus
+  await p.click('#q'); await p.fill('#q', 'squat'); await p.waitForTimeout(350);
+  await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown');
+  const kbAt = await p.evaluate(() => document.activeElement?.querySelector?.('b')?.textContent || '');
+  await p.keyboard.press('ArrowUp'); await p.keyboard.press('ArrowUp');
+  const kbBack = await p.evaluate(() => document.activeElement?.id || '');
+  await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); await p.waitForTimeout(900);
+  const kbOpen = await p.evaluate(() => document.querySelector('#sheet-body h3')?.textContent || '');
+  await p.evaluate(() => document.querySelector('#mode-exit')?.click()); await p.waitForTimeout(300);
+  check('search rows can be walked with the arrow keys', kbAt === 'Bulgarian split squat' && kbBack === 'q' && kbOpen === 'Squat', `second row "${kbAt}"; up twice → #${kbBack}; down + Enter opens "${kbOpen}"`);
   check('search finds exercises, stretches, joint movements and spinal roots',
     rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),
     `${rowSquat}; ${rowPush}; ${rowAbd}; ${rowC5}; ${rowPiri} → card ${piriCard}; movement "${moOn.h}" on: ${moOn.exit}`);

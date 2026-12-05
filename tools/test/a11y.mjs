@@ -80,8 +80,11 @@ async function run(theme, lang) {
     if ((await page.getAttribute(`[data-tab="${tab}"]`, 'aria-pressed')) !== 'true') await page.click(`[data-tab="${tab}"]`);
     await page.waitForTimeout(200); await collect(tab);
   }
+  // the search box: its example words when empty, then one search for each kind of row
+  await page.click('#q'); await page.waitForTimeout(250); await collect('search examples');
+  for (const q of ['squat', 'stretch', 'wrist', 'c5', 'quiz', 'shoulder flexion', 'asis', 'femoral artery']) { await page.fill('#q', q); await page.waitForTimeout(250); await collect(`search "${q}"`); }
   await page.fill('#q', 'biceps'); await page.waitForTimeout(250); await collect('search results');
-  await page.click('#results .res'); await page.waitForTimeout(800); await collect('info card');
+  await page.click('#results .res[data-key]'); await page.waitForTimeout(800); await collect('info card');
   await page.click('#selbar [data-act="train"]'); await page.waitForTimeout(300); await collect('train view');
   // keyboard: Tab from the start must reach the search box, the main tabs and the peel buttons
   await page.keyboard.press('Escape'); await page.click('body', { position: { x: 5, y: 5 } }).catch(() => {});
