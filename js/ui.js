@@ -1788,7 +1788,7 @@ function zoneBody(z, next) {
     <ol class="steps">
       <li><b>${partner ? t('姿勢（別人幫忙）') : t('姿勢（自己按）')}</b>${t('：')}${esc(L(partner ? z.partner : z.self))}</li>
       <li><b>${t('怎麼走')}</b>${t('：')}${esc(L(z.path))}</li>
-      <li><b>${t('按多久')}</b>${t('：')}${t('每邊約 {time}，用{head}。左右兩邊都要按。', { time: secText(z.sec), head: t(HEAD_NAME[z.head]) })}</li>
+      <li><b>${t('按多久')}</b>${t('：')}${t('每邊約 {time}（運動前暖身只要約 30 秒），用{head}。左右兩邊都要按。', { time: secText(z.sec), head: t(HEAD_NAME[z.head]) })}</li>
     </ol>
     <div class="note"><b>${t('避開')}　</b>${esc(L(z.avoid))}</div>
     <div class="ztimer"><button class="btn${zoneTimer?.id === z.id ? '' : ' primary'}" data-act="mz-timer" data-id="${z.id}">${zoneTimer?.id === z.id ? t('停止計時') : t('開始計時')}</button><span id="zone-timer" role="timer">${timerText(z)}</span></div>

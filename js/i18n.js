@@ -346,7 +346,7 @@ const EN = {
   '全身分成 20 區。點一區，那裡的肌肉會亮起來，並告訴你姿勢、怎麼走、按多久、要避開哪裡。': 'The body in 20 zones. Tap one: its muscles light up, with the position, the path, how long, and what to keep off.',
   '在哪裡：': 'Where:', '姿勢（別人幫忙）': 'Position (with a helper)', '姿勢（自己按）': 'Position (on your own)',
   '怎麼走': 'Path', '按多久': 'How long',
-  '每邊約 {time}，用{head}。左右兩邊都要按。': 'About {time} a side, with {head}. Do both sides.',
+  '每邊約 {time}（運動前暖身只要約 30 秒），用{head}。左右兩邊都要按。': 'About {time} a side (about 30 seconds if it is a warm-up before exercise), with {head}. Do both sides.',
   '圓球頭@use': 'the ball head', '平頭@use': 'the flat head', '軟頭@use': 'the soft head', '小圓頭@use': 'the small head',
   '{n} 秒': '{n} seconds', '{n} 分鐘': '{n} min', '每邊 {time}': '{time} a side',
   '避開': 'Keep off', '按完接著伸展': 'Stretch afterwards', '練這裡的動作（點一下看示範）': 'Exercises for this area (tap to see them)',
