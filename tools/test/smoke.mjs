@@ -757,6 +757,32 @@ try {
       pFoot.dir[1] < -0.3 && pFoot.dir[1] > -0.75 && pFoot.dir[2] < -0.5 && Math.abs(pCalf.dir[1]) < 0.3 && pCalf.dir[2] < -0.8 && phFoot.dir[1] < -0.3 && phFoot.under <= 14 && phBack.under <= 14,
       `sole and heel: camera at ${pFoot.dir.join(', ')} (from behind and below) | lower leg, automatic: ${pCalf.dir.join(', ')} | phone 390 px: sole and heel ${phFoot.under} px of the muscles' boxes behind the selection bar, lower back ${phBack.under} px (limit 14)`);
   }
+  {
+    // A search row that lights its structures and then opens a panel (a condition,
+    // a spinal root): on a phone the camera was framed for the tall free area before
+    // the panel came up and stayed that close, so the panel covered half of what was
+    // lit. The flight in progress is now framed again for the smaller area.
+    await p.setViewportSize({ width: 390, height: 780 }); await p.waitForTimeout(400);
+    const lit = async (q) => {
+      await p.evaluate(() => { document.querySelector('#sheet-close')?.click(); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(900);
+      await p.fill('#q', q); await p.waitForTimeout(400);
+      await p.evaluate(() => document.querySelector('#results .res')?.click()); await p.waitForTimeout(1500);
+      return p.evaluate(() => {
+        const b = __bd, v = new b.app.camera.position.constructor();
+        let top = 1e9, bottom = -1e9;
+        for (const part of b.selectedParts()) { const a = part.mesh.geometry.attributes.position.array; for (let i = 0; i < a.length; i += 21) { const s = b.toScreen(v.set(a[i], a[i + 1], a[i + 2])); if (s) { top = Math.min(top, s.y); bottom = Math.max(bottom, s.y); } } }
+        const bar = document.querySelector('#selbar').getBoundingClientRect().top, box = document.querySelector('label.search').getBoundingClientRect().bottom;
+        return { n: b.selectedParts().length, open: !document.querySelector('#sheet').hidden, under: Math.max(0, Math.round(bottom - bar)), above: Math.max(0, Math.round(box - top)), tall: Math.round(bottom - top), free: Math.round(bar - box) };
+      });
+    };
+    const fElbow = await lit('tennis elbow'), fRoot = await lit('c5');
+    await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(400);
+    await p.evaluate(() => document.querySelector('[data-act="showall"]').click()); await p.waitForTimeout(300);
+    const okFit = (f) => f.n > 0 && f.open && f.under <= 4 && f.above <= 4 && f.tall > f.free * 0.5;
+    check('phone: a search row that opens a panel leaves what it lit in sight',
+      okFit(fElbow) && okFit(fRoot),
+      [['tennis elbow', fElbow], ['c5', fRoot]].map(([q, f]) => `${q}: ${f.n} lit, panel open ${f.open}, ${f.tall} px tall in ${f.free} px free, ${f.under} px behind the bar, ${f.above} px behind the search box`).join(' | '));
+  }
   check('search finds exercises, stretches, joint movements and spinal roots',
     rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),
     `${rowSquat}; ${rowPush}; ${rowAbd}; ${rowC5}; ${rowPiri} → card ${piriCard}; movement "${moOn.h}" on: ${moOn.exit}`);

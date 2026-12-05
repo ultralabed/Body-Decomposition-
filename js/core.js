@@ -181,6 +181,10 @@ export function setInsets(left, bottom) {
     camera.position.sub(controls.target).multiplyScalar(k).add(controls.target);
   }
   app.insets = { left, bottom };
+  // Still flying to something that was framed for the old free area (a search
+  // row lights its muscles and then opens a panel): frame it again for the new one.
+  // (Only the distance: where it is flying to may have moved with the exploded view.)
+  if (flight?.frame) { const f = flight.frame, to = framing(f.box, f.d, f.pad); flight.p1.copy(flight.t1).addScaledVector(f.d, to.position.distanceTo(to.target)); }
   applyInsets();
   requestRender();
 }
@@ -705,6 +709,14 @@ export function flyTo(position, target, ms = 650) {
 // (defaults to the current viewing direction).
 export function frameBox(box, dir, { pad = 1.15, ms = 650 } = {}) {
   if (box.isEmpty()) return;
+  const d = (dir ? dir.clone() : camera.position.clone().sub(controls.target)).normalize();
+  const { position, target } = framing(box, d, pad);
+  flyTo(position, target, ms);
+  if (flight) flight.frame = { box: box.clone(), d, pad };
+}
+// Where the camera stands to see the whole box from direction `d`, in the
+// part of the screen the panels leave free.
+function framing(box, d, pad) {
   const center = box.getCenter(new THREE.Vector3());
   const size = box.getSize(new THREE.Vector3());
   const radius = Math.max(0.035, size.length() / 2);
@@ -712,7 +724,6 @@ export function frameBox(box, dir, { pad = 1.15, ms = 650 } = {}) {
   const usableH = Math.max(0.3, (h - app.insets.bottom) / h), usableW = Math.max(0.3, (w - app.insets.left) / w);
   const vFov = THREE.MathUtils.degToRad(camera.fov);
   const tanV = Math.tan(vFov / 2) * usableH, tanH = Math.tan(vFov / 2) * camera.aspect * usableW;
-  const d = (dir ? dir.clone() : camera.position.clone().sub(controls.target)).normalize();
   let dist;
   if (Math.abs(d.y) > 0.6) {
     dist = radius / Math.sin(Math.atan(Math.min(tanV, tanH)));
@@ -723,7 +734,7 @@ export function frameBox(box, dir, { pad = 1.15, ms = 650 } = {}) {
     dist = Math.max(halfH / tanV, halfW / tanH) + halfW * 0.6;
   }
   dist *= pad;
-  flyTo(center.clone().addScaledVector(d, dist), center, ms);
+  return { position: center.clone().addScaledVector(d, dist), target: center };
 }
 
 export function boxOfParts(parts) {
