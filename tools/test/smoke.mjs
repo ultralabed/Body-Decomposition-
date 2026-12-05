@@ -408,7 +408,7 @@ try {
   const tryN = await p.evaluate(() => document.querySelectorAll('#results [data-try]').length);
   await p.evaluate(() => [...document.querySelectorAll('#results [data-try]')].find((b) => b.textContent === 'squat')?.click()); await p.waitForTimeout(350);
   const tryGot = await p.evaluate(() => ({ q: document.querySelector('#q').value, ex: document.querySelector('#results .res')?.dataset.ex || '' }));
-  check('empty search box offers example words', tryN === 8 && tryGot.q === 'squat' && tryGot.ex === 'squat', `${tryN} examples; "squat" → box "${tryGot.q}", first row exercise ${tryGot.ex}`);
+  check('empty search box offers example words', tryN === 9 && tryGot.q === 'squat' && tryGot.ex === 'squat', `${tryN} examples; "squat" → box "${tryGot.q}", first row exercise ${tryGot.ex}`);
   await p.fill('#q', ''); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   // arrow keys walk through the rows, Enter opens the one in focus
   await p.click('#q'); await p.fill('#q', 'squat'); await p.waitForTimeout(350);
@@ -426,7 +426,24 @@ try {
   // a short word must start a word: "acl" is not "supraclavicular", "ear" is not "forearm"
   const rowsFor = async (q) => { await p.fill('#q', q); await p.waitForTimeout(350); return p.evaluate(() => [...document.querySelectorAll('#results .res b')].map((b) => b.textContent).join(' | ')); };
   const rowsAcl = await rowsFor('acl'), rowsEar = await rowsFor('ear');
-  check('short search words match whole word starts only', rowsAcl === 'Anterior cruciate ligament' && rowsEar === 'Ear', `acl → ${rowsAcl}; ear → ${rowsEar}`);
+  check('short search words match whole word starts only', rowsAcl === 'Anterior cruciate ligament | ACL injury' && rowsEar === 'Ear', `acl → ${rowsAcl}; ear → ${rowsEar}`);
+  // Common conditions by name: the whole name puts the condition first, a structure's own name keeps
+  // the structure first; the row lights up the structures and the Info panel says one sentence and "not a diagnosis".
+  {
+    const data = await p.evaluate(async () => { const cat = await import('./js/catalog.js'); const bad = []; for (const c of cat.CONDITIONS) for (const k of c.keys) if (!__bd.app.byKey.has(k)) bad.push(c.id + ': ' + k); return { n: cat.CONDITIONS.length, bad, ids: new Set(cat.CONDITIONS.map((c) => c.id)).size }; });
+    const first = {};
+    for (const q of ['tennis elbow', '網球肘', '五十肩', 'frozen shoulder', 'golfer’s elbow', '媽媽手', 'slipped disc', 'sprained ankle', 'acl', 'achilles', '坐骨神經', 'rotator cuff', 'knee pain']) first[q] = await firstRow(q);
+    const wantCond = ['tennis elbow', '網球肘', '五十肩', 'frozen shoulder', 'golfer’s elbow', '媽媽手', 'slipped disc', 'sprained ankle'].filter((q) => !/^cond:/.test(first[q]));
+    const wantOther = ['acl', 'achilles', '坐骨神經', 'rotator cuff', 'knee pain'].filter((q) => /^cond:/.test(first[q]) || !first[q]);
+    await p.fill('#q', 'tennis elbow'); await p.waitForTimeout(350);
+    await p.click('#results .res[data-cond]'); await p.waitForTimeout(900);
+    const shown = await p.evaluate(() => ({ sel: __bd.selectedParts().map((x) => x.key), faded: __bd.app.parts.filter((x) => x.user === 1).length, note: document.querySelector('#sheet-body .cond')?.textContent || '', fine: document.querySelector('#sheet-body .cond + .fine')?.textContent || '', open: !document.querySelector('#sheet').hidden }));
+    await p.evaluate(() => { __bd.select([__bd.app.parts.find((x) => x.key === 'patella').id]); }); await p.waitForTimeout(400);
+    const gone = await p.evaluate(() => !document.querySelector('#sheet-body .cond'));
+    await p.click('[data-act="showall"]'); await p.waitForTimeout(400);
+    check('search finds common conditions and lights up the structures involved', data.n >= 25 && data.ids === data.n && !data.bad.length && !wantCond.length && !wantOther.length && shown.sel.includes('extensor carpi radialis brevis') && shown.sel.length === 8 && shown.faded > 500 && /outer side of the elbow/.test(shown.note) && /not a diagnosis/.test(shown.fine) && shown.open && gone,
+      `${data.n} conditions${data.bad.length ? ', UNKNOWN STRUCTURES ' + data.bad.join('; ') : ''}${wantCond.length ? ' | no condition row first for: ' + wantCond.join(', ') : ''}${wantOther.length ? ' | condition row wrongly first for: ' + wantOther.join(', ') : ''} | tennis elbow: ${shown.sel.length} parts lit, ${shown.faded} faded, note "${shown.note.slice(0, 40)}…", "${shown.fine.slice(0, 30)}…"; note gone after another pick: ${gone}`);
+  }
   check('search finds exercises, stretches, joint movements and spinal roots',
     rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),
     `${rowSquat}; ${rowPush}; ${rowAbd}; ${rowC5}; ${rowPiri} → card ${piriCard}; movement "${moOn.h}" on: ${moOn.exit}`);

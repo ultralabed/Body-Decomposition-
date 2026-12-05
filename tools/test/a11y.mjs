@@ -82,7 +82,8 @@ async function run(theme, lang) {
   }
   // the search box: its example words when empty, then one search for each kind of row
   await page.click('#q'); await page.waitForTimeout(250); await collect('search examples');
-  for (const q of ['squat', 'stretch', 'wrist', 'c5', 'quiz', 'shoulder flexion', 'asis', 'femoral artery']) { await page.fill('#q', q); await page.waitForTimeout(250); await collect(`search "${q}"`); }
+  for (const q of ['squat', 'stretch', 'wrist', 'c5', 'quiz', 'shoulder flexion', 'asis', 'femoral artery', 'tennis elbow']) { await page.fill('#q', q); await page.waitForTimeout(250); await collect(`search "${q}"`); }
+  await page.click('#results .res[data-cond]'); await page.waitForTimeout(800); await collect('condition note');
   await page.fill('#q', 'biceps'); await page.waitForTimeout(250); await collect('search results');
   await page.click('#results .res[data-key]'); await page.waitForTimeout(800); await collect('info card');
   await page.click('#selbar [data-act="train"]'); await page.waitForTimeout(300); await collect('train view');

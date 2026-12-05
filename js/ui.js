@@ -5,7 +5,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import * as core from './core.js';
 import { app, on, NORMAL, GHOST, HIDDEN } from './core.js';
-import { GROUPS, PEEL, SYS, LAYER, REGION, REGION_ORDER, REGIONS, MUSCLE_GROUPS, MOTIONS, OPPOSITE, NERVES, ROOTS, ROOT_FACTS, EXERCISES, EXERCISE_CATS, STRETCHES, TOURS, MUSCLE_TOURS } from './catalog.js';
+import { GROUPS, PEEL, SYS, LAYER, REGION, REGION_ORDER, REGIONS, MUSCLE_GROUPS, MOTIONS, OPPOSITE, NERVES, ROOTS, ROOT_FACTS, EXERCISES, EXERCISE_CATS, STRETCHES, TOURS, MUSCLE_TOURS, CONDITIONS } from './catalog.js';
 import * as motion from './motion.js';
 import * as attach from './attach.js';
 import { createQuiz } from './quiz.js';
@@ -467,8 +467,8 @@ const NOT_IN_MODEL = [
   [/patellar (lig|tend)|髕韌帶|髕腱/, '這個模型沒有髕韌帶（髕腱）。'],
   [/burs|滑囊|lymph|淋巴|tongue|舌頭|vagus|迷走|phrenic|膈神經|thoracolumbar|胸腰筋膜|coccyx|tailbone|尾椎|尾骨/, '這個模型沒有這個構造。'],
 ];
-// Lower case, one kind of dash, and "disc" spelt the way the data spells it.
-const searchNorm = (s) => s.toLowerCase().replace(/[‐-―−/]/g, '-').replace(/\s*-\s*/g, '-').replace(/\bdiscs?\b/g, 'disk');
+// Lower case, a plain apostrophe (phones type a curly one), one kind of dash, and "disc" spelt the way the data spells it.
+const searchNorm = (s) => s.toLowerCase().replace(/[’‘]/g, "'").replace(/[‐-―−/]/g, '-').replace(/\s*-\s*/g, '-').replace(/\bdiscs?\b/g, 'disk');
 function buildSearchIndex() {
   searchIndex = [...app.byKey.entries()].map(([key, parts]) => ({
     key, zh: searchNorm(parts[0].info.zh), en: searchNorm(key), alias: SEARCH_ALIASES[key] || [],
@@ -497,6 +497,8 @@ function recentRow(entry) {
 const mgRow = (e) => `<button class="res" data-mg="${e.c}:${e.i}"><i class="dot dot-group"></i><span><b>${esc(L(e.it.name))}</b><small>${esc(e.it.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('群組')}</span></button>`;
 const rgRow = (e) => `<button class="res" data-rg="${e.r.id}"><i class="dot dot-group dot-region"></i><span><b>${esc(L(e.r.name))}</b><small>${esc(e.r.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('部位@row')}</span></button>`;
 const moRow = (e) => `<button class="res" data-mo="${e.c}:${e.i}"><i class="dot" style="background:var(--accent)"></i><span><b>${esc(L(e.m.name))}</b><small>${esc(e.m.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('關節動作@row')}</span></button>`;
+// A common condition: a row lights up the structures usually involved.
+const condRow = (c) => `<button class="res" data-cond="${c.id}"><i class="dot dot-group" style="box-shadow:inset 0 0 0 3px #ff9f0a"></i><span><b>${esc(L(c.name))}</b><small>${esc(c.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('常見問題')}</span></button>`;
 const rootRow = (e) => `<button class="res" data-root="${e.id}"><i class="dot" style="background:#ffd60a"></i><span><b>${e.id}</b><small>${t('這個神經根支配的肌肉')}</small></span><span class="tag">${t('神經根')}</span></button>`;
 const PANEL_NAME = { layers: '圖層', regions: '部位', groups: '肌群', motions: '動作@tab', quiz: '測驗', tools: '工具' };
 const VIEW_NAME = { func: '功能肌群', nerve: '依神經', root: '依神經根', joint: '關節動作', exercise: '訓練動作' };
@@ -513,8 +515,8 @@ function setupSearch() {
       if (document.activeElement !== input) { results.hidden = true; return; }
       results.hidden = false;
       // One example of each kind of thing the search knows: a muscle, a group,
-      // an exercise, a stretch, a part of the body, a root, a landmark, a panel.
-      const tries = getLang() === 'en' ? ['biceps', 'quads', 'squat', 'stretch', 'wrist', 'C5', 'ASIS', 'quiz'] : ['二頭', '股四頭', '深蹲', '拉筋', '手腕', 'C5', '髂前上棘', '測驗'];
+      // an exercise, a stretch, a part of the body, a root, a landmark, a common condition, a panel.
+      const tries = getLang() === 'en' ? ['biceps', 'quads', 'squat', 'stretch', 'wrist', 'C5', 'ASIS', 'tennis elbow', 'quiz'] : ['二頭', '股四頭', '深蹲', '拉筋', '手腕', 'C5', '髂前上棘', '網球肘', '測驗'];
       results.innerHTML = (recent.length ? `<div class="res-head">${t('最近看過')}</div>` + recent.join('') +
         `<button class="res-clear" data-act="recent-clear">${t('清除紀錄')}</button>` : '') +
         `<div class="res-head">${t('試試看')}</div><div class="res-try">${tries.map((w) => `<button class="res-chip" data-try="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
@@ -584,6 +586,13 @@ function setupSearch() {
       const s = nameScore(q, searchNorm(m.name[0]), searchNorm(m.name[1]));
       if (s >= 0) scored.push([after(s, 0.3), { row: moRow({ c, i, m }), en: m.name[1] }]);
     }));
+    // Common conditions by name (「網球肘」, "frozen shoulder"): the whole name goes
+    // first, a part of it ("elbow") after the structures.
+    for (const c of CONDITIONS) {
+      const s = nameScore(q, searchNorm(c.name[0]), searchNorm(c.name[1]), c.alias.map(searchNorm));
+      // Not the loosest match (every word somewhere): "knee pain" should fall through to the knee, not to one condition.
+      if (s >= 0 && s <= 2) scored.push([after(s, 0.05), { row: condRow(c), en: c.name[1] }]);
+    }
     const rootQ = /^([ctls]\d{1,2})(\s*(nerve\s+)?(root|myotome|dermatome|神經根|肌節|皮節))?$/.exec(q);
     if (rootQ && ROOTS.includes(rootQ[1].toUpperCase())) scored.push([-0.1, { row: rootRow({ id: rootQ[1].toUpperCase() }), en: '' }]);
     // The app's own panels ("quiz", 「觸診」, "x-ray"), after everything else that fits as well.
@@ -657,6 +666,11 @@ function setupSearch() {
       results.hidden = true; input.value = ''; clear.hidden = true; input.blur();
       if (b.dataset.mo) { const [c, i] = b.dataset.mo.split(':'); motionView = 'joint'; actions.motion({ dataset: { c, i } }); openTab('motions'); }
       else { groupView = 'root'; actions.root({ dataset: { id: b.dataset.root } }); openTab('groups'); }
+      return;
+    }
+    if (b.dataset.cond) {
+      results.hidden = true; input.value = ''; clear.hidden = true; input.blur();
+      showCondition(b.dataset.cond);
       return;
     }
     if (b.dataset.ex || b.dataset.st) {
@@ -1348,7 +1362,29 @@ function motionsHtml() {
 // ---------------------------------------------------------------- panel: info
 
 let infoView = 'about'; // about | train
-function infoHtml() {
+// A condition picked from the search: its structures are lit and the Info
+// panel starts with one plain sentence about it. The note stays only while
+// that selection stays (picking anything else drops it).
+let activeCondition = null; // { id, sel }
+const selText = () => [...app.state.selection].sort().join('.');
+function showCondition(id) {
+  const c = CONDITIONS.find((x) => x.id === id); if (!c) return;
+  const parts = c.keys.flatMap((k) => app.byKey.get(k) || []);
+  if (!parts.length) return;
+  spotlight(parts);
+  activeCondition = { id, sel: selText() };
+  infoView = 'about';
+  openTab('info');
+}
+function conditionNote() {
+  if (!activeCondition) return '';
+  if (activeCondition.sel !== selText()) { activeCondition = null; return ''; }
+  const c = CONDITIONS.find((x) => x.id === activeCondition.id);
+  return `<div class="kid cond" data-lead="${esc(L(c.name))}${t('：')}">${esc(L(c.where))}</div>
+    <p class="fine" style="margin-top:-2px">${t('這裡只說明位置和常見相關的構造，不是診斷。有疼痛請給專業人員評估。')}</p>`;
+}
+function infoHtml() { return conditionNote() + infoBody(); }
+function infoBody() {
   const sel = core.selectedParts();
   if (sel.length && sel.every(isSoft)) {
     const seg = `<div class="seg" style="margin-bottom:12px">${[['about', t('說明')], ['train', t('動作與訓練')]].map(([v, label]) => `<button data-act="iview" data-v="${v}" aria-pressed="${infoView === v}">${label}</button>`).join('')}</div>`;
@@ -1762,7 +1798,7 @@ langBtn.addEventListener('click', () => changeLang(getLang() === 'en' ? 'zh' : '
 
 // "What's new" in Tools: each row takes you to the feature.
 const NEW_THINGS = [
-  ['searchall', '搜尋找得到更多東西', '訓練動作、伸展、身體部位、肌群、神經根都可以搜：點搜尋框看範例'],
+  ['searchall', '搜尋找得到更多東西', '訓練動作、伸展、身體部位、肌群、神經根、常見問題（網球肘、五十肩）都可以搜：點搜尋框看範例'],
   ['rootcard', '神經根小卡', '點一節神經根，看它的皮膚感覺點、代表動作和反射'],
   ['root', '測驗：神經根', '看代表動作，選出它檢查的是哪一節'],
   ['mtour', '肌肉觸診導覽', '一塊一塊亮起來，告訴你怎麼摸到它（8 個部位）'],

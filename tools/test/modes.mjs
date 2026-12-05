@@ -97,6 +97,7 @@ const LEAVE = {
   'search: exercise row': () => searchRow('deadlift', 'ex'), 'search: stretch row': () => searchRow('hamstring stretch', 'st'),
   'search: movement row': () => searchRow('hip abduction', 'mo'), 'search: root row': () => searchRow('l4', 'root'),
   'search: panel row': () => searchRow('myotome', 'panel'), 'search: landmark row': () => searchRow('asis', 'lm'),
+  'search: condition row': () => searchRow('tennis elbow', 'cond'),
   'search: example word': async () => { await page.fill('#q', ''); await page.evaluate(() => document.querySelector('#q').focus()); await wait(250); return click('#results [data-try]', 2); },
   'exit button': () => click('#mode-exit'), 'close the panel': () => click('#sheet-close'), 'language': () => click('#lang-btn'),
   // Things that change the picture while the mode is on.
