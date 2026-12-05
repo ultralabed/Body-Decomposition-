@@ -283,6 +283,8 @@ details.tree summary small { margin-left: auto; color: var(--dim); font-weight: 
 /* list cards (groups, motions) */
 .card-btn { display: block; width: 100%; text-align: left; padding: 9px 12px; border-radius: 12px; background: var(--raise); margin-bottom: 6px; }
 .card-btn:hover { background: var(--raise2); }
+/* The picked row keeps its background: the grey small print is too faint on the darker one. */
+.card-btn[aria-pressed="true"] { box-shadow: inset 4px 0 0 var(--accent); }
 .card-btn.role-prime { box-shadow: inset 4px 0 0 var(--warn); }
 .card-btn.role-assist { box-shadow: inset 4px 0 0 #36c5c0; }
 .card-btn.role-stab { box-shadow: inset 4px 0 0 #5b9dff; }

@@ -803,3 +803,12 @@ export const CONDITIONS = [
     ['大腳趾往第二趾歪，根部內側凸出來。第一蹠骨往內偏，大腳趾往外偏。', 'The big toe leans toward the second toe and its base sticks out on the inner side. The first metatarsal drifts inward and the big toe outward.'],
     ['first metatarsal bone', 'proximal phalanx of big toe', 'oblique head of adductor hallucis', 'transverse head of adductor hallucis']),
 ];
+// The same conditions grouped by part of the body, for the list in the Groups panel.
+export const CONDITION_AREAS = [
+  { cat: ['肩膀和上臂', 'Shoulder & upper arm'], ids: ['frozen-shoulder', 'rotator-cuff', 'biceps-tendon', 'thoracic-outlet'] },
+  { cat: ['手肘、手腕和手', 'Elbow, wrist & hand'], ids: ['tennis-elbow', 'golfers-elbow', 'cubital-tunnel', 'carpal-tunnel', 'de-quervain', 'tfcc', 'trigger-finger'] },
+  { cat: ['頭頸和脊椎', 'Head, neck & spine'], ids: ['stiff-neck', 'tmj', 'disc', 'sciatica'] },
+  { cat: ['髖部和大腿', 'Hip & thigh'], ids: ['piriformis', 'gtps', 'groin-strain', 'itbs'] },
+  { cat: ['膝蓋', 'Knee'], ids: ['pfps', 'jumpers-knee', 'acl', 'meniscus'] },
+  { cat: ['小腿和腳', 'Lower leg & foot'], ids: ['shin-splints', 'achilles', 'ankle-sprain', 'plantar-fasciitis', 'flat-foot', 'bunion'] },
+];

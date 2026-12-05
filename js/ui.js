@@ -5,7 +5,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import * as core from './core.js';
 import { app, on, NORMAL, GHOST, HIDDEN } from './core.js';
-import { GROUPS, PEEL, SYS, LAYER, REGION, REGION_ORDER, REGIONS, MUSCLE_GROUPS, MOTIONS, OPPOSITE, NERVES, ROOTS, ROOT_FACTS, EXERCISES, EXERCISE_CATS, STRETCHES, TOURS, MUSCLE_TOURS, CONDITIONS } from './catalog.js';
+import { GROUPS, PEEL, SYS, LAYER, REGION, REGION_ORDER, REGIONS, MUSCLE_GROUPS, MOTIONS, OPPOSITE, NERVES, ROOTS, ROOT_FACTS, EXERCISES, EXERCISE_CATS, STRETCHES, TOURS, MUSCLE_TOURS, CONDITIONS, CONDITION_AREAS } from './catalog.js';
 import * as motion from './motion.js';
 import * as attach from './attach.js';
 import { createQuiz } from './quiz.js';
@@ -443,6 +443,7 @@ const PANEL_WORDS = [
   ['groups', 'func', ['肌群', 'groups', 'muscle groups']],
   ['groups', 'nerve', ['神經支配', 'innervation', 'nerve supply', 'nerves']],
   ['groups', 'root', ['神經根', 'nerve roots', 'roots', 'myotome', 'myotomes', 'dermatome', 'dermatomes', '肌節', '皮節']],
+  ['groups', 'cond', ['常見問題', '病', '病名', '疾病', '傷害', '運動傷害', 'conditions', 'condition', 'common conditions', 'pathology', 'pathologies', 'disorders', 'sports injuries']],
   ['motions', 'joint', ['關節動作', 'joint movements', 'movements', 'motion', 'range of motion', 'rom', '活動度']],
   ['motions', 'exercise', ['訓練', '訓練動作', '運動', 'exercises', 'exercise', 'workout', 'training']],
   ['quiz', '', ['測驗', 'quiz', 'test', 'flashcards', 'flashcard', '考試', '練習', '閃卡', '字卡']],
@@ -501,7 +502,7 @@ const moRow = (e) => `<button class="res" data-mo="${e.c}:${e.i}"><i class="dot"
 const condRow = (c) => `<button class="res" data-cond="${c.id}"><i class="dot dot-group" style="box-shadow:inset 0 0 0 3px #ff9f0a"></i><span><b>${esc(L(c.name))}</b><small>${esc(c.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('常見問題')}</span></button>`;
 const rootRow = (e) => `<button class="res" data-root="${e.id}"><i class="dot" style="background:#ffd60a"></i><span><b>${e.id}</b><small>${t('這個神經根支配的肌肉')}</small></span><span class="tag">${t('神經根')}</span></button>`;
 const PANEL_NAME = { layers: '圖層', regions: '部位', groups: '肌群', motions: '動作@tab', quiz: '測驗', tools: '工具' };
-const VIEW_NAME = { func: '功能肌群', nerve: '依神經', root: '依神經根', joint: '關節動作', exercise: '訓練動作' };
+const VIEW_NAME = { func: '功能肌群', nerve: '依神經', root: '依神經根', cond: '常見問題@list', joint: '關節動作', exercise: '訓練動作' };
 const panelRow = (e) => `<button class="res" data-panel="${e.tab}" data-view="${e.view}"><i class="dot dot-group dot-region" style="box-shadow:inset 0 0 0 3px var(--dim)"></i><span><b>${t(PANEL_NAME[e.tab])}${e.view ? ' · ' + t(VIEW_NAME[e.view]) : ''}</b><small>${t('打開這個面板')}</small></span><span class="tag">${t('面板')}</span></button>`;
 const lmRow = (e) => `<button class="res" data-lm="${esc(e.bone)}" data-i="${e.i}"><i class="dot" style="background:#ffd60a"></i><span><b>${esc(L([e.x.zh, e.x.en]))}</b><small>${esc(keyName(e.bone))}</small></span><span class="tag">${t('骨頭標記')}</span></button>`;
 function setupSearch() {
@@ -877,7 +878,7 @@ function groupParts(item) {
   const re = new RegExp(item.match);
   return app.parts.filter((p) => isSoft(p) && re.test(p.key));
 }
-let groupView = 'func'; // func | nerve | root
+let groupView = 'func'; // func | nerve | root | cond
 const nerveParts = (id) => app.parts.filter((p) => p.info.nv?.includes(id));
 const nervePaths = (id) => app.parts.filter((p) => p.info.np?.includes(id)); // the 3D nerve itself
 const rootParts = (r) => app.parts.filter((p) => p.info.rt?.includes(r));
@@ -907,13 +908,19 @@ function rootCardHtml() {
 }
 function groupsHtml() {
   const other = getLang() === 'en' ? 0 : 1; // show the other language as a small subtitle
-  const seg = `<div class="seg" style="margin-bottom:10px">${[['func', t('功能肌群')], ['nerve', t('依神經')], ['root', t('依神經根')]].map(([v, label]) => `<button data-act="gview" data-v="${v}" aria-pressed="${groupView === v}">${label}</button>`).join('')}</div>`;
+  const seg = `<div class="seg" style="margin-bottom:10px">${[['func', t('功能肌群')], ['nerve', t('依神經')], ['root', t('依神經根')], ['cond', t('常見問題@list')]].map(([v, label]) => `<button data-act="gview" data-v="${v}" aria-pressed="${groupView === v}">${label}</button>`).join('')}</div>`;
   if (groupView === 'nerve') {
     return seg + `<p class="hint">${t('選一條神經，它管的肌肉會全部亮起來。這條神經受傷時，這些肌肉可能會沒力。')}</p>` +
       NERVES.map((c) => `<div class="h3">${esc(L(c.cat))}</div>` + c.items.map((n) => {
         const k = countKeys(nerveParts(n.id));
         return k ? `<button class="card-btn" data-act="nerve" data-id="${n.id}"><b>${esc(L(n.name))}</b><em>${t('{n} 條肌肉', { n: k })}</em><small>${esc(n.name[other])}</small></button>` : '';
       }).join('')).join('') + `<p class="fine">${t('黃色的線是這條神經走的路線（有 3D 形狀的才會出現），粗細只是示意，不是真實比例。')}</p>`;
+  }
+  if (groupView === 'cond') {
+    // The picked one's sentence stays on top while the list is browsed.
+    const row = (c) => `<button class="card-btn" data-act="cond" data-id="${c.id}" aria-pressed="${activeCondition?.id === c.id && activeCondition.sel === selText()}"><b>${esc(L(c.name))}</b><em>${c.keys.length === 1 ? t('1 個構造') : t('{n} 個構造', { n: c.keys.length })}</em><small>${esc(c.name[other])}</small></button>`;
+    return seg + `<p class="hint">${t('選一個常見問題，通常跟它有關的構造會亮起來，並用一句話說明它在哪裡。只講位置，不是診斷。')}</p>` + conditionNote() +
+      CONDITION_AREAS.map((a) => `<div class="h3">${esc(L(a.cat))}</div>` + a.ids.map((id) => row(CONDITIONS.find((c) => c.id === id))).join('')).join('');
   }
   if (groupView === 'root') {
     const chip = (r) => { const k = countKeys(rootParts(r)); return k ? `<button class="btn" data-act="root" data-id="${r}">${r}<em style="font-style:normal;opacity:.6;font-weight:500;margin-left:4px">${k}</em></button>` : ''; };
@@ -1367,12 +1374,15 @@ let infoView = 'about'; // about | train
 // that selection stays (picking anything else drops it).
 let activeCondition = null; // { id, sel }
 const selText = () => [...app.state.selection].sort().join('.');
-function showCondition(id) {
+// From the search the Info panel opens; from the list in the Groups panel the
+// list stays, with the sentence on top of it.
+function showCondition(id, stay = false) {
   const c = CONDITIONS.find((x) => x.id === id); if (!c) return;
   const parts = c.keys.flatMap((k) => app.byKey.get(k) || []);
   if (!parts.length) return;
   spotlight(parts);
   activeCondition = { id, sel: selText() };
+  if (stay) { render(); sheetBody.scrollTop = 0; return; }
   infoView = 'about';
   openTab('info');
 }
@@ -1799,6 +1809,7 @@ langBtn.addEventListener('click', () => changeLang(getLang() === 'en' ? 'zh' : '
 // "What's new" in Tools: each row takes you to the feature.
 const NEW_THINGS = [
   ['searchall', '搜尋找得到更多東西', '訓練動作、伸展、身體部位、肌群、神經根、常見問題（網球肘、五十肩）都可以搜：點搜尋框看範例'],
+  ['cond', '常見問題清單', '網球肘、五十肩、媽媽手…共 29 種：選一個，相關的構造會亮起來'],
   ['rootcard', '神經根小卡', '點一節神經根，看它的皮膚感覺點、代表動作和反射'],
   ['root', '測驗：神經根', '看代表動作，選出它檢查的是哪一節'],
   ['mtour', '肌肉觸診導覽', '一塊一塊亮起來，告訴你怎麼摸到它（8 個部位）'],
@@ -1817,6 +1828,8 @@ const actions = {
       openTab('regions');
       const head = [...sheetBody.querySelectorAll('.h3')].find((h) => (id === 'mtour' ? /肌肉觸診|Muscle palpation/ : /觸診導覽：一個|Palpation tours/).test(h.textContent));
       head?.scrollIntoView({ block: 'start' });
+    } else if (id === 'cond') {
+      groupView = 'cond'; openTab('groups');
     } else if (id === 'rootcard') {
       groupView = 'root'; openTab('groups');
     } else if (id === 'palp' || id === 'attach' || id === 'root') {
@@ -1906,6 +1919,7 @@ const actions = {
     toast(t(msg, { name: L(it.name), n: new Set(parts.map((p) => p.key)).size }));
   },
   gview: (el) => { groupView = el.dataset.v; render(); sheetBody.scrollTop = 0; },
+  cond: (el) => showCondition(el.dataset.id, true),
   nerve: (el) => {
     const n = nerveById(el.dataset.id), parts = nerveParts(n.id);
     spotlight(parts, null, nervePaths(n.id));

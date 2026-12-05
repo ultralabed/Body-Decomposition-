@@ -441,6 +441,17 @@ try {
     await p.evaluate(() => { __bd.select([__bd.app.parts.find((x) => x.key === 'patella').id]); }); await p.waitForTimeout(400);
     const gone = await p.evaluate(() => !document.querySelector('#sheet-body .cond'));
     await p.click('[data-act="showall"]'); await p.waitForTimeout(400);
+    // The same conditions as a list in the Groups panel: 29 rows in 6 groups; picking one keeps the list and puts its sentence on top.
+    const areas = await p.evaluate(async () => { const cat = await import('./js/catalog.js'); const ids = cat.CONDITION_AREAS.flatMap((a) => a.ids); return { n: ids.length, unique: new Set(ids).size, unknown: ids.filter((id) => !cat.CONDITIONS.some((c) => c.id === id)), missing: cat.CONDITIONS.filter((c) => !ids.includes(c.id)).map((c) => c.id) }; });
+    const panelRow = await firstRow('conditions');
+    await p.click('#results .res[data-panel]'); await p.waitForTimeout(400);
+    const list = await p.evaluate(() => ({ view: document.querySelector('#sheet-body [data-act="gview"][aria-pressed="true"]')?.dataset.v, rows: document.querySelectorAll('#sheet-body [data-act="cond"]').length, heads: document.querySelectorAll('#sheet-body .h3').length }));
+    await p.evaluate(() => document.querySelector('#sheet-body [data-act="cond"][data-id="frozen-shoulder"]').click()); await p.waitForTimeout(900);
+    const picked = await p.evaluate(() => ({ sel: __bd.selectedParts().map((x) => x.key), note: document.querySelector('#sheet-body .cond')?.textContent || '', pressed: document.querySelector('#sheet-body [data-act="cond"][aria-pressed="true"]')?.dataset.id || '', rows: document.querySelectorAll('#sheet-body [data-act="cond"]').length, groupsTab: document.querySelector('[data-tab="groups"]').getAttribute('aria-pressed') }));
+    await p.click('[data-act="showall"]'); await p.waitForTimeout(400);
+    check('common conditions are also a list in the Groups panel', areas.n === data.n && areas.unique === areas.n && !areas.unknown.length && !areas.missing.length && /^panel:/.test(panelRow) && list.view === 'cond' && list.rows === data.n && list.heads === 6
+      && picked.sel.includes('glenohumeral ligaments') && /stiff shoulder/.test(picked.note) && picked.pressed === 'frozen-shoulder' && picked.rows === data.n && picked.groupsTab === 'true',
+      `"conditions" → ${panelRow}; ${list.rows} rows under ${list.heads} headings${areas.missing.length ? ', NOT IN THE LIST: ' + areas.missing.join(', ') : ''}${areas.unknown.length ? ', UNKNOWN: ' + areas.unknown.join(', ') : ''} | frozen shoulder picked: ${picked.sel.length} parts lit, note "${picked.note.slice(0, 36)}…", row marked ${picked.pressed || 'none'}, list still there: ${picked.rows === data.n}`);
     check('search finds common conditions and lights up the structures involved', data.n >= 25 && data.ids === data.n && !data.bad.length && !wantCond.length && !wantOther.length && shown.sel.includes('extensor carpi radialis brevis') && shown.sel.length === 8 && shown.faded > 500 && /outer side of the elbow/.test(shown.note) && /not a diagnosis/.test(shown.fine) && shown.open && gone,
       `${data.n} conditions${data.bad.length ? ', UNKNOWN STRUCTURES ' + data.bad.join('; ') : ''}${wantCond.length ? ' | no condition row first for: ' + wantCond.join(', ') : ''}${wantOther.length ? ' | condition row wrongly first for: ' + wantOther.join(', ') : ''} | tennis elbow: ${shown.sel.length} parts lit, ${shown.faded} faded, note "${shown.note.slice(0, 40)}…", "${shown.fine.slice(0, 30)}…"; note gone after another pick: ${gone}`);
   }

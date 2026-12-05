@@ -80,6 +80,12 @@ async function run(theme, lang) {
     if ((await page.getAttribute(`[data-tab="${tab}"]`, 'aria-pressed')) !== 'true') await page.click(`[data-tab="${tab}"]`);
     await page.waitForTimeout(200); await collect(tab);
   }
+  // the list of common conditions in the Groups panel, before and after picking one
+  await page.click('[data-tab="groups"]'); await page.waitForTimeout(200);
+  if (await page.evaluate(() => document.querySelector('#sheet').hidden)) { await page.click('[data-tab="groups"]'); await page.waitForTimeout(200); }
+  await page.click('#sheet-body [data-act="gview"][data-v="cond"]'); await page.waitForTimeout(200); await collect('conditions list');
+  await page.click('#sheet-body [data-act="cond"]'); await page.waitForTimeout(600); await collect('conditions list, one picked');
+  await page.click('[data-act="showall"]'); await page.waitForTimeout(300);
   // the search box: its example words when empty, then one search for each kind of row
   await page.click('#q'); await page.waitForTimeout(250); await collect('search examples');
   for (const q of ['squat', 'stretch', 'wrist', 'c5', 'quiz', 'shoulder flexion', 'asis', 'femoral artery', 'tennis elbow']) { await page.fill('#q', q); await page.waitForTimeout(250); await collect(`search "${q}"`); }
