@@ -616,6 +616,19 @@ try {
     await p.evaluate(() => { const a = __bd.app; a.state.side = 'all'; a.state.groups.bone.op = 1; __bd.emit('groups'); });
     await p.click('[data-act="showall"]'); await p.waitForTimeout(500);
   }
+  // A window 900 to 1,040 px wide with a panel open: the search box and the
+  // language button stop short of the Peel panel.
+  {
+    const gaps = [];
+    for (const w of [900, 960, 1020]) {
+      await p.setViewportSize({ width: w, height: 700 });
+      await p.evaluate(() => { if (document.querySelector('#sheet').hidden) document.querySelector('[data-tab="layers"]').click(); }); await p.waitForTimeout(300);
+      gaps.push(await p.evaluate(() => Math.round(document.querySelector('#peel').getBoundingClientRect().left - document.querySelector('#lang-btn').getBoundingClientRect().right)));
+    }
+    const searchW = await p.evaluate(() => Math.round(document.querySelector('#top .search').getBoundingClientRect().width));
+    await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(300);
+    check('narrow desktop window with a panel open: language button clear of the Peel panel', gaps.every((g) => g >= 8) && searchW >= 300, `gap at 900 / 960 / 1,020 px: ${gaps.join(' / ')} px; search box ${searchW} px at 1,020`);
+  }
   check('no errors on desktop', !p.errors.length, p.errors.slice(0, 3).join(' | '));
 
   // a link to one exercise opens it directly

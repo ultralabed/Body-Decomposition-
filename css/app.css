@@ -403,7 +403,9 @@ dl.facts dd { margin: 0; user-select: text; -webkit-user-select: text; }
   #sheet h2 { font-size: 18px; }
   #sheet-body { padding: 2px 18px 24px; }
   .cta { bottom: -24px; margin: 10px -18px -24px; padding: 12px 18px 16px; }
-  #top { left: calc(var(--rail-w) + var(--panel-open, 0px) + 16px); right: auto; width: 432px; top: 14px; }
+  /* Narrower when a panel is open in a window about 900–1,040 px wide, so the
+     language button stops short of the Peel panel (122 px from the right edge). */
+  #top { left: calc(var(--rail-w) + var(--panel-open, 0px) + 16px); right: auto; width: min(432px, calc(100vw - var(--rail-w) - var(--panel-open, 0px) - 150px)); top: 14px; }
   #views { left: calc(var(--rail-w) + var(--panel-open, 0px) + 16px); top: 72px; }
   #peel { right: 16px; top: 14px; }
   #peel button { height: 40px; min-width: 96px; font-size: 13.5px; }
