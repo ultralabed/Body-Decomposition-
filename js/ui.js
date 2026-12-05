@@ -5,7 +5,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import * as core from './core.js';
 import { app, on, NORMAL, GHOST, HIDDEN } from './core.js';
-import { GROUPS, PEEL, SYS, LAYER, REGION, REGION_ORDER, REGIONS, MUSCLE_GROUPS, MOTIONS, OPPOSITE, NERVES, ROOTS, ROOT_FACTS, EXERCISES, EXERCISE_CATS, STRETCHES, TOURS, MUSCLE_TOURS, CONDITIONS, CONDITION_AREAS, MASSAGE_ZONES, MASSAGE_DAYS, MASSAGE_PICKS, MASSAGE_HOW } from './catalog.js';
+import { GROUPS, PEEL, SYS, LAYER, REGION, REGION_ORDER, REGIONS, MUSCLE_GROUPS, MOTIONS, OPPOSITE, NERVES, ROOTS, ROOT_FACTS, EXERCISES, EXERCISE_CATS, STRETCHES, TOURS, MUSCLE_TOURS, CONDITIONS, CONDITION_AREAS, MASSAGE_ZONES, MASSAGE_VIEWS, MASSAGE_DAYS, MASSAGE_PICKS, MASSAGE_HOW } from './catalog.js';
 import * as motion from './motion.js';
 import * as attach from './attach.js';
 import { createQuiz } from './quiz.js';
@@ -1960,7 +1960,12 @@ function openMassZone(id) {
   openZone = openZone === id ? null : id;
   stopZoneTimer(); zoneDone = null;
   openStretch = null; openVideo = null;
-  if (openZone) { spotlight(zoneParts([id])); rememberRecent('mz:' + id); }
+  if (openZone) {
+    const parts = zoneParts([id]), view = MASSAGE_VIEWS[id];
+    spotlight(parts); rememberRecent('mz:' + id);
+    // A zone the automatic view cannot show (the sole from below, the lower back from behind) names its own.
+    if (view) { const f = parts.filter((p) => p.side !== 'L'); core.focusParts(f.length ? f : parts, new THREE.Vector3(...view).normalize(), { pad: 1.9 }); }
+  }
   render();
   if (openZone) sheetBody.querySelector('.zone.open')?.scrollIntoView({ block: 'start' });
 }

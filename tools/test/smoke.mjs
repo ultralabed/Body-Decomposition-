@@ -716,6 +716,23 @@ try {
       && /^Side 2: (30|29) s left$/.test(ck2.text) && ck2.toast === 'Now the other side' && /^Both sides done/.test(ck3.text) && ck3.toast === 'Palm: both sides done' && ck3.big === '',
       `started: "${ck0.text}" | clock +25 s: "${ck1.text}" (big number ${ck1.big}) | +10 s more: "${ck2.text}", notice "${ck2.toast}" | +31 s more: "${ck3.text}", notice "${ck3.toast}"`);
   }
+  {
+    // A zone the automatic view cannot show names its own camera direction: the sole
+    // is looked at from below, the lower back from behind, the outer hip from the
+    // side. A zone without one (the calf) keeps the automatic view.
+    await p.evaluate(() => { const b = document.querySelector('[data-tab="massage"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(300);
+    await p.evaluate(() => document.querySelector('#sheet-body [data-act="mzview"][data-v="zones"]').click()); await p.waitForTimeout(300);
+    const lookAt = async (id) => {
+      await p.evaluate((z) => { if (!document.querySelector(`#sheet-body .zone.open > [data-act="mz"][data-id="${z}"]`)) document.querySelector(`#sheet-body [data-act="mz"][data-id="${z}"]`).click(); }, id); await p.waitForTimeout(1300);
+      return p.evaluate(() => { const a = __bd.app; return a.camera.position.clone().sub(a.controls.target).normalize().toArray().map((v) => +v.toFixed(2)); });
+    };
+    const vSole = await lookAt('sole'), vBack = await lookAt('low-back'), vHip = await lookAt('outer-hip'), vCalf = await lookAt('calf');
+    const viewKeys = await p.evaluate(async () => { const cat = await import('./js/catalog.js'); const ids = new Set(cat.MASSAGE_ZONES.map((z) => z.id)); return { n: Object.keys(cat.MASSAGE_VIEWS).length, bad: Object.keys(cat.MASSAGE_VIEWS).filter((k) => !ids.has(k)) }; });
+    await p.evaluate(() => { document.querySelector('#sheet-body .zone.open > [data-act="mz"]')?.click(); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(400);
+    check('massage gun: a zone that needs it has its own camera direction',
+      vSole[1] < -0.8 && vBack[2] < -0.8 && Math.abs(vBack[0]) < 0.4 && vHip[0] < -0.8 && vCalf[2] < -0.8 && Math.abs(vCalf[1]) < 0.3 && viewKeys.n >= 4 && !viewKeys.bad.length,
+      `sole: camera at ${vSole.join(', ')} (from below) | lower back: ${vBack.join(', ')} (from behind) | outer hip: ${vHip.join(', ')} (from the right side) | calf, automatic: ${vCalf.join(', ')} | ${viewKeys.n} zones with their own view${viewKeys.bad.length ? ', UNKNOWN: ' + viewKeys.bad.join(', ') : ''}`);
+  }
   check('search finds exercises, stretches, joint movements and spinal roots',
     rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),
     `${rowSquat}; ${rowPush}; ${rowAbd}; ${rowC5}; ${rowPiri} → card ${piriCard}; movement "${moOn.h}" on: ${moOn.exit}`);

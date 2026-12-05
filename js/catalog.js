@@ -985,6 +985,18 @@ export const MASSAGE_ZONES = [
     ['wrist-flex'], ['thumb', 'grip']),
 ];
 // Five sessions that cover every zone once: one a day, two days off a week.
+// Where the camera looks from when a zone opens, for the zones the automatic
+// view cannot show (it never looks from below, and a left + right pair is seen
+// from the front or the back): [x, y, z] from the body toward the camera;
+// -x is the body's right side, +z its front, +y up.
+export const MASSAGE_VIEWS = {
+  sole: [0, -1, -0.35],
+  'low-back': [-0.25, 0.12, -1],
+  'outer-hip': [-1, 0.1, 0.25],
+  lats: [-0.6, 0.12, -0.8],
+  'forearm-flex': [-0.35, 0.1, 0.95],
+  palm: [-0.2, 0.1, 1],
+};
 export const MASSAGE_DAYS = [
   { area: ['腳與小腿', 'Feet and lower legs'], zones: ['sole', 'calf', 'shin'] },
   { area: ['大腿', 'Thighs'], zones: ['quads', 'hams', 'adductors'] },
