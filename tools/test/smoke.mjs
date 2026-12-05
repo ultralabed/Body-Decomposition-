@@ -90,7 +90,19 @@ try {
     return out;
   });
   await p.waitForTimeout(900);
-  check('exploded view: the camera follows what it was looking at', ex.moved > 0.3 && ex.off < 0.01 && Math.abs(ex.dist - 0.6) < 0.02, JSON.stringify(ex));
+  // The same while the camera is still flying to the spread-out part.
+  await p.evaluate(() => {
+    const b = __bd, a = b.app;
+    b.setExplode(0.6);
+    const part = a.parts.filter((x) => x.shown).sort((x, y) => y.center.y - x.center.y)[0];
+    const to = part.center.clone().add(part.mesh.position), from = to.clone(); from.z += 0.6;
+    b.flyTo(from, to, 500);
+    b.setExplode(0);
+  });
+  await p.waitForTimeout(1200);
+  ex.flying = await p.evaluate(() => { const a = __bd.app; const part = a.parts.filter((x) => x.shown).sort((x, y) => y.center.y - x.center.y)[0]; const off = +a.controls.target.distanceTo(part.center).toFixed(3); __bd.resetView(); return off; });
+  await p.waitForTimeout(900);
+  check('exploded view: the camera follows what it was looking at', ex.moved > 0.3 && ex.off < 0.01 && Math.abs(ex.dist - 0.6) < 0.02 && ex.flying < 0.01, JSON.stringify(ex));
 
   const exercises = await p.evaluate(async () => {
     const { EXERCISES } = await import('./js/catalog.js');
