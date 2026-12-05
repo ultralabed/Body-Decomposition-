@@ -101,6 +101,7 @@ sw.js                 offline cache
 node tools/test/smoke.mjs          # end-to-end check in headless Chromium (needs Playwright)
 node tools/test/perf.mjs           # draw calls, triangles and frame time for a few views
 node tools/test/a11y.mjs           # unnamed buttons, text contrast (both themes) and keyboard reach
+node tools/test/monkey.mjs         # presses random controls (repeatable by seed) and reports script errors
 ```
 
 Work notes, the to-do list and the rules for contributors are in [ROADMAP.md](ROADMAP.md).

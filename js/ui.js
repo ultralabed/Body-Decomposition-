@@ -178,9 +178,13 @@ function setMode(m) {
   if (mode === 'exercise') { stopPlayer(); motion.stopMotion(); clearPulse(); activeExercise = null; }
   app.state.overlay = null;
   core.setExtraLabels([]);
+  const left = mode;
   mode = m;
   core.refresh();
   updateSelbar();
+  // The open panel may still show the controls of the mode just left (after a
+  // peel button, Reset view, Hide...): draw it again once the caller is done.
+  if (left !== 'normal') queueMicrotask(render);
 }
 
 // Direction to look from so the given parts face the camera: from the
@@ -1596,7 +1600,7 @@ const actions = {
   'ex-joint': (el) => { const mk = motionKeys.get(el.dataset.id); if (!mk) return; motionSide = exSide; motionView = 'joint'; startMotion(mk.m, mk.both); render(); sheetBody.scrollTop = 0; },
   motion: (el) => { const c = MOTIONS[el.dataset.c]; startMotion(c.items[el.dataset.i], c.both); },
   'motion-play': () => { if (playing) stopPlayer(); else startPlayer(); render(); },
-  'motion-side': (el) => { motionSide = el.dataset.v; startMotion(activeMotion, motionBoth); },
+  'motion-side': (el) => { motionSide = el.dataset.v; if (activeMotion) startMotion(activeMotion, motionBoth); else render(); },
   'motion-focus': () => { motionFocus = !motionFocus; core.refresh(); render(); },
   'motion-exit': exitMode,
   'motion-muscle': (el) => { const p = app.byId.get(el.dataset.id); const both = motionBoth; setMode('normal'); spotlight(both ? app.byKey.get(p.key) : [p]); openTab('info'); },

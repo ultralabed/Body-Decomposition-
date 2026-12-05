@@ -114,6 +114,18 @@ try {
 
   // English UI: walk the panels and collect untranslated strings
   for (const tab of ['layers', 'regions', 'groups', 'motions', 'quiz', 'tools']) { await p.click(`[data-tab="${tab}"]`); await p.waitForTimeout(150); }
+  // Leaving a joint movement with a peel button must redraw the open panel
+  // (found by tools/test/monkey.mjs: the old Left / Right buttons stayed and threw).
+  {
+    const lv = await p.evaluate(() => __bd.peelLevel());
+    await p.click('[data-tab="motions"]'); await p.waitForTimeout(150);
+    await p.click('#sheet-body [data-act="motion"]'); await p.waitForTimeout(400);
+    const before = await p.locator('#sheet-body [data-act="motion-side"]').count();
+    await p.click('#peel [data-peel="4"]'); await p.waitForTimeout(300);
+    const stale = await p.locator('#sheet-body [data-act="motion-side"]').count();
+    check('leaving a movement with a peel button redraws the panel', before > 0 && stale === 0 && !p.errors.length, `side buttons ${before} -> ${stale}${p.errors.length ? '; ' + p.errors[0] : ''}`);
+    await p.click(`#peel [data-peel="${lv < 0 ? 1 : lv}"]`); await p.waitForTimeout(300);
+  }
   await pick(p, 'gluteus medius');
   await p.click('#selbar [data-act="train"]'); await p.waitForTimeout(300);
   const train = await p.evaluate(() => ({ title: document.querySelector('#sheet-body .info h3')?.textContent, direct: document.querySelectorAll('#sheet-body .card-btn.role-prime').length }));
