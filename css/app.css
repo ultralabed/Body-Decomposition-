@@ -430,6 +430,9 @@ dl.facts dd { margin: 0; user-select: text; -webkit-user-select: text; }
 @media (max-width: 370px) {
   #peel button { min-width: 44px; padding: 0 6px; font-size: 12px; }
   #tabs button { font-size: 10.5px; }
+  /* Beside the red exit button a long English title ("Joint movements") was cut to "Joint move…": two short lines instead. */
+  #sheet > header { gap: 6px; padding-left: 14px; }
+  #sheet h2 { font-size: 15px; line-height: 1.15; white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
