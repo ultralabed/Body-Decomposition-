@@ -1343,7 +1343,8 @@ function toolsHtml() {
     <div class="seg">${[['zh', '繁體中文'], ['en', 'English']].map(([v, label]) => `<button data-act="lang" data-v="${v}" aria-pressed="${getLang() === v}">${label}</button>`).join('')}</div>
 
     <div class="h3">${t('最近新增')}</div>
-    ${NEW_THINGS.map(([id, title, sub]) => `<button class="card-btn" data-act="new-go" data-id="${id}"><b>${t(title)}</b><small>${t(sub)}</small></button>`).join('')}
+    ${(newOpen ? NEW_THINGS : NEW_THINGS.slice(0, 2)).map(([id, title, sub]) => `<button class="card-btn" data-act="new-go" data-id="${id}"><b>${t(title)}</b><small>${t(sub)}</small></button>`).join('')}
+    <button class="btn wide" data-act="new-toggle" aria-expanded="${newOpen}">${newOpen ? t('收起') : t('全部顯示（{n} 項）', { n: NEW_THINGS.length })}</button>
 
     <div class="h3">${t('顯示')}</div>
     ${opt('xray', s.xray, t('X 光模式'), t('全部變成半透明，一次看穿裡面'))}
@@ -1458,7 +1459,9 @@ const NEW_THINGS = [
   ['feel', '說明卡：怎麼摸到它', '123 塊肌肉的說明卡多了觸診方法（例：縫匠肌）'],
   ['search', '搜尋骨頭標記', '在搜尋框打「髂前上棘」或 ASIS'],
 ];
+let newOpen = false; // "What's new" shows two rows until opened, so the settings below stay near the top
 const actions = {
+  'new-toggle': () => { newOpen = !newOpen; render(); },
   'new-go': (el) => {
     const id = el.dataset.id;
     if (id === 'mtour' || id === 'ltour') {

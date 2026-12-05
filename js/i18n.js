@@ -174,6 +174,8 @@ const EN = {
   // training exercises
   '訓練動作': 'Exercises',
   '骨頭標記': 'Bony landmark',
+  '收起': 'Show less',
+  '全部顯示（{n} 項）': 'Show all ({n})',
   '神經根小卡': 'Root cards',
   '點一節神經根，看它的皮膚感覺點、代表動作和反射': 'Pick a spinal root to see its skin point, key movement and reflex',
   '測驗：神經根': 'Quiz: roots',

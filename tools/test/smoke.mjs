@@ -228,10 +228,12 @@ try {
   // Tools > What's new takes you to a feature
   if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
   if ((await p.getAttribute('[data-tab="tools"]', 'aria-pressed')) !== 'true') { await p.click('[data-tab="tools"]'); await p.waitForTimeout(300); }
+  const newShort = await p.evaluate(() => document.querySelectorAll('[data-act="new-go"]').length);
+  await p.click('[data-act="new-toggle"]'); await p.waitForTimeout(200);
   const newRows = await p.evaluate(() => document.querySelectorAll('[data-act="new-go"]').length);
   await p.click('[data-act="new-go"][data-id="palp"]'); await p.waitForTimeout(500);
   const newKind = await p.evaluate(() => document.querySelector('[data-k="kind"][aria-pressed="true"]')?.textContent || '');
-  check("Tools: What's new opens a feature", newRows >= 5 && /Feel and guess/.test(newKind), `${newRows} rows; quiz kind now "${newKind}"`);
+  check("Tools: What's new opens a feature", newShort === 2 && newRows >= 5 && /Feel and guess/.test(newKind), `${newRows} rows; quiz kind now "${newKind}"`);
   // quiz: feel and guess (masked how-to-feel sentence, pick the muscle)
   if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
   if ((await p.getAttribute('[data-tab="quiz"]', 'aria-pressed')) !== 'true') { await p.click('[data-tab="quiz"]'); await p.waitForTimeout(200); }
