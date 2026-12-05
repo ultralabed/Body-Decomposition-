@@ -1867,7 +1867,7 @@ function massDone() { const d = store.get('massDone', null); return d && d.week 
 // A countdown for the open zone: one side, a beep, the other side, two beeps.
 // It runs on while the panel is closed (eyes on the muscle, not the screen)
 // and stops when another zone, view or tab is opened.
-let zoneTimer = null; // { id, side, left, handle }; side 0 is the few seconds to get into position during a day's run
+let zoneTimer = null; // { id, side, left, end, shown, tick, handle }; side 0 is the few seconds to get into position during a day's run; `end` is the clock time the side ends
 let zoneDone = null;  // the zone whose countdown has just finished
 // A day of the plan in one go: { day, zones, at }. Each zone gets PREP_SEC to get
 // into position, its two sides, then the next zone opens by itself; after the
@@ -1895,18 +1895,35 @@ function stopZoneTimer() {
 const timerText = (z) => (zoneTimer?.id === z.id ? (zoneTimer.side ? t('第 {side} 邊：剩 {n} 秒', { side: zoneTimer.side, n: zoneTimer.left }) : t('擺好姿勢，{n} 秒後開始', { n: zoneTimer.left }))
     + (dayRun ? t('（第 {i} 區，共 {n} 區）', { i: dayRun.at + 1, n: dayRun.zones.length }) : '')
   : zoneDone === z.id ? t('兩邊都按完了。') : t('每邊 {time}。時間到會嗶一聲，提醒你換邊。', { time: secText(z.sec) }));
+// The screen stays on while it counts. A browser drops the lock whenever the page
+// is hidden, so it is asked for again on coming back.
+function holdScreen() {
+  try {
+    navigator.wakeLock?.request('screen').then((l) => {
+      if (!zoneTimer) { l.release(); return; }
+      try { wakeLock?.release(); } catch { /* ignore */ }
+      wakeLock = l;
+    }).catch(() => {});
+  } catch { /* ignore */ }
+}
 function startZoneTimer(id, run = null) {
   const z = zoneById(id);
   stopZoneTimer(); zoneDone = null; dayRun = run;
-  // Sound has to be unlocked by the press itself; the screen stays on while it counts.
+  // Sound has to be unlocked by the press itself.
   try { beepCtx ||= new (window.AudioContext || window.webkitAudioContext)(); beepCtx.resume?.(); } catch { /* no sound */ }
-  try { navigator.wakeLock?.request('screen').then((l) => { if (zoneTimer) wakeLock = l; else l.release(); }).catch(() => {}); } catch { /* ignore */ }
+  holdScreen();
+  // It counts by the clock, not by ticks: a browser stops the ticks while the screen
+  // is off or another app is in front, and the time on the muscle has passed all the
+  // same. Back on the page, an overdue phase ends at once and the next starts from now.
+  const unit = globalThis.__bdTickMs || 1000; // the smoke test shortens the second
+  const phase = (side, secs) => { const tm = zoneTimer; tm.side = side; tm.left = secs; tm.end = Date.now() + secs * unit; };
   const tick = () => {
     const tm = zoneTimer;
     if (!tm || openZone !== tm.id || (tab && tab !== 'massage')) { stopZoneTimer(); if (tab === 'massage') render(); return; }
-    if (--tm.left <= 0) {
-      if (tm.side === 0) { tm.side = 1; tm.left = z.sec; beep(1); const msg = t('開始：{name}', { name: L(z.name) }); toast(msg); announce(msg); }
-      else if (tm.side === 1) { tm.side = 2; tm.left = z.sec; beep(1); toast(t('換另一邊')); announce(t('換另一邊')); }
+    tm.left = Math.max(0, Math.ceil((tm.end - Date.now()) / unit));
+    if (tm.left <= 0) {
+      if (tm.side === 0) { phase(1, z.sec); beep(1); const msg = t('開始：{name}', { name: L(z.name) }); toast(msg); announce(msg); }
+      else if (tm.side === 1) { phase(2, z.sec); beep(1); toast(t('換另一邊')); announce(t('換另一邊')); }
       else if (dayRun && dayRun.at + 1 < dayRun.zones.length) {
         // The day goes on: the next zone opens (its muscles light up) and gets its own countdown.
         const next = { ...dayRun, at: dayRun.at + 1 }, nextId = next.zones[next.at];
@@ -1924,12 +1941,19 @@ function startZoneTimer(id, run = null) {
         stopZoneTimer(); zoneDone = id; beep(run ? 3 : 2); toast(msg); announce(msg); render(); return;
       }
     }
-    const o = $('#zone-timer'); if (o) o.textContent = timerText(z);
+    const text = timerText(z);
+    if (text === tm.shown) return;
+    tm.shown = text;
+    const o = $('#zone-timer'); if (o) o.textContent = text;
     // The seconds again as a big number: the phone is usually an arm's length away.
     const c = $('#zone-count'); if (c) { c.textContent = tm.left; c.className = tm.side ? '' : 'prep'; }
   };
-  zoneTimer = { id, side: run ? 0 : 1, left: run ? PREP_SEC : z.sec, handle: setInterval(tick, globalThis.__bdTickMs || 1000) }; // the smoke test shortens the second
+  // Several looks a second, so the number changes on time; the text is only touched when it changes.
+  zoneTimer = { id, side: 0, left: 0, end: 0, shown: '', tick, handle: setInterval(tick, Math.min(unit, 250)) };
+  phase(run ? 0 : 1, run ? PREP_SEC : z.sec);
 }
+// Back from another app or a dark screen: look at the clock at once.
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && zoneTimer) { holdScreen(); zoneTimer.tick(); } });
 // The zones of a day's run: on your own, the ones out of reach are left out.
 const runZones = (d) => d.zones.filter((id) => !(massWho === 'self' && zoneById(id).reach === 'no'));
 function openMassZone(id) {

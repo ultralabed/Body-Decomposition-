@@ -653,7 +653,7 @@ try {
       `gastrocnemius (medial head) → ${zGastro.ids} ("${zGastro.text}") | rear deltoid → ${zDelt.ids} | anterior scalene → "${zScal.ids}", says it is in no zone: ${zScal.hint} | iliotibial tract (not a muscle) → "${zItb.ids}", note: ${zItb.hint} | soleus chip opens zone "${zOpened.open}" (Massage tab: ${zOpened.tab}, both calf muscles lit: ${zOpened.lit}) | muscle parts named by a zone: ${zNamed}${zMissing.length ? ' | untranslated: ' + zMissing.join(', ') : ''}`);
   }
   {
-    // A day of the plan in one go (the test makes a second last 5 ms): each zone gets
+    // A day of the plan in one go (the test makes a second last 12 ms): each zone gets
     // 10 s to get into position, side 1, side 2, then the next zone opens by itself;
     // after the last zone the day is ticked. "Stop" and opening another zone end the run.
     // On your own, the zone out of reach (upper back) is left out.
@@ -666,8 +666,8 @@ try {
     const textIs = (re) => p.waitForFunction((src) => new RegExp(src).test(document.querySelector('#zone-timer')?.textContent || ''), re, { timeout: 15000 }).then(() => true).catch(() => false);
     await tapRun('[data-act="mwho"][data-v="self"]'); await tapRun('[data-act="mzview"][data-v="plan"]');
     const run0 = await runNow(0);
-    await p.evaluate(() => { window.__bdTickMs = 5; });
-    await tapRun('[data-act="mday-run"][data-i="0"]', 20);
+    await p.evaluate(() => { window.__bdTickMs = 12; });
+    await tapRun('[data-act="mday-run"][data-i="0"]', 0);
     const run1 = await runNow(0);
     const side1 = await textIs('^Side 1: \\d+ s left \\(zone 1 of 3\\)$');
     const runSide = await runNow(0);
@@ -692,6 +692,29 @@ try {
       && run5.pressed === 'true' && run5.open === 'upper-trap' && /\(zone 1 of 3\)$/.test(run5.text) && run6.pressed === 'false' && !/zone 1 of/.test(run6.text) && run6.ticked === 'false'
       && run7.pressed === 'true' && /\(zone 1 of 4\)$/.test(run7.text) && run8.pressed === 'false' && run8.open === 'lats' && !/zone \d of/.test(run8.text) && !runMissing.length,
       `before: "${run0.label}" | started: "${run1.label}", zone ${run1.open}, "${run1.text}", big number ${run1.big} | side 1 reached: ${side1} (big number ${runSide.big}; after the end: "${run4.big}") | moved on to calf: ${toCalf} ("${run2.text}", lit: ${run2.lit.split(',').length} muscles) | to shin: ${toShin} ("${run3.text}") | ended: ${ended}, notice "${run4.toast}", day ticked: ${run4.ticked}, stored ${run4.stored} | day 4 alone: "${run5.text}", after stop pressed=${run6.pressed} | day 4 with a helper: "${run7.text}", after opening another zone pressed=${run8.pressed}, open ${run8.open}${runMissing.length ? ' | untranslated: ' + runMissing.join(', ') : ''}`);
+  }
+  {
+    // The countdown goes by the clock, not by ticks: a phone stops the ticks while its
+    // screen is off or another app is in front. The test moves the clock forward
+    // (as if the page had been hidden) and says "visible again": 25 s later the
+    // 30-second side has 5 s or less left; 10 s after that, side 1 is over and
+    // side 2 starts in full from that moment.
+    await p.evaluate(() => { const b = document.querySelector('[data-tab="massage"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(300);
+    const tapClock = async (sel, ms = 300) => { await p.evaluate((q) => document.querySelector('#sheet-body ' + q).click(), sel); await p.waitForTimeout(ms); };
+    const clockNow = () => p.evaluate(() => ({ text: document.querySelector('#zone-timer')?.textContent || '', big: document.querySelector('#zone-count')?.textContent || '', toast: document.querySelector('#toast').hidden ? '' : document.querySelector('#toast').textContent }));
+    const jump = async (ms) => { await p.evaluate((d) => { window.__realNow ||= Date.now.bind(Date); window.__skew = (window.__skew || 0) + d; Date.now = () => window.__realNow() + window.__skew; document.dispatchEvent(new Event('visibilitychange')); }, ms); await p.waitForTimeout(150); };
+    await tapClock('[data-act="mzview"][data-v="zones"]'); await tapClock('[data-act="mz"][data-id="palm"]', 900);
+    await tapClock('[data-act="mz-timer"]', 150);
+    const ck0 = await clockNow();
+    await jump(25000); const ck1 = await clockNow();
+    await jump(10000); const ck2 = await clockNow();
+    await jump(31000); const ck3 = await clockNow();
+    await p.evaluate(() => { if (window.__realNow) Date.now = window.__realNow; delete window.__skew; delete window.__realNow; document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(300);
+    const left = (x) => +(/(\d+) s left/.exec(x.text) || [])[1];
+    check('massage gun: the countdown goes by the clock (catches up after the screen was off)',
+      /^Side 1: (30|29) s left$/.test(ck0.text) && /^Side 1: \d s left$/.test(ck1.text) && left(ck1) <= 5 && left(ck1) >= 3 && ck1.big === String(left(ck1))
+      && /^Side 2: (30|29) s left$/.test(ck2.text) && ck2.toast === 'Now the other side' && /^Both sides done/.test(ck3.text) && ck3.toast === 'Palm: both sides done' && ck3.big === '',
+      `started: "${ck0.text}" | clock +25 s: "${ck1.text}" (big number ${ck1.big}) | +10 s more: "${ck2.text}", notice "${ck2.toast}" | +31 s more: "${ck3.text}", notice "${ck3.toast}"`);
   }
   check('search finds exercises, stretches, joint movements and spinal roots',
     rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),
