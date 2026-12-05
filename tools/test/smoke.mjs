@@ -783,6 +783,22 @@ try {
       okFit(fElbow) && okFit(fRoot),
       [['tennis elbow', fElbow], ['c5', fRoot]].map(([q, f]) => `${q}: ${f.n} lit, panel open ${f.open}, ${f.tall} px tall in ${f.free} px free, ${f.under} px behind the bar, ${f.above} px behind the search box`).join(' | '));
   }
+  {
+    // A phone held sideways (wide and short): the panel stands at the left at full
+    // height, and the search box and the selection bar start to the right of it.
+    // (Rising from the bottom, it covered the whole model.)
+    await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(400);
+    await p.evaluate(() => { const b = window.__bd; b.select([b.app.parts.find((x) => x.key === 'sartorius').id]); const t = document.querySelector('[data-tab="layers"]'); if (t.getAttribute('aria-pressed') !== 'true') t.click(); }); await p.waitForTimeout(500);
+    const sw = await p.evaluate(() => {
+      const r = (q) => { const x = document.querySelector(q).getBoundingClientRect(); return { l: Math.round(x.left), t: Math.round(x.top), r: Math.round(x.right), b: Math.round(x.bottom) }; };
+      return { sheet: r('#sheet'), bar: r('#selbar'), search: r('label.search'), tabs: r('#tabs'), inset: window.__bd.app.insets };
+    });
+    await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(400);
+    await p.evaluate(() => { window.__bd.select([]); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(300);
+    check('phone held sideways: the panel stands at the left, the model keeps the right',
+      sw.sheet.t === 0 && sw.sheet.l === 0 && sw.sheet.r <= 844 * 0.47 && sw.sheet.b === sw.tabs.t && sw.bar.l >= sw.sheet.r && sw.search.l >= sw.sheet.r && sw.inset.left === sw.sheet.r && sw.inset.bottom === 58 && sw.bar.b <= sw.tabs.t,
+      `844 x 390: panel x ${sw.sheet.l}..${sw.sheet.r}, y ${sw.sheet.t}..${sw.sheet.b} | selection bar starts at x ${sw.bar.l}, search box at x ${sw.search.l} | camera keeps clear of left ${sw.inset.left} px, bottom ${sw.inset.bottom} px`);
+  }
   check('search finds exercises, stretches, joint movements and spinal roots',
     rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),
     `${rowSquat}; ${rowPush}; ${rowAbd}; ${rowC5}; ${rowPiri} → card ${piriCard}; movement "${moOn.h}" on: ${moOn.exit}`);

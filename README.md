@@ -6,7 +6,7 @@
 
 A 3D model of the human body that you can rotate with a finger, peel layer by layer, and tap to read about
 every muscle and bone. It is made for physical therapy study and patient education.
-It runs in the browser with nothing to install, on phones and computers. The interface and all descriptions
+It runs in the browser with nothing to install, on phones and computers (hold a phone sideways and the panel moves to the left side, so the model stays in view). The interface and all descriptions
 come in **English** and **Traditional Chinese**; switch at any time with the `EN` / `中` button at the top.
 
 - **1,136 selectable structures**: 424 muscle parts, 231 bones and teeth, 100 ligaments and retinacula, 85 peripheral nerves, plus cartilage, menisci, intervertebral discs, organs, heart and vessels, and the brain.
@@ -103,7 +103,7 @@ node tools/test/smoke.mjs          # end-to-end check in headless Chromium (need
 node tools/test/perf.mjs           # draw calls, triangles and frame time for a few views
 node tools/test/a11y.mjs           # unnamed buttons, text contrast (both themes) and keyboard reach
 node tools/test/monkey.mjs         # presses random controls (repeatable by seed) and reports script errors
-node tools/test/framing.mjs        # after a search row lights something: is it in sight, or behind a panel or bar? (desktop, phone, small phone)
+node tools/test/framing.mjs        # after a search row lights something: is it in sight, or behind a panel or bar? (desktop, phone, small phone, phone held sideways)
 node tools/test/modes.mjs          # enters every mode, interrupts it 34 ways (eleven of them search rows), presses what is left; reports script errors
 ```
 

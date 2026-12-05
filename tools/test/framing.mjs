@@ -4,8 +4,9 @@
 // how many of the lit structures' points are behind the panel, the selection
 // bar, the search box, the tab bar or the peel list, or off the screen.
 //
-//   node tools/test/framing.mjs                    # desktop 1100 px, phone 390 px, small phone 320 px
-//   node tools/test/framing.mjs --device phone     # one of: desktop, phone, small
+//   node tools/test/framing.mjs                    # desktop 1100 px, phone 390 px, small phone 320 px, phone held sideways 844 x 390
+//   node tools/test/framing.mjs --device phone     # one of: desktop, phone, small, sideways
+//   node tools/test/framing.mjs --size 667x375     # any other screen (here: a small phone held sideways)
 //   node tools/test/framing.mjs --shots /tmp/out   # also save a picture of each step
 //
 // For a left + right pair the app frames the right-hand one on purpose, so
@@ -22,8 +23,9 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (name, dflt) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : dflt; };
-const SIZES = { desktop: [1100, 700], phone: [390, 780], small: [320, 640] };
-const DEVICES = arg('device', null) ? [arg('device')] : Object.keys(SIZES);
+const SIZES = { desktop: [1100, 700], phone: [390, 780], small: [320, 640], sideways: [844, 390] };
+if (arg('size', null)) SIZES[arg('size')] = arg('size').split('x').map(Number);
+const DEVICES = arg('size', null) ? [arg('size')] : arg('device', null) ? [arg('device')] : Object.keys(SIZES);
 const SHOTS = arg('shots', null);
 const LIMIT = 10;
 const SEARCHES = ['biceps brachii', 'gluteus maximus', 'trapezius', 'femur', 'quadriceps', 'rotator cuff', 'c5', 'median nerve',
@@ -87,13 +89,13 @@ for (const device of DEVICES) {
     const m = await page.evaluate(measure);
     steps++;
     const bad = !m.n || m.hidden > LIMIT; if (bad) failed++;
-    console.log(`${bad ? 'FAIL' : 'ok  '}  ${device.padEnd(7)} ${name.padEnd(30)} ${m.what}: ${m.n ? m.hidden + '% hidden' : 'nothing lit'}${m.why ? ' (' + m.why + ')' : ''}`);
+    console.log(`${bad ? 'FAIL' : 'ok  '}  ${device.padEnd(8)} ${name.padEnd(30)} ${m.what}: ${m.n ? m.hidden + '% hidden' : 'nothing lit'}${m.why ? ' (' + m.why + ')' : ''}`);
     if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `${device}-${name.replace(/[^a-z0-9]+/gi, '-')}.png`) }); }
   };
   const search = async (q) => {
     await page.fill('#q', q); await page.waitForTimeout(450);
     const ok = await page.evaluate(() => { const r = document.querySelector('#results .res'); r?.click(); return !!r; });
-    if (!ok) { failed++; steps++; console.log(`FAIL  ${device.padEnd(7)} ${q}: the search gave no row`); return; }
+    if (!ok) { failed++; steps++; console.log(`FAIL  ${device.padEnd(8)} ${q}: the search gave no row`); return; }
     await note(q);
   };
   // Back to a fresh start: no mode, no panel, everything shown.

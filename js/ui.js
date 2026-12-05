@@ -24,6 +24,8 @@ const sheet = $('#sheet'), sheetBody = $('#sheet-body'), sheetTitle = $('#sheet-
 const modeExitBtn = $('#mode-exit'), modeBar = $('#modebar'), fxBar = $('#fxbar');
 const selbar = $('#selbar'), tabs = $('#tabs'), peelEl = $('#peel'), toastEl = $('#toast'), langBtn = $('#lang-btn');
 const desktop = window.matchMedia('(min-width: 900px)');
+// A phone held sideways: the panel stands at the left (the same query is in css/app.css).
+const sideways = window.matchMedia('(min-width: 600px) and (max-width: 899px) and (max-height: 520px)');
 
 const tabTitle = (name) => ({ layers: t('圖層'), regions: t('部位'), groups: t('肌群'), motions: t('關節動作'), massage: t('按摩槍'), quiz: t('測驗'), tools: t('工具'), info: t('說明') })[name];
 const PRIME = new THREE.Color('#ffb703'), ASSIST = new THREE.Color('#36c5c0'), ANTAG = new THREE.Color('#a78bfa'), STAB = new THREE.Color('#5b9dff');
@@ -78,6 +80,11 @@ function syncLayout() {
     root.style.setProperty('--panel-open', open ? '384px' : '0px');
     root.style.setProperty('--sheet-h', '0px');
     core.setInsets(76 + (open ? 384 : 0), 0);
+  } else if (sideways.matches) {
+    const w = open ? sheet.offsetWidth : 0;
+    root.style.setProperty('--panel-open', w + 'px');
+    root.style.setProperty('--sheet-h', '0px');
+    core.setInsets(w, 58);
   } else {
     const h = open ? sheet.offsetHeight : 0;
     root.style.setProperty('--panel-open', '0px');
@@ -2524,6 +2531,7 @@ tabs.addEventListener('click', (e) => {
 });
 $('#sheet-close').addEventListener('click', closeSheet);
 desktop.addEventListener('change', syncLayout);
+sideways.addEventListener('change', syncLayout);
 window.addEventListener('resize', () => { syncLayout(); fitSubtitle(); });
 
 document.addEventListener('keydown', (e) => {
