@@ -501,6 +501,24 @@ try {
     await tapIn('.zone.open .zone-body > [data-act="mz"]', 1000); // "Next zone"
     const stepped = await p.evaluate(() => ({ open: document.querySelector('#sheet-body .zone.open > [data-act="mz"]')?.dataset.id || '', lit: __bd.selectedParts().some((x) => x.key === 'semitendinosus') }));
     await tapIn('[data-act="mdone"][data-i="0"]');
+    // The countdown of a zone (the test makes a second last 20 ms): side 1, a notice, side 2, done.
+    // "Stop" ends it, and so does opening another zone.
+    await tapIn('[data-act="mzview"][data-v="zones"]'); await tapIn('[data-act="mz"][data-id="palm"]', 900);
+    await p.evaluate(() => { window.__bdTickMs = 20; });
+    const timerNow = () => p.evaluate(() => ({ btn: document.querySelector('#sheet-body [data-act="mz-timer"]')?.textContent || '', text: document.querySelector('#zone-timer')?.textContent || '', toast: document.querySelector('#toast').hidden ? '' : document.querySelector('#toast').textContent }));
+    const timerSays = (re) => p.waitForFunction((src) => new RegExp(src).test(document.querySelector('#zone-timer')?.textContent || ''), re, { timeout: 10000 }).then(() => true).catch(() => false);
+    const tm0 = await timerNow();
+    await tapIn('[data-act="mz-timer"]', 60);
+    const tm1 = await timerNow();
+    const side2 = await timerSays('Side 2'); const tm2 = await timerNow();
+    const finished = await timerSays('Both sides done'); const tm3 = await timerNow();
+    await tapIn('[data-act="mz-timer"]', 100); await tapIn('[data-act="mz-timer"]', 100);
+    const tm4 = await timerNow();
+    await tapIn('[data-act="mz-timer"]', 100); await tapIn('[data-act="mz"][data-id="biceps"]', 900);
+    const tm5 = await timerNow();
+    await p.waitForTimeout(300);
+    const tm6 = await timerNow();
+    await p.evaluate(() => { delete window.__bdTickMs; });
     // An exercise names the zones that hold its main movers; a tap ends the exercise and opens that zone.
     await p.fill('#q', 'squat'); await p.waitForTimeout(350); await p.click('#results .res[data-ex]'); await p.waitForTimeout(900);
     await p.evaluate(() => document.querySelector('#sheet-body [data-act="ex-view"][data-v="muscles"]')?.click()); await p.waitForTimeout(300);
@@ -527,6 +545,10 @@ try {
       `${chips} choices; lower back → ${sore.rows} (first: ${sore.first}), ${sore.lit} structures lit, warning shown: ${sore.flag} | plan: ${plan0.days} days, ${plan0.rows} zones, each zone once: ${data.covered}; "${plan0.status.replace('Progress:', '').trim()}" → ticked: "${plan1.status.replace('Progress:', '').trim()}" (stored days: ${plan1.stored}) | "Next zone" from the front of the thigh opens: ${stepped.open}`);
     check('massage gun: an exercise names the zones that go with it', /quads/.test(exZones) && /glutes/.test(exZones) && fromEx.tab === 'true' && fromEx.open === 'glutes' && fromEx.lit && !fromEx.exit,
       `squat → ${exZones}; tapping "Buttocks" opens the Massage tab on: ${fromEx.open}, muscles lit: ${fromEx.lit}, exercise ended: ${!fromEx.exit} | exercises with at least one zone: ${withZones}`);
+    check('massage gun: the countdown of a zone changes sides, finishes, and can be stopped',
+      tm0.btn === 'Start timer' && /30 seconds a side/.test(tm0.text) && tm1.btn === 'Stop timer' && /^Side 1: \d+ s left$/.test(tm1.text) && side2 && tm2.toast === 'Now the other side' && finished && tm3.btn === 'Start timer' && tm3.toast === 'Palm: both sides done'
+      && tm4.btn === 'Start timer' && /30 seconds a side/.test(tm4.text) && tm5.btn === 'Start timer' && /45 seconds a side/.test(tm5.text) && tm6.text === tm5.text,
+      `before: "${tm0.btn}" / "${tm0.text.slice(0, 22)}…" | started: "${tm1.btn}" / "${tm1.text}" | reached side 2: ${side2} (notice "${tm2.toast}") | finished: ${finished} ("${tm3.text}", notice "${tm3.toast}") | start then stop: "${tm4.btn}" | started, then another zone opened: "${tm5.btn}" / "${tm5.text.slice(0, 22)}…", still the same 0.3 s later: ${tm6.text === tm5.text}`);
   }
   check('search finds exercises, stretches, joint movements and spinal roots',
     rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),

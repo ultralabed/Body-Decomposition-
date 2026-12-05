@@ -91,6 +91,7 @@ async function run(theme, lang) {
   if (await page.evaluate(() => document.querySelector('#sheet').hidden)) { await page.click('[data-tab="massage"]'); await page.waitForTimeout(200); }
   const inPanel = async (sel, ms = 250) => { await page.evaluate((q) => document.querySelector('#sheet-body ' + q).click(), sel); await page.waitForTimeout(ms); };
   await inPanel('[data-act="mzview"][data-v="zones"]'); await inPanel('[data-act="mz"][data-id="calf"]', 700); await collect('massage zone');
+  await inPanel('[data-act="mz-timer"]'); await collect('massage zone, countdown running'); await inPanel('[data-act="mz-timer"]');
   await inPanel('[data-act="mwho"][data-v="partner"]'); await collect('massage zone, helper');
   await inPanel('[data-act="mzview"][data-v="sore"]'); await inPanel('[data-act="mpick"][data-id="neck"]', 700); await collect('massage: sore area picked');
   await inPanel('[data-act="mzview"][data-v="plan"]'); await inPanel('[data-act="mdone"][data-i="0"]'); await collect('massage plan, a day ticked');

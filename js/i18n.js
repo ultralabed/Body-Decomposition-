@@ -363,6 +363,10 @@ const EN = {
   '打勾的紀錄只存在這台裝置上，每個星期一會重新開始。': 'The ticks are kept on this device only and start again every Monday.',
   '搭配按摩槍（點一下看怎麼按）': 'With a massage gun (tap to see how)',
   '運動前每區約 30 秒，運動後每區 1 到 2 分鐘。': 'About 30 seconds per zone before the exercise, 1 to 2 minutes per zone after.',
+  '開始計時': 'Start timer', '停止計時': 'Stop timer',
+  '每邊 {time}。時間到會嗶一聲，提醒你換邊。': '{time} a side. A beep tells you when to change sides.',
+  '第 {side} 邊：剩 {n} 秒': 'Side {side}: {n} s left', '換另一邊': 'Now the other side',
+  '兩邊都按完了。': 'Both sides done.', '{name}：兩邊都按完了': '{name}: both sides done',
   '按摩槍怎麼用': 'How to use a massage gun',
   '20 個按摩區、哪裡酸按哪裡、五天按完全身；自己按和別人幫忙按都有': '20 zones, what to treat for each ache, and a 5-day whole-body plan; for doing it yourself or with a helper',
 };

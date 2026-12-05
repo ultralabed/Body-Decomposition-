@@ -1716,8 +1716,54 @@ const dayMinutes = (d) => Math.round(d.zones.reduce((n, id) => n + zoneById(id).
 // The ticks of the plan start again every Monday.
 function weekStart() { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
 function massDone() { const d = store.get('massDone', null); return d && d.week === weekStart() && Array.isArray(d.days) ? d.days : []; }
+// A countdown for the open zone: one side, a beep, the other side, two beeps.
+// It runs on while the panel is closed (eyes on the muscle, not the screen)
+// and stops when another zone, view or tab is opened.
+let zoneTimer = null; // { id, side, left, handle }
+let zoneDone = null;  // the zone whose countdown has just finished
+let beepCtx = null, wakeLock = null;
+function beep(times) {
+  try {
+    for (let i = 0; i < times; i++) {
+      const o = beepCtx.createOscillator(), g = beepCtx.createGain(), at = beepCtx.currentTime + i * 0.3;
+      o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.25, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.22);
+      o.connect(g); g.connect(beepCtx.destination); o.start(at); o.stop(at + 0.24);
+    }
+  } catch { /* no sound on this device */ }
+  try { navigator.vibrate?.(times > 1 ? [200, 120, 200] : 200); } catch { /* no vibration */ }
+}
+function stopZoneTimer() {
+  if (!zoneTimer) return;
+  clearInterval(zoneTimer.handle); zoneTimer = null;
+  try { wakeLock?.release(); } catch { /* ignore */ }
+  wakeLock = null;
+}
+const timerText = (z) => (zoneTimer?.id === z.id ? t('第 {side} 邊：剩 {n} 秒', { side: zoneTimer.side, n: zoneTimer.left })
+  : zoneDone === z.id ? t('兩邊都按完了。') : t('每邊 {time}。時間到會嗶一聲，提醒你換邊。', { time: secText(z.sec) }));
+function startZoneTimer(id) {
+  const z = zoneById(id);
+  stopZoneTimer(); zoneDone = null;
+  // Sound has to be unlocked by the press itself; the screen stays on while it counts.
+  try { beepCtx ||= new (window.AudioContext || window.webkitAudioContext)(); beepCtx.resume?.(); } catch { /* no sound */ }
+  try { navigator.wakeLock?.request('screen').then((l) => { if (zoneTimer) wakeLock = l; else l.release(); }).catch(() => {}); } catch { /* ignore */ }
+  const tick = () => {
+    const tm = zoneTimer;
+    if (!tm || openZone !== tm.id || (tab && tab !== 'massage')) { stopZoneTimer(); if (tab === 'massage') render(); return; }
+    if (--tm.left <= 0) {
+      if (tm.side === 1) { tm.side = 2; tm.left = z.sec; beep(1); toast(t('換另一邊')); announce(t('換另一邊')); }
+      else {
+        const msg = t('{name}：兩邊都按完了', { name: L(z.name) });
+        stopZoneTimer(); zoneDone = id; beep(2); toast(msg); announce(msg); render(); return;
+      }
+    }
+    const o = $('#zone-timer'); if (o) o.textContent = timerText(z);
+  };
+  zoneTimer = { id, side: 1, left: z.sec, handle: setInterval(tick, globalThis.__bdTickMs || 1000) }; // the smoke test shortens the second
+}
 function openMassZone(id) {
   openZone = openZone === id ? null : id;
+  stopZoneTimer(); zoneDone = null;
   openStretch = null; openVideo = null;
   if (openZone) spotlight(zoneParts([id]));
   render();
@@ -1739,6 +1785,7 @@ function zoneBody(z, next) {
       <li><b>${t('按多久')}</b>${t('：')}${t('每邊約 {time}，用{head}。左右兩邊都要按。', { time: secText(z.sec), head: t(HEAD_NAME[z.head]) })}</li>
     </ol>
     <div class="note"><b>${t('避開')}　</b>${esc(L(z.avoid))}</div>
+    <div class="ztimer"><button class="btn${zoneTimer?.id === z.id ? '' : ' primary'}" data-act="mz-timer" data-id="${z.id}">${zoneTimer?.id === z.id ? t('停止計時') : t('開始計時')}</button><span id="zone-timer" role="timer">${timerText(z)}</span></div>
     <div class="h3">${t('按完接著伸展')}</div>${stretchHtml(sts)}
     <div class="h3">${t('練這裡的動作（點一下看示範）')}</div>${exs.map((ex) => exerciseCard(ex)).join('')}
     ${next ? `<button class="btn wide" data-act="mz" data-id="${next.id}" style="margin-top:6px">${t('下一區：{name}', { name: esc(L(next.name)) })}</button>` : ''}
@@ -2031,6 +2078,7 @@ const actions = {
   mzview: (el) => { massView = el.dataset.v; openZone = null; render(); sheetBody.scrollTop = 0; },
   mwho: (el) => { massWho = el.dataset.v; store.set('massWho', massWho); render(); },
   mz: (el) => openMassZone(el.dataset.id),
+  'mz-timer': (el) => { if (zoneTimer?.id === el.dataset.id) stopZoneTimer(); else startZoneTimer(el.dataset.id); render(); },
   'mz-go': (el) => { massView = 'zones'; openZone = null; openTab('massage'); openMassZone(el.dataset.id); },
   mpick: (el) => {
     massPick = massPick === el.dataset.id ? null : el.dataset.id; openZone = null;

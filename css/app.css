@@ -348,6 +348,9 @@ dl.facts dd { margin: 0; user-select: text; -webkit-user-select: text; }
 .zone.open { margin-bottom: 14px; }
 .zone-body { margin-left: 5px; padding-left: 10px; border-left: 2px solid var(--line); }
 .zone-body .steps b { font-weight: 600; }
+.ztimer { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+.ztimer .btn { flex: none; }
+.ztimer span { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.4; font-variant-numeric: tabular-nums; }
 button.chip[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
 
 .compare { overflow-x: auto; margin: 4px 0 6px; }
