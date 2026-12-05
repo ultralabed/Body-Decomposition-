@@ -671,6 +671,7 @@ try {
     // the movement's own "Share a link" button, with the left side chosen
     await lp.evaluate(() => document.querySelector('[data-tab="motions"]').click()); await lp.waitForTimeout(300);
     await lp.evaluate(() => document.querySelector('#sheet-body [data-act="motion-side"][data-v="L"]')?.click()); await lp.waitForTimeout(500);
+    const moLabel = await lp.evaluate(() => document.querySelector('#sheet-body [data-act="share-item"][data-type="mo"]')?.textContent.trim() || '');
     await lp.evaluate(() => { window.__url = ''; document.querySelector('#sheet-body [data-act="share-item"][data-type="mo"]')?.click(); }); await lp.waitForTimeout(300);
     const leftUrl = await lp.evaluate(() => window.__url);
     await lp.evaluate(() => { location.hash = '#ex=bridge&lang=en'; }); await lp.waitForTimeout(1500);
@@ -681,8 +682,8 @@ try {
     const sideRight = await sideOf();
     await lp.evaluate((u) => { location.hash = new URL(u).hash; }, leftUrl || moUrl); await lp.waitForTimeout(1500);
     const sideLeft = await sideOf();
-    check('share during a joint movement or an exercise links to that item', /[#&]mo=sh-flex/.test(moUrl) && /[#&]ex=bridge/.test(exUrl) && moOn.on && /Shoulder flexion/.test(moOn.exit) && again.on && /Shoulder flexion/.test(again.exit) && /[#&]mo=sh-flex&side=L/.test(leftUrl) && sideRight === 'R' && sideLeft === 'L',
-      `movement link …${moUrl.split('#')[1]} | exercise link …${exUrl.split('#')[1]} | opened: "${moOn.exit.replace(/\s+/g, ' ').slice(0, 40)}", opened again from the shared link: "${again.exit.replace(/\s+/g, ' ').slice(0, 40)}" on side ${sideRight} | the panel's own button with the left side: …${(leftUrl || '').split('#')[1]} → opens on side ${sideLeft}`);
+    check('share during a joint movement or an exercise links to that item', /[#&]mo=sh-flex/.test(moUrl) && /[#&]ex=bridge/.test(exUrl) && moOn.on && /Shoulder flexion/.test(moOn.exit) && again.on && /Shoulder flexion/.test(again.exit) && /[#&]mo=sh-flex&side=L/.test(leftUrl) && sideRight === 'R' && sideLeft === 'L' && moLabel === 'Share a link to this movement',
+      `movement link …${moUrl.split('#')[1]} | exercise link …${exUrl.split('#')[1]} | opened: "${moOn.exit.replace(/\s+/g, ' ').slice(0, 40)}", opened again from the shared link: "${again.exit.replace(/\s+/g, ' ').slice(0, 40)}" on side ${sideRight} | the panel's own button ("${moLabel}") with the left side: …${(leftUrl || '').split('#')[1]} → opens on side ${sideLeft}`);
   }
   check('no errors on the link page', !lp.errors?.length, (lp.errors || []).slice(0, 3).join(' | '));
   await lp.close();

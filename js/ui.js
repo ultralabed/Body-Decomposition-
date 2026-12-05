@@ -1099,7 +1099,7 @@ function toggleSheet(type, id) {
   store.set('homeSheet', list);
   toast(i >= 0 ? t('已從居家運動單移除') : t('已加入居家運動單（在「工具」裡）'));
 }
-const shareItemBtn = (type, id) => (window.claude ? '' : `<button class="btn wide" data-act="share-item" data-type="${type}" data-id="${id}" style="margin:0 0 8px">${icon('share')}${t('分享這個動作的連結')}</button>`);
+const shareItemBtn = (type, id) => (window.claude ? '' : `<button class="btn wide" data-act="share-item" data-type="${type}" data-id="${id}" style="margin:0 0 8px">${icon('share')}${type === 'mo' ? t('分享這個動作的連結@mo') : type === 'st' ? t('分享這個動作的連結@st') : t('分享這個動作的連結')}</button>`);
 const sheetBtn = (type, id) => `<button class="btn wide" data-act="sheet-toggle" data-type="${type}" data-id="${id}" aria-pressed="${inSheet(type, id)}" style="margin:8px 0">${icon('bookmark')}${inSheet(type, id) ? t('已在居家運動單（點一下移除）') : t('加入居家運動單')}</button>`;
 async function sheetData() {
   const get = async (url) => { try { const r = await fetch(url); return r.ok ? r.json() : {}; } catch { return {}; } };
@@ -1601,7 +1601,7 @@ async function shareItem(type, id, name) {
   const url = itemLink(type, id);
   try {
     if (navigator.share) { await navigator.share({ title: name, url }); return; }
-    await navigator.clipboard.writeText(url); toast(t('連結已複製，傳給病人就能直接打開這個動作'));
+    await navigator.clipboard.writeText(url); toast(type === 'mo' ? t('連結已複製，傳給病人就能直接打開這個動作@mo') : type === 'st' ? t('連結已複製，傳給病人就能直接打開這個動作@st') : t('連結已複製，傳給病人就能直接打開這個動作'));
   } catch (err) {
     if (err?.name === 'AbortError') return;
     modal(`<h2>${esc(name)}</h2><p class="hint">${t('複製這個連結傳給病人：')}</p><input readonly value="${esc(url)}" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--raise);color:var(--text)"><button class="btn primary wide" data-close style="margin-top:10px">${t('關閉')}</button>`);
