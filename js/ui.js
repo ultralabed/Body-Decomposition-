@@ -491,7 +491,7 @@ function recentRow(entry) {
   const def = m[1] === 'ex' ? EXERCISES.find((x) => x.id === m[2]) : STRETCHES.find((x) => x.id === m[2]);
   if (!def) return '';
   const other = getLang() === 'en' ? 0 : 1;
-  return `<button class="res" data-${m[1]}="${esc(m[2])}"><i class="dot" style="background:${m[1] === 'ex' ? 'var(--warn)' : '#36c5c0'}"></i><span><b>${esc(L(def.name))}</b><small>${esc(def.name[other])}</small></span><span class="tag">${m[1] === 'ex' ? t('訓練動作') : t('伸展')}</span></button>`;
+  return `<button class="res" data-${m[1]}="${esc(m[2])}"><i class="dot" style="background:${m[1] === 'ex' ? 'var(--warn)' : '#36c5c0'}"></i><span><b>${esc(L(def.name))}</b><small>${esc(def.name[other])}</small></span><span class="tag">${m[1] === 'ex' ? t('訓練動作@row') : t('伸展@row')}</span></button>`;
 }
 
 const mgRow = (e) => `<button class="res" data-mg="${e.c}:${e.i}"><i class="dot dot-group"></i><span><b>${esc(L(e.it.name))}</b><small>${esc(e.it.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('群組')}</span></button>`;

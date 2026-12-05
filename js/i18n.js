@@ -177,7 +177,7 @@ const EN = {
   '群組': 'Group',
   '試試看': 'Try',
   '面板': 'Panel', '打開這個面板': 'Open this panel',
-  '關節動作@row': 'Joint movement', '神經根': 'Nerve root', '這個神經根支配的肌肉': 'The muscles this root supplies',
+  '關節動作@row': 'Movement', '訓練動作@row': 'Exercise', '伸展@row': 'Stretch', '神經根': 'Nerve root', '這個神經根支配的肌肉': 'The muscles this root supplies',
   '部位@row': 'Region', '鏡頭已轉到：{name}': 'Camera turned to: {name}',
   '這個模型只有軀幹的大血管，沒有四肢的血管。': 'This model has only the large vessels of the trunk, not the arteries and veins of the limbs.',
   '這個模型沒有髕韌帶（髕腱）。': 'This model has no patellar ligament (patellar tendon).',
