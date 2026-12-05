@@ -1532,7 +1532,14 @@ function captureView(name) {
     hidden: app.parts.filter((p) => p.user === HIDDEN).map((p) => p.id),
     ghost: app.parts.filter((p) => p.user === GHOST).map((p) => p.id),
     sel: [...s.selection],
+    region: s.regionOnly ? activeRegion : null,
   };
+}
+// "Only this region" as a saved view or a link had it (off when it had none).
+function setRegionOnly(id) {
+  const r = REGIONS.find((x) => x.id === id);
+  if (r?.regions) { regionOnly = true; activeRegion = id; app.state.regionOnly = new Set(r.regions); }
+  else { regionOnly = false; app.state.regionOnly = null; }
 }
 function applyView(v) {
   setMode('normal');
@@ -1540,7 +1547,7 @@ function applyView(v) {
   const hidden = new Set(v.hidden), ghost = new Set(v.ghost);
   for (const p of app.parts) p.user = hidden.has(p.id) ? HIDDEN : ghost.has(p.id) ? GHOST : NORMAL;
   for (const id of Object.keys(app.state.groups)) if (v.groups[id]) Object.assign(app.state.groups[id], v.groups[id]);
-  app.state.side = v.side || 'all'; app.state.regionOnly = null;
+  app.state.side = v.side || 'all'; setRegionOnly(v.region);
   core.select((v.sel || []).filter((id) => app.byId.has(id)));
   applyFx(v.fx);
   core.applyCameraState(v.cam);
@@ -1576,10 +1583,11 @@ function shareLink() {
   });
   if (s.selection.size) q.set('s', [...s.selection].slice(0, 30).join('.'));
   if (fxText()) q.set('fx', fxText());
-  // What a saved view keeps too: layer opacity, one side only, hidden and faded parts.
+  // What a saved view keeps too: layer opacity, one side only, hidden and faded parts, "only this region".
   if (GROUPS.some((x) => s.groups[x.id].op < 0.995)) q.set('o', GROUPS.map((x) => Math.round(s.groups[x.id].op * 100)).join('.'));
   if (s.side && s.side !== 'all') q.set('side', s.side);
   if (partsText()) q.set('p', partsText());
+  if (s.regionOnly) q.set('r', activeRegion);
   return location.origin + location.pathname + '#' + q.toString();
 }
 // Link that opens one exercise or stretch directly (for a patient).
@@ -1610,6 +1618,7 @@ export function applyHash() {
   if (o.length === GROUPS.length && o.every((v) => v >= 0 && v <= 100)) GROUPS.forEach((x, i) => { app.state.groups[x.id].op = o[i] / 100; });
   if (['L', 'R'].includes(q.get('side'))) app.state.side = q.get('side');
   if (q.get('p')) applyParts(q.get('p'));
+  if (q.get('r')) setRegionOnly(q.get('r'));
   core.refresh(); core.emit('groups');
   if (picked.length) core.select(picked.map((p) => p.id));
   if (q.get('fx')) applyFx(q.get('fx'));
