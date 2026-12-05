@@ -1546,6 +1546,27 @@ function applyView(v) {
   core.applyCameraState(v.cam);
   core.emit('groups');
 }
+// Each part's own state for a link (0 as it is, 1 faded, 2 hidden): two bits a
+// part, with the number of parts in front so a link made with another version
+// of the model is not misread. The parts are counted in the order of their
+// ids: the model files arrive in any order, so the order of app.parts changes
+// from one visit to the next.
+let partOrder = null;
+const orderedParts = () => (partOrder ||= [...app.parts].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)));
+function partsText() {
+  if (!app.parts.some((p) => p.user !== NORMAL)) return '';
+  const list = orderedParts();
+  const bytes = new Uint8Array(Math.ceil(list.length / 4));
+  list.forEach((p, i) => { bytes[i >> 2] |= (p.user & 3) << ((i & 3) * 2); });
+  return list.length + '.' + btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function applyParts(text) {
+  const [n, b64] = String(text).split('.');
+  const list = orderedParts();
+  if (+n !== list.length || !b64) return;
+  let raw; try { raw = atob(b64.replace(/-/g, '+').replace(/_/g, '/')); } catch { return; }
+  list.forEach((p, i) => { const v = (raw.charCodeAt(i >> 2) >> ((i & 3) * 2)) & 3; p.user = v === HIDDEN ? HIDDEN : v === GHOST ? GHOST : NORMAL; });
+}
 function shareLink() {
   const s = app.state, c = core.cameraState();
   const q = new URLSearchParams({
@@ -1555,6 +1576,10 @@ function shareLink() {
   });
   if (s.selection.size) q.set('s', [...s.selection].slice(0, 30).join('.'));
   if (fxText()) q.set('fx', fxText());
+  // What a saved view keeps too: layer opacity, one side only, hidden and faded parts.
+  if (GROUPS.some((x) => s.groups[x.id].op < 0.995)) q.set('o', GROUPS.map((x) => Math.round(s.groups[x.id].op * 100)).join('.'));
+  if (s.side && s.side !== 'all') q.set('side', s.side);
+  if (partsText()) q.set('p', partsText());
   return location.origin + location.pathname + '#' + q.toString();
 }
 // Link that opens one exercise or stretch directly (for a patient).
@@ -1577,8 +1602,16 @@ export function applyHash() {
   if (q.get('st') && STRETCHES.some((x) => x.id === q.get('st'))) { actions['sheet-open-stretch']({ dataset: { id: q.get('st') } }); return true; }
   const g = q.get('g'), c = q.get('c'), s = q.get('s');
   if (g && g.length === GROUPS.length) GROUPS.forEach((x, i) => { app.state.groups[x.id].on = g[i] === '1'; });
+  // Bring the selected parts into view first (an older link says nothing more),
+  // then put side, opacity and each part's own state exactly as the link has them.
+  const picked = s ? s.split('.').map((id) => app.byId.get(id)).filter(Boolean) : [];
+  if (picked.length) core.reveal(picked);
+  const o = (q.get('o') || '').split('.').map(Number);
+  if (o.length === GROUPS.length && o.every((v) => v >= 0 && v <= 100)) GROUPS.forEach((x, i) => { app.state.groups[x.id].op = o[i] / 100; });
+  if (['L', 'R'].includes(q.get('side'))) app.state.side = q.get('side');
+  if (q.get('p')) applyParts(q.get('p'));
   core.refresh(); core.emit('groups');
-  if (s) { const parts = s.split('.').map((id) => app.byId.get(id)).filter(Boolean); core.reveal(parts); core.select(parts.map((p) => p.id)); }
+  if (picked.length) core.select(picked.map((p) => p.id));
   if (q.get('fx')) applyFx(q.get('fx'));
   const n = c ? c.split(',').map(Number) : [];
   if (n.length === 6 && n.every(Number.isFinite)) { core.applyCameraState({ p: n.slice(0, 3), t: n.slice(3) }, 0); return true; }

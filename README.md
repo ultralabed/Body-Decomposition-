@@ -64,7 +64,7 @@ the model files unless the page comes from a small server like the one above.)
 | Exploded view | Spread all the parts apart |
 | X-ray mode | Make everything see-through |
 | Language | Switch between English and Traditional Chinese at any time; add `?lang=en` or `?lang=zh` to the address to force one |
-| More | Names on mouse hover, name labels, snapshots, share links and saved views (both bring back X-ray, the section plane and the exploded view as they were), light / dark, auto-rotate, an "Add to home screen" button where the browser supports it (instructions on iPhone), offline use; screen readers hear the name and a one-line summary of what you select |
+| More | Names on mouse hover, name labels, snapshots, share links and saved views (both bring back the picture as it was: hidden and faded parts, one side only, layer opacity, X-ray, the section plane and the exploded view), light / dark, auto-rotate, an "Add to home screen" button where the browser supports it (instructions on iPhone), offline use; screen readers hear the name and a one-line summary of what you select |
 
 Keyboard (computer): `/` search (`↓` `↑` walk through the results, `Enter` opens one), `H` hide, `T` fade, `I` isolate, `F` zoom in, `Ctrl+Z` undo, `Esc` clear the selection.
 

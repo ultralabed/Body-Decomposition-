@@ -575,6 +575,31 @@ try {
     check('section plane: flip shows the other side and back', flipped && a1 !== b1 && a1 === c1, `${a1} -> ${b1} -> ${c1}`);
     await p.click('[data-act="showall"]'); await p.waitForTimeout(400);
   }
+  // The Share button's link opens the same picture in a fresh page: faded and
+  // hidden parts, one side only and a layer's opacity. The model files arrive
+  // in a different order on every visit, so the parts are compared by id.
+  {
+    const snap = (pg) => pg.evaluate(() => { const a = __bd.app; return { parts: a.parts.filter((x) => x.user).map((x) => x.id + ':' + x.user).sort().join(' '), side: a.state.side, op: Math.round(a.state.groups.bone.op * 100), sel: [...a.state.selection].sort().join('.') }; });
+    await pick(p, 'biceps brachii');
+    await p.evaluate(() => { const b = __bd, a = b.app; for (const x of a.byKey.get('scapula')) x.user = 2; a.state.side = 'R'; a.state.groups.bone.op = 0.4; b.refresh(); b.emit('groups'); });
+    await p.evaluate(() => { Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }); Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (u) => { window.__url = u; } }, configurable: true }); });
+    await p.evaluate(() => { const b = document.querySelector('[data-tab="tools"]'); if (b.getAttribute('aria-pressed') !== 'true' || document.querySelector('#sheet').hidden) b.click(); }); await p.waitForTimeout(250);
+    await p.evaluate(() => document.querySelector('#sheet-body [data-act="share"]').click()); await p.waitForTimeout(300);
+    const url = await p.evaluate(() => window.__url || '');
+    const before = await snap(p);
+    const sp = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    await sp.addInitScript(() => { try { localStorage.setItem('bd.seenHelp', 'true'); } catch { /* ignore */ } });
+    await sp.goto(url || base);
+    await sp.waitForFunction('window.__bd && window.__bd.app.ready', null, { timeout: 120000 });
+    await sp.waitForTimeout(900);
+    const after = await snap(sp);
+    await sp.close();
+    const n = (x, v) => (x.parts.match(new RegExp(':' + v + '\\b', 'g')) || []).length;
+    check('share link keeps faded and hidden parts, one side and layer opacity', url.length > 100 && url.length < 700 && n(before, 1) > 500 && n(before, 2) === 2 && JSON.stringify(before) === JSON.stringify(after),
+      `link ${url.length} characters | made: ${n(before, 1)} faded, ${n(before, 2)} hidden, side ${before.side}, bones ${before.op}% | opened: ${n(after, 1)} faded, ${n(after, 2)} hidden, side ${after.side}, bones ${after.op}%${before.parts === after.parts ? '' : ' | PARTS DIFFER'}`);
+    await p.evaluate(() => { const a = __bd.app; a.state.side = 'all'; a.state.groups.bone.op = 1; __bd.emit('groups'); });
+    await p.click('[data-act="showall"]'); await p.waitForTimeout(500);
+  }
   check('no errors on desktop', !p.errors.length, p.errors.slice(0, 3).join(' | '));
 
   // a link to one exercise opens it directly
