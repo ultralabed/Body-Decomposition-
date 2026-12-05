@@ -72,7 +72,7 @@ const MODES = {
   'bone card landmark': async () => (await card('tibia')) && (await click('#sheet-body [data-act="landmark-show"]')),
   'root card': async () => (await tab('groups')) && ((await click('[data-act="gview"][data-v="root"]')), await click('#sheet-body [data-act="root"]', 4)),
   'nerve': async () => (await tab('groups')) && ((await click('[data-act="gview"][data-v="nerve"]')), await click('#sheet-body [data-act="nerve"]', 2)),
-  'section plane': async () => (await tab('tools')) && (await click('#sheet-body [data-act="clip-on"][aria-checked="false"]')) && (await click('#sheet-body [data-act="clip-axis"]', 1)),
+  'section plane': async () => (await tab('tools')) && ((await click('#sheet-body [data-act="clip-on"][aria-checked="false"]')), await click('#sheet-body [data-act="clip-axis"]', 1)),
   'compare': async () => (await card('biceps femoris')) && (await click('#sheet-body [data-act="compare-start"]')) && (await search('semitendinosus')),
 };
 const slide = async (act, v) => { const ok = await page.evaluate(([a, val]) => { const el = document.querySelector(`#sheet-body [data-act="${a}"]`); if (!el) return false; el.value = String(val); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); return true; }, [act, v]); await wait(); return ok; };
@@ -146,7 +146,7 @@ for (const [mode, enter] of Object.entries(MODES)) {
     combos++;
     if (errors.length) {
       bad++;
-      for (const e of new Set(errors)) { if (seen.has(e)) continue; seen.add(e); console.log(`FAIL  ${mode} -> ${leave}${entered.includes(e) ? ' (while entering)' : ''} -> ${pressed.join(', ')}\n      ${e}`); }
+      for (const e of new Set(errors)) { if (seen.has(e)) { console.log(`FAIL  ${mode} -> ${leave}: same as above (${e.slice(0, 60)})`); continue; } seen.add(e); console.log(`FAIL  ${mode} -> ${leave}${entered.includes(e) ? ' (while entering)' : ''} -> ${pressed.join(', ')}\n      ${e}`); }
     }
     if (leave === 'language') await click('#lang-btn'); // back to the starting language
   }
