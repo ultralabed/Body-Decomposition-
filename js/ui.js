@@ -2335,10 +2335,15 @@ const actions = {
   mpick: (el) => {
     massPick = massPick === el.dataset.id ? null : el.dataset.id; openZone = null;
     if (massPick) {
-      // Every zone lit, seen from the side of the one to start with.
-      const zones = pickById(massPick).zones, all = zoneParts(zones);
+      // Every zone lit, seen from the side of the one to start with. Where that
+      // zone names a direction of its own (the sole, from below), from halfway
+      // to it: the first zone shows and the others stay in sight.
+      const zones = pickById(massPick).zones, all = zoneParts(zones), own = MASSAGE_VIEWS[zones[0]];
       spotlight(all);
-      core.focusParts(all, outwardDir(zoneParts([zones[0]])), { pad: 1.35 });
+      const dir = outwardDir(zoneParts([zones[0]]));
+      if (own) dir.add(new THREE.Vector3(...own).normalize()).normalize();
+      // On a phone the search box and the selection bar cover the top and the bottom of the picture: leave more room.
+      core.focusParts(all, dir, { pad: desktop.matches ? 1.35 : 1.7 });
     }
     render(); sheetBody.scrollTop = 0;
   },

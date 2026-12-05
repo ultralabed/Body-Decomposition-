@@ -733,6 +733,30 @@ try {
       vSole[1] < -0.8 && vBack[2] < -0.8 && Math.abs(vBack[0]) < 0.4 && vHip[0] < -0.8 && vCalf[2] < -0.8 && Math.abs(vCalf[1]) < 0.3 && viewKeys.n >= 4 && !viewKeys.bad.length,
       `sole: camera at ${vSole.join(', ')} (from below) | lower back: ${vBack.join(', ')} (from behind) | outer hip: ${vHip.join(', ')} (from the right side) | calf, automatic: ${vCalf.join(', ')} | ${viewKeys.n} zones with their own view${viewKeys.bad.length ? ', UNKNOWN: ' + viewKeys.bad.join(', ') : ''}`);
   }
+  {
+    // "Where is it sore": every zone of the row is lit. When the first one has its
+    // own direction (sole and heel: the sole, from below) the camera goes halfway
+    // to it, so the sole shows and the calf stays in sight. On a phone the lit
+    // muscles must end above the selection bar, not behind it.
+    await p.evaluate(() => document.querySelector('#sheet-body [data-act="mzview"][data-v="sore"]').click()); await p.waitForTimeout(300);
+    const pick = async (id) => {
+      await p.evaluate((x) => { const b = document.querySelector(`#sheet-body [data-act="mpick"][data-id="${x}"]`); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }, id); await p.waitForTimeout(1300);
+      return p.evaluate(() => {
+        const b = __bd, a = b.app, V = a.camera.position.constructor;
+        let low = -1e9;
+        for (const part of b.selectedParts()) for (const x of [part.box.min.x, part.box.max.x]) for (const y of [part.box.min.y, part.box.max.y]) for (const z of [part.box.min.z, part.box.max.z]) { const s = b.toScreen(new V(x, y, z)); if (s) low = Math.max(low, s.y); }
+        return { dir: a.camera.position.clone().sub(a.controls.target).normalize().toArray().map((v) => +v.toFixed(2)), under: Math.round(low - document.querySelector('#selbar').getBoundingClientRect().top) };
+      });
+    };
+    const pFoot = await pick('foot'), pCalf = await pick('calf');
+    await p.setViewportSize({ width: 390, height: 780 }); await p.waitForTimeout(500);
+    const phFoot = await pick('foot'), phBack = await pick('low-back');
+    await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(400);
+    await p.evaluate(() => { document.querySelector('#sheet-body [data-act="mpick"][aria-pressed="true"]')?.click(); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(400);
+    check('massage gun: a sore place is seen from where its first zone shows, and clear of the bar on a phone',
+      pFoot.dir[1] < -0.3 && pFoot.dir[1] > -0.75 && pFoot.dir[2] < -0.5 && Math.abs(pCalf.dir[1]) < 0.3 && pCalf.dir[2] < -0.8 && phFoot.dir[1] < -0.3 && phFoot.under <= 14 && phBack.under <= 14,
+      `sole and heel: camera at ${pFoot.dir.join(', ')} (from behind and below) | lower leg, automatic: ${pCalf.dir.join(', ')} | phone 390 px: sole and heel ${phFoot.under} px of the muscles' boxes behind the selection bar, lower back ${phBack.under} px (limit 14)`);
+  }
   check('search finds exercises, stretches, joint movements and spinal roots',
     rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),
     `${rowSquat}; ${rowPush}; ${rowAbd}; ${rowC5}; ${rowPiri} → card ${piriCard}; movement "${moOn.h}" on: ${moOn.exit}`);
