@@ -414,6 +414,33 @@ try {
   const fromCard = await p.evaluate(() => ({ bar: document.querySelector('.quiz-bar span')?.textContent || '', tab: document.querySelector('[data-tab="regions"]')?.getAttribute('aria-pressed') }));
   check('bone card starts the palpation tour at that bone', /Shoulder\s+4 of 9/.test(fromCard.bar) && fromCard.tab === 'true', `${fromCard.bar} (regions tab ${fromCard.tab})`);
   if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
+  // A saved view and a share link bring back X-ray, the section plane and the exploded view.
+  {
+    const openTools = () => p.evaluate(() => { const b = document.querySelector('[data-tab="tools"]'); if (b.getAttribute('aria-pressed') !== 'true' || document.querySelector('#sheet').hidden) b.click(); });
+    const fx = () => p.evaluate(() => { const s = __bd.app.state; return `${s.xray ? 'x' : '-'} ${s.clip.on ? s.clip.axis + Math.round(s.clip.pos * 100) + (s.clip.flip ? 'f' : '') : '-'} ${Math.round(s.explode * 100)}`; });
+    await p.evaluate(() => { const b = __bd, s = b.app.state; s.xray = true; Object.assign(s.clip, { on: true, axis: 'y', pos: 0.4, flip: true }); b.setExplode(0.6); b.refresh(); });
+    await openTools(); await p.waitForTimeout(200);
+    await p.click('#sheet-body [data-act="save-view"]'); await p.waitForTimeout(300);
+    const saved = await fx();
+    await p.click('[data-act="showall"]'); await p.waitForTimeout(300);
+    const cleared = await fx();
+    await openTools(); await p.waitForTimeout(200);
+    await p.click('#sheet-body [data-act="load-view"]'); await p.waitForTimeout(900);
+    const loaded = await fx();
+    await p.click('#sheet-body [data-act="del-view"]'); await p.waitForTimeout(200);
+    await p.click('[data-act="showall"]'); await p.waitForTimeout(300);
+    const linked = await p.evaluate(async () => {
+      const ui = await import('./js/ui.js'), cat = await import('./js/catalog.js');
+      location.hash = '#g=' + cat.GROUPS.map((g) => (__bd.app.state.groups[g.id].on ? 1 : 0)).join('') + '&c=0,1,4,0,0.9,0&fx=x,cz25,e30';
+      ui.applyHash();
+      const s = __bd.app.state;
+      const out = `${s.xray ? 'x' : '-'} ${s.clip.on ? s.clip.axis + Math.round(s.clip.pos * 100) + (s.clip.flip ? 'f' : '') : '-'} ${Math.round(s.explode * 100)}`;
+      history.replaceState(null, '', location.pathname + location.search);
+      return out;
+    });
+    await p.click('[data-act="showall"]'); await p.waitForTimeout(600);
+    check('saved view and share link keep X-ray, section plane and exploded view', saved === 'x y40f 60' && cleared === '- - 0' && loaded === 'x y40f 60' && linked === 'x z25 30', `saved ${saved} | after Show all ${cleared} | loaded ${loaded} | from a link ${linked}`);
+  }
   check('no errors on desktop', !p.errors.length, p.errors.slice(0, 3).join(' | '));
 
   // a link to one exercise opens it directly

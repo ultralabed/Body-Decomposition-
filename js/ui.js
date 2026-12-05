@@ -1273,10 +1273,32 @@ function toggleAttach() {
 // ---------------------------------------------------------------- panel: tools
 
 function savedViews() { return store.get('views', []); }
+// X-ray, the section plane and the exploded view as a short text ("x,cy40f,e60";
+// empty when all three are off), kept in saved views and share links so the
+// picture comes back as it was. Views saved before this have none: all off.
+function fxText() {
+  const s = app.state, c = s.clip;
+  return [s.xray ? 'x' : '', c.on ? `c${c.axis}${Math.round(c.pos * 100)}${c.flip ? 'f' : ''}` : '', s.explode > 0.001 ? `e${Math.round(s.explode * 100)}` : ''].filter(Boolean).join(',');
+}
+function applyFx(text) {
+  const s = app.state;
+  let xray = false, explode = 0;
+  s.clip.on = false;
+  for (const w of String(text || '').split(',')) {
+    const m = /^c([xyz])(\d{1,3})(f?)$/.exec(w);
+    if (w === 'x') xray = true;
+    else if (m) Object.assign(s.clip, { on: true, axis: m[1], pos: Math.min(100, Number(m[2])) / 100, flip: !!m[3] });
+    else if (/^e\d{1,3}$/.test(w)) explode = Math.min(100, Number(w.slice(1))) / 100;
+  }
+  s.xray = xray;
+  if (Math.abs((s.explode || 0) - explode) > 0.001) core.setExplode(explode);
+  core.refresh();
+  syncFx();
+}
 function captureView(name) {
   const s = app.state;
   return {
-    name, cam: core.cameraState(), groups: JSON.parse(JSON.stringify(s.groups)), side: s.side,
+    name, cam: core.cameraState(), groups: JSON.parse(JSON.stringify(s.groups)), side: s.side, fx: fxText(),
     hidden: app.parts.filter((p) => p.user === HIDDEN).map((p) => p.id),
     ghost: app.parts.filter((p) => p.user === GHOST).map((p) => p.id),
     sel: [...s.selection],
@@ -1290,6 +1312,7 @@ function applyView(v) {
   for (const id of Object.keys(app.state.groups)) if (v.groups[id]) Object.assign(app.state.groups[id], v.groups[id]);
   app.state.side = v.side || 'all'; app.state.regionOnly = null;
   core.select((v.sel || []).filter((id) => app.byId.has(id)));
+  applyFx(v.fx);
   core.applyCameraState(v.cam);
   core.emit('groups');
 }
@@ -1301,6 +1324,7 @@ function shareLink() {
     lang: getLang(),
   });
   if (s.selection.size) q.set('s', [...s.selection].slice(0, 30).join('.'));
+  if (fxText()) q.set('fx', fxText());
   return location.origin + location.pathname + '#' + q.toString();
 }
 // Link that opens one exercise or stretch directly (for a patient).
@@ -1325,6 +1349,7 @@ export function applyHash() {
   if (g && g.length === GROUPS.length) GROUPS.forEach((x, i) => { app.state.groups[x.id].on = g[i] === '1'; });
   core.refresh(); core.emit('groups');
   if (s) { const parts = s.split('.').map((id) => app.byId.get(id)).filter(Boolean); core.reveal(parts); core.select(parts.map((p) => p.id)); }
+  if (q.get('fx')) applyFx(q.get('fx'));
   const n = c ? c.split(',').map(Number) : [];
   if (n.length === 6 && n.every(Number.isFinite)) { core.applyCameraState({ p: n.slice(0, 3), t: n.slice(3) }, 0); return true; }
   return false;
