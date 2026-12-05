@@ -367,6 +367,7 @@ const EN = {
   '每邊 {time}。時間到會嗶一聲，提醒你換邊。': '{time} a side. A beep tells you when to change sides.',
   '第 {side} 邊：剩 {n} 秒': 'Side {side}: {n} s left', '換另一邊': 'Now the other side',
   '兩邊都按完了。': 'Both sides done.', '{name}：兩邊都按完了': '{name}: both sides done',
+  '分享這個按摩區的連結': 'Share a link to this zone', '連結已複製，對方打開就會看到這個按摩區': 'Link copied. Send it and it opens straight on this zone.',
   '按摩槍怎麼用': 'How to use a massage gun',
   '20 個按摩區、哪裡酸按哪裡、五天按完全身；自己按和別人幫忙按都有': '20 zones, what to treat for each ache, and a 5-day whole-body plan; for doing it yourself or with a helper',
 };

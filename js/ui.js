@@ -1125,7 +1125,7 @@ function toggleSheet(type, id) {
   store.set('homeSheet', list);
   toast(i >= 0 ? t('已從居家運動單移除') : t('已加入居家運動單（在「工具」裡）'));
 }
-const shareItemBtn = (type, id) => (window.claude ? '' : `<button class="btn wide" data-act="share-item" data-type="${type}" data-id="${id}" style="margin:0 0 8px">${icon('share')}${type === 'mo' ? t('分享這個動作的連結@mo') : type === 'st' ? t('分享這個動作的連結@st') : t('分享這個動作的連結')}</button>`);
+const shareItemBtn = (type, id) => (window.claude ? '' : `<button class="btn wide" data-act="share-item" data-type="${type}" data-id="${id}" style="margin:0 0 8px">${icon('share')}${type === 'mz' ? t('分享這個按摩區的連結') : type === 'mo' ? t('分享這個動作的連結@mo') : type === 'st' ? t('分享這個動作的連結@st') : t('分享這個動作的連結')}</button>`);
 const sheetBtn = (type, id) => `<button class="btn wide" data-act="sheet-toggle" data-type="${type}" data-id="${id}" aria-pressed="${inSheet(type, id)}" style="margin:8px 0">${icon('bookmark')}${inSheet(type, id) ? t('已在居家運動單（點一下移除）') : t('加入居家運動單')}</button>`;
 async function sheetData() {
   const get = async (url) => { try { const r = await fetch(url); return r.ok ? r.json() : {}; } catch { return {}; } };
@@ -1654,12 +1654,12 @@ function shareLink() {
 }
 // Link that opens one exercise or stretch directly (for a patient).
 // A joint movement shown on the left side says so; the right side is what a link opens by default.
-const itemLink = (type, id) => location.origin + location.pathname + '#' + new URLSearchParams({ [type]: id, ...(type === 'mo' && motionSide === 'L' && !motionBoth ? { side: 'L' } : {}), lang: getLang() }).toString();
+const itemLink = (type, id) => location.origin + location.pathname + '#' + new URLSearchParams({ [type]: id, ...(type === 'mo' && motionSide === 'L' && !motionBoth ? { side: 'L' } : {}), ...(type === 'mz' ? { who: massWho } : {}), lang: getLang() }).toString();
 async function shareItem(type, id, name) {
   const url = itemLink(type, id);
   try {
     if (navigator.share) { await navigator.share({ title: name, url }); return; }
-    await navigator.clipboard.writeText(url); toast(type === 'mo' ? t('連結已複製，傳給病人就能直接打開這個動作@mo') : type === 'st' ? t('連結已複製，傳給病人就能直接打開這個動作@st') : t('連結已複製，傳給病人就能直接打開這個動作'));
+    await navigator.clipboard.writeText(url); toast(type === 'mz' ? t('連結已複製，對方打開就會看到這個按摩區') : type === 'mo' ? t('連結已複製，傳給病人就能直接打開這個動作@mo') : type === 'st' ? t('連結已複製，傳給病人就能直接打開這個動作@st') : t('連結已複製，傳給病人就能直接打開這個動作'));
   } catch (err) {
     if (err?.name === 'AbortError') return;
     modal(`<h2>${esc(name)}</h2><p class="hint">${t('複製這個連結傳給病人：')}</p><input readonly value="${esc(url)}" style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--raise);color:var(--text)"><button class="btn primary wide" data-close style="margin-top:10px">${t('關閉')}</button>`);
@@ -1671,6 +1671,12 @@ export function applyHash() {
   const q = new URLSearchParams(location.hash.slice(1));
   if (q.get('ex') && exerciseById(q.get('ex'))) { actions.exercise({ dataset: { id: q.get('ex') } }); return true; }
   if (q.get('st') && STRETCHES.some((x) => x.id === q.get('st'))) { actions['sheet-open-stretch']({ dataset: { id: q.get('st') } }); return true; }
+  if (q.get('mz') && zoneById(q.get('mz'))) {
+    // The sender's wording (myself / a helper) for this visit only: the saved choice stays.
+    if (['self', 'partner'].includes(q.get('who'))) massWho = q.get('who');
+    massView = 'zones'; openZone = null; openTab('massage'); openMassZone(q.get('mz'));
+    return true;
+  }
   for (const cat of q.get('mo') ? MOTIONS : []) {
     const m = cat.items.find((x) => x.id === q.get('mo'));
     if (m) { motionView = 'joint'; motionSide = q.get('side') === 'L' ? 'L' : 'R'; startMotion(m, cat.both); openTab('motions'); return true; }
@@ -1788,6 +1794,7 @@ function zoneBody(z, next) {
     <div class="ztimer"><button class="btn${zoneTimer?.id === z.id ? '' : ' primary'}" data-act="mz-timer" data-id="${z.id}">${zoneTimer?.id === z.id ? t('停止計時') : t('開始計時')}</button><span id="zone-timer" role="timer">${timerText(z)}</span></div>
     <div class="h3">${t('按完接著伸展')}</div>${stretchHtml(sts)}
     <div class="h3">${t('練這裡的動作（點一下看示範）')}</div>${exs.map((ex) => exerciseCard(ex)).join('')}
+    ${shareItemBtn('mz', z.id).replace('margin:0 0 8px', 'margin:6px 0 0')}
     ${next ? `<button class="btn wide" data-act="mz" data-id="${next.id}" style="margin-top:6px">${t('下一區：{name}', { name: esc(L(next.name)) })}</button>` : ''}
   </div>`;
 }
@@ -2190,8 +2197,8 @@ const actions = {
   'sheet-toggle': (el) => { toggleSheet(el.dataset.type, el.dataset.id); render(); },
   'sheet-print': () => printSheet(),
   'share-item': (el) => {
-    const type = ['ex', 'mo'].includes(el.dataset.type) ? el.dataset.type : 'st', id = el.dataset.id;
-    const def = type === 'ex' ? exerciseById(id) : type === 'mo' ? MOTIONS.flatMap((c) => c.items).find((x) => x.id === id) : STRETCHES.find((x) => x.id === id);
+    const type = ['ex', 'mo', 'mz'].includes(el.dataset.type) ? el.dataset.type : 'st', id = el.dataset.id;
+    const def = type === 'ex' ? exerciseById(id) : type === 'mz' ? zoneById(id) : type === 'mo' ? MOTIONS.flatMap((c) => c.items).find((x) => x.id === id) : STRETCHES.find((x) => x.id === id);
     if (def) shareItem(type, id, L(def.name));
   },
   'sheet-copy': async () => {
@@ -2343,7 +2350,7 @@ export function initUI() {
   window.addEventListener('hashchange', async () => {
     if (!app.ready) return;
     const q = new URLSearchParams(location.hash.slice(1));
-    const item = q.get('ex') || q.get('st') || q.get('mo');
+    const item = q.get('ex') || q.get('st') || q.get('mo') || q.get('mz');
     if (!item && !q.get('g') && !q.get('c')) return;
     if (['en', 'zh'].includes(q.get('lang'))) await changeLang(q.get('lang'), false); // as at start-up: the link's language, the saved choice untouched
     if (!item) {

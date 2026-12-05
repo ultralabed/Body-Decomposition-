@@ -811,6 +811,24 @@ try {
       `movement link …${moUrl.split('#')[1]} | exercise link …${exUrl.split('#')[1]} | opened: "${moOn.exit.replace(/\s+/g, ' ').slice(0, 40)}", opened again from the shared link: "${again.exit.replace(/\s+/g, ' ').slice(0, 40)}" on side ${sideRight} | the panel's own button ("${moLabel}") with the left side: …${(leftUrl || '').split('#')[1]} → opens on side ${sideLeft}`);
   }
   check('no errors on the link page', !lp.errors?.length, (lp.errors || []).slice(0, 3).join(' | '));
+  // A massage zone has its own link: it opens the Massage tab on that zone with the sender's wording
+  // (myself / a helper), without changing the wording this device has saved.
+  {
+    const zoneNow = () => lp.evaluate(() => ({ tab: document.querySelector('[data-tab="massage"]').getAttribute('aria-pressed'), zone: document.querySelector('#sheet-body .zone.open > [data-act="mz"]')?.dataset.id || '', who: document.querySelector('#sheet-body [data-act="mwho"][aria-pressed="true"]')?.dataset.v || '',
+      pose: document.querySelector('#sheet-body .zone.open ol.steps li')?.textContent || '', lit: __bd.selectedParts().map((x) => x.key), saved: localStorage.getItem('bd.massWho'), exit: !document.querySelector('#mode-exit').hidden || !document.querySelector('#modebar').hidden }));
+    await lp.evaluate(() => { location.hash = '#mz=calf&who=partner&lang=en'; }); await lp.waitForTimeout(1500);
+    const first = await zoneNow();
+    const label = await lp.evaluate(() => document.querySelector('#sheet-body .zone.open [data-act="share-item"][data-type="mz"]')?.textContent.trim() || '');
+    await lp.evaluate(() => { window.__url = ''; document.querySelector('#sheet-body .zone.open [data-act="share-item"][data-type="mz"]')?.click(); }); await lp.waitForTimeout(300);
+    const url = await lp.evaluate(() => window.__url || '');
+    await lp.evaluate(() => { location.hash = '#mz=glutes&who=self&lang=en'; }); await lp.waitForTimeout(1500);
+    const second = await zoneNow();
+    await lp.evaluate(() => { location.hash = '#mz=no-such-zone&lang=en'; }); await lp.waitForTimeout(800);
+    const unknown = await zoneNow();
+    check('a massage zone has its own share link', first.tab === 'true' && first.zone === 'calf' && first.who === 'partner' && /The person lies face down/.test(first.pose) && first.lit.includes('soleus') && !first.exit && first.saved === null
+      && label === 'Share a link to this zone' && /[#&]mz=calf&who=partner&lang=en/.test(url) && second.zone === 'glutes' && second.who === 'self' && second.lit.includes('gluteus maximus') && !lp.errors.length && unknown.zone === 'glutes',
+      `#mz=calf&who=partner → tab open: ${first.tab}, zone ${first.zone}, wording ${first.who} ("${first.pose.slice(0, 40)}…"), saved choice untouched: ${first.saved === null} | its button "${label}" copies …${url.split('#')[1] || ''} | a second link in the same tab → ${second.zone}, ${second.who} | unknown zone: stays on ${unknown.zone}${lp.errors.length ? ' | ERRORS ' + lp.errors.slice(0, 2).join(' | ') : ''}`);
+  }
   await lp.close();
 
   // ---------- phone, Chinese: layout checks
