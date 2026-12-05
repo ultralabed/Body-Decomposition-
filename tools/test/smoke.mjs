@@ -142,7 +142,7 @@ try {
   check('hide / undo / isolate / show all', tools.hidden && tools.back && tools.alone === 1 && tools.all > 500, JSON.stringify(tools));
 
   // English UI: walk the panels and collect untranslated strings
-  for (const tab of ['layers', 'regions', 'groups', 'motions', 'quiz', 'tools']) { await p.click(`[data-tab="${tab}"]`); await p.waitForTimeout(150); }
+  for (const tab of ['layers', 'regions', 'groups', 'motions', 'massage', 'quiz', 'tools']) { await p.click(`[data-tab="${tab}"]`); await p.waitForTimeout(150); }
   // Leaving a joint movement with a peel button must redraw the open panel
   // (found by tools/test/monkey.mjs: the old Left / Right buttons stayed and threw).
   {
@@ -455,6 +455,66 @@ try {
     check('search finds common conditions and lights up the structures involved', data.n >= 25 && data.ids === data.n && !data.bad.length && !wantCond.length && !wantOther.length && shown.sel.includes('extensor carpi radialis brevis') && shown.sel.length === 8 && shown.faded > 500 && /outer side of the elbow/.test(shown.note) && /not a diagnosis/.test(shown.fine) && shown.open && gone,
       `${data.n} conditions${data.bad.length ? ', UNKNOWN STRUCTURES ' + data.bad.join('; ') : ''}${wantCond.length ? ' | no condition row first for: ' + wantCond.join(', ') : ''}${wantOther.length ? ' | condition row wrongly first for: ' + wantOther.join(', ') : ''} | tennis elbow: ${shown.sel.length} parts lit, ${shown.faded} faded, note "${shown.note.slice(0, 40)}…", "${shown.fine.slice(0, 30)}…"; note gone after another pick: ${gone}`);
   }
+  // Massage gun: the tables hold together (every structure, stretch and exercise exists; the five days cover each
+  // zone once), a zone lights its muscles and says how to do it, the words change between "Myself" and "A helper",
+  // "where is it sore" lists zones with the first one marked, and a day of the plan can be ticked off.
+  {
+    const data = await p.evaluate(async () => {
+      const cat = await import('./js/catalog.js');
+      const ids = cat.MASSAGE_ZONES.map((z) => z.id), days = cat.MASSAGE_DAYS.flatMap((d) => d.zones), bad = [];
+      for (const z of cat.MASSAGE_ZONES) {
+        for (const k of z.keys) if (!__bd.app.byKey.has(k)) bad.push(`${z.id}: no structure "${k}"`);
+        for (const id of z.st) if (!cat.STRETCHES.some((x) => x.id === id)) bad.push(`${z.id}: no stretch ${id}`);
+        for (const id of z.ex) if (!cat.EXERCISES.some((x) => x.id === id)) bad.push(`${z.id}: no exercise ${id}`);
+        for (const f of ['name', 'where', 'path', 'self', 'partner', 'avoid']) if (!(z[f]?.[0] && z[f]?.[1])) bad.push(`${z.id}: ${f} lacks a language`);
+        if (!(z.sec > 0 && z.sec <= 120)) bad.push(`${z.id}: ${z.sec} seconds`);
+        if (!z.st.length || !z.ex.length) bad.push(`${z.id}: nothing to pair it with`);
+      }
+      const picks = cat.MASSAGE_PICKS.flatMap((g) => g.items);
+      for (const x of picks) for (const z of x.zones) if (!ids.includes(z)) bad.push(`${x.id}: no zone ${z}`);
+      return { zones: ids.length, unique: new Set(ids).size, days: cat.MASSAGE_DAYS.length, covered: days.length === ids.length && ids.every((i) => days.filter((d) => d === i).length === 1), picks: picks.length, bad };
+    });
+    const panelRow = await firstRow('massage gun');
+    await p.click('#results .res[data-panel]'); await p.waitForTimeout(400);
+    const tapIn = async (sel, ms = 300) => { await p.evaluate((q) => document.querySelector('#sheet-body ' + q).click(), sel); await p.waitForTimeout(ms); };
+    const how = await p.evaluate(() => ({ tab: document.querySelector('[data-tab="massage"]').getAttribute('aria-pressed'), view: document.querySelector('#sheet-body [data-act="mzview"][aria-pressed="true"]')?.dataset.v, steps: document.querySelectorAll('#sheet-body ol.steps li').length, never: /Never use it here/.test(document.querySelector('#sheet-body').textContent), ask: /Ask a doctor first/.test(document.querySelector('#sheet-body').textContent) }));
+    await tapIn('[data-act="mzview"][data-v="zones"]');
+    const zoneRows = await p.evaluate(() => document.querySelectorAll('#sheet-body [data-act="mz"]').length);
+    await tapIn('[data-act="mz"][data-id="calf"]', 1200);
+    const calf = await p.evaluate(() => ({ sel: [...new Set(__bd.selectedParts().map((x) => x.key))].sort().join(', '), faded: __bd.app.parts.filter((x) => x.user === 1).length, open: document.querySelectorAll('#sheet-body .zone.open').length,
+      pose: document.querySelector('#sheet-body .zone.open ol.steps li')?.textContent || '', avoid: document.querySelector('#sheet-body .zone.open .note')?.textContent || '',
+      stretches: document.querySelectorAll('#sheet-body .zone.open [data-act="stretch"]').length, exercises: [...document.querySelectorAll('#sheet-body .zone.open [data-act="exercise"]')].map((b) => b.dataset.id).join(','), tab: document.querySelector('[data-tab="massage"]').getAttribute('aria-pressed') }));
+    await tapIn('[data-act="mwho"][data-v="partner"]');
+    const helper = await p.evaluate(() => ({ pose: document.querySelector('#sheet-body .zone.open ol.steps li')?.textContent || '', saved: localStorage.getItem('bd.massWho') }));
+    await tapIn('[data-act="mwho"][data-v="self"]');
+    const midBack = await p.evaluate(() => document.querySelector('#sheet-body [data-act="mz"][data-id="mid-back"] em')?.textContent || '');
+    await tapIn('[data-act="mzview"][data-v="sore"]');
+    const chips = await p.evaluate(() => document.querySelectorAll('#sheet-body [data-act="mpick"]').length);
+    await tapIn('[data-act="mpick"][data-id="low-back"]', 1200);
+    const sore = await p.evaluate(() => ({ rows: [...document.querySelectorAll('#sheet-body [data-act="mz"]')].map((b) => b.dataset.id).join(','), first: document.querySelector('#sheet-body .card-btn.role-prime')?.dataset.id || '', lit: new Set(__bd.selectedParts().map((x) => x.key)).size,
+      pressed: document.querySelector('#sheet-body [data-act="mpick"][aria-pressed="true"]')?.dataset.id || '', flag: /See a doctor or physiotherapist first/.test(document.querySelector('#sheet-body').textContent) }));
+    await tapIn('[data-act="mzview"][data-v="plan"]');
+    const plan0 = await p.evaluate(() => ({ days: document.querySelectorAll('#sheet-body [data-act="mdone"]').length, rows: document.querySelectorAll('#sheet-body [data-act="mz"]').length, status: document.querySelector('#sheet-body .kid')?.textContent || '' }));
+    await tapIn('[data-act="mdone"][data-i="0"]');
+    const plan1 = await p.evaluate(() => ({ status: document.querySelector('#sheet-body .kid')?.textContent || '', pressed: document.querySelector('#sheet-body [data-act="mdone"][data-i="0"]').getAttribute('aria-pressed'), stored: (JSON.parse(localStorage.getItem('bd.massDone') || '{}').days || []).join(',') }));
+    await tapIn('[data-act="mz"][data-id="quads"]', 1000);
+    await tapIn('.zone.open .zone-body > [data-act="mz"]', 1000); // "Next zone"
+    const stepped = await p.evaluate(() => ({ open: document.querySelector('#sheet-body .zone.open > [data-act="mz"]')?.dataset.id || '', lit: __bd.selectedParts().some((x) => x.key === 'semitendinosus') }));
+    await tapIn('[data-act="mdone"][data-i="0"]');
+    const untranslated = await p.evaluate('[...(globalThis.__i18nMissing || [])]');
+    await p.evaluate(() => { localStorage.removeItem('bd.massDone'); localStorage.removeItem('bd.massWho'); });
+    await p.click('[data-act="showall"]'); await p.waitForTimeout(400);
+    check('massage gun: zones light their muscles, with words for doing it yourself and for a helper',
+      data.zones === 20 && data.unique === 20 && !data.bad.length && /^panel:Massage gun/.test(panelRow) && how.tab === 'true' && how.view === 'how' && how.steps === 6 && how.never && how.ask && zoneRows === 20
+      && calf.sel === 'lateral head of gastrocnemius, medial head of gastrocnemius, soleus' && calf.faded > 500 && calf.open === 1 && /Sit on a chair or the floor/.test(calf.pose) && /hollow behind the knee/.test(calf.avoid) && calf.stretches === 2 && calf.exercises === 'calf-raise' && calf.tab === 'true'
+      && /The person lies face down/.test(helper.pose) && helper.saved === '"partner"' && midBack === 'Out of your own reach' && !untranslated.length,
+      `${data.zones} zones${data.bad.length ? ', BAD: ' + data.bad.slice(0, 4).join('; ') : ''}; "massage gun" → ${panelRow}; basics: ${how.steps} steps | calf: ${calf.sel}; ${calf.faded} faded; "${calf.pose.slice(0, 34)}…"; ${calf.stretches} stretches, exercises ${calf.exercises} | helper: "${helper.pose.slice(0, 38)}…" (saved ${helper.saved}) | mid-back on your own: "${midBack}"${untranslated.length ? ' | NOT IN ENGLISH: ' + untranslated.slice(0, 4).join(' | ') : ''}`);
+    check('massage gun: "where is it sore" and the 5-day plan',
+      data.picks === 21 && chips === 21 && sore.rows === 'glutes,low-back,hams,outer-hip' && sore.first === 'glutes' && sore.lit === 13 && sore.pressed === 'low-back' && sore.flag
+      && data.days === 5 && data.covered && plan0.days === 5 && plan0.rows === 20 && /0 of 5 days done this week\. Next: day 1\./.test(plan0.status) && /1 of 5 days done this week\. Next: day 2\./.test(plan1.status) && plan1.pressed === 'true' && plan1.stored === '0'
+      && stepped.open === 'hams' && stepped.lit,
+      `${chips} choices; lower back → ${sore.rows} (first: ${sore.first}), ${sore.lit} structures lit, warning shown: ${sore.flag} | plan: ${plan0.days} days, ${plan0.rows} zones, each zone once: ${data.covered}; "${plan0.status.replace('Progress:', '').trim()}" → ticked: "${plan1.status.replace('Progress:', '').trim()}" (stored days: ${plan1.stored}) | "Next zone" from the front of the thigh opens: ${stepped.open}`);
+  }
   check('search finds exercises, stretches, joint movements and spinal roots',
     rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),
     `${rowSquat}; ${rowPush}; ${rowAbd}; ${rowC5}; ${rowPiri} → card ${piriCard}; movement "${moOn.h}" on: ${moOn.exit}`);
@@ -744,6 +804,24 @@ try {
     return { still, moving, after: b.pixelRatioNow() };
   });
   check('phone: lower resolution only while moving', dpr.still === 2 && dpr.moving === 1 && dpr.after === 2, JSON.stringify(dpr));
+  // Seven tabs on the narrowest phone, in English (the longest labels): every label fits its button.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    const sp = await ctx.newPage();
+    await sp.addInitScript(() => { try { localStorage.setItem('bd.seenHelp', 'true'); } catch { /* ignore */ } });
+    await sp.goto(`${base}?lang=en`);
+    await sp.waitForFunction('window.__bd && window.__bd.app.ready', null, { timeout: 120000 });
+    await sp.tap('[data-tab="massage"]'); await sp.waitForTimeout(300);
+    const fit = await sp.evaluate(() => ({
+      tabs: [...document.querySelectorAll('#tabs button')].map((b) => { const t = b.querySelector('span'); return [t.textContent, Math.ceil(t.getBoundingClientRect().width), Math.floor(b.getBoundingClientRect().width)]; }),
+      over: document.documentElement.scrollWidth - innerWidth,
+      cut: [...document.querySelectorAll('#sheet-body .seg button')].filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent),
+    }));
+    const wide = fit.tabs.filter(([, w, bw]) => w > bw);
+    check('small phone: seven tab labels fit and the massage panel is not cut off', fit.tabs.length === 7 && !wide.length && fit.over <= 0 && !fit.cut.length,
+      `${fit.tabs.map(([n, w, bw]) => `${n} ${w}/${bw}`).join(', ')}${fit.over > 0 ? ` | page ${fit.over} px too wide` : ''}${fit.cut.length ? ' | cut buttons: ' + fit.cut.join(', ') : ''}`);
+    await ctx.close();
+  }
   check('no errors on phone', !m.errors.length, m.errors.slice(0, 3).join(' | '));
 } catch (err) {
   const where = (err.message.match(/waiting for (locator\([^\n]*\))/) || [])[1] || '';

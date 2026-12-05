@@ -76,7 +76,7 @@ async function run(theme, lang) {
     for (const u of r.unnamed) findings.push(`[${theme}/${lang}] ${where}: unnamed control ${u}`);
     for (const c of r.contrast) findings.push(`[${theme}/${lang}] ${where}: low contrast ${c}`);
   };
-  for (const tab of ['layers', 'regions', 'groups', 'motions', 'quiz', 'tools']) {
+  for (const tab of ['layers', 'regions', 'groups', 'motions', 'massage', 'quiz', 'tools']) {
     if ((await page.getAttribute(`[data-tab="${tab}"]`, 'aria-pressed')) !== 'true') await page.click(`[data-tab="${tab}"]`);
     await page.waitForTimeout(200); await collect(tab);
   }
@@ -85,6 +85,16 @@ async function run(theme, lang) {
   if (await page.evaluate(() => document.querySelector('#sheet').hidden)) { await page.click('[data-tab="groups"]'); await page.waitForTimeout(200); }
   await page.click('#sheet-body [data-act="gview"][data-v="cond"]'); await page.waitForTimeout(200); await collect('conditions list');
   await page.click('#sheet-body [data-act="cond"]'); await page.waitForTimeout(600); await collect('conditions list, one picked');
+  await page.click('[data-act="showall"]'); await page.waitForTimeout(300);
+  // the massage gun tab: a zone opened, the helper's words, a sore area picked, a day of the plan ticked
+  await page.click('[data-tab="massage"]'); await page.waitForTimeout(200);
+  if (await page.evaluate(() => document.querySelector('#sheet').hidden)) { await page.click('[data-tab="massage"]'); await page.waitForTimeout(200); }
+  const inPanel = async (sel, ms = 250) => { await page.evaluate((q) => document.querySelector('#sheet-body ' + q).click(), sel); await page.waitForTimeout(ms); };
+  await inPanel('[data-act="mzview"][data-v="zones"]'); await inPanel('[data-act="mz"][data-id="calf"]', 700); await collect('massage zone');
+  await inPanel('[data-act="mwho"][data-v="partner"]'); await collect('massage zone, helper');
+  await inPanel('[data-act="mzview"][data-v="sore"]'); await inPanel('[data-act="mpick"][data-id="neck"]', 700); await collect('massage: sore area picked');
+  await inPanel('[data-act="mzview"][data-v="plan"]'); await inPanel('[data-act="mdone"][data-i="0"]'); await collect('massage plan, a day ticked');
+  await inPanel('[data-act="mdone"][data-i="0"]'); await inPanel('[data-act="mwho"][data-v="self"]');
   await page.click('[data-act="showall"]'); await page.waitForTimeout(300);
   // the search box: its example words when empty, then one search for each kind of row
   await page.click('#q'); await page.waitForTimeout(250); await collect('search examples');

@@ -160,7 +160,7 @@ button:disabled { opacity: 0.38; cursor: default; }
 /* ---------- tabs ---------- */
 #tabs {
   position: fixed; z-index: 40; left: 0; right: 0; bottom: 0; height: calc(var(--tabs-h) + var(--safe-b)); padding-bottom: var(--safe-b);
-  display: grid; grid-template-columns: repeat(6, 1fr); background: var(--panel-solid); border-top: 1px solid var(--line);
+  display: grid; grid-template-columns: repeat(7, 1fr); background: var(--panel-solid); border-top: 1px solid var(--line);
 }
 #tabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--dim); font-size: 11px; font-weight: 600; }
 #tabs button .ic { width: 22px; height: 22px; }
@@ -340,6 +340,16 @@ dl.facts dd { margin: 0; user-select: text; -webkit-user-select: text; }
 .stretch.open > .card-btn { box-shadow: inset 4px 0 0 #36c5c0; }
 .stretch.open { margin-bottom: 10px; }
 
+/* ---------- massage gun ---------- */
+.who { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.who > span { font-size: 13px; font-weight: 600; color: var(--dim); white-space: nowrap; }
+.who .seg { flex: 1; }
+.zone.open > .card-btn { box-shadow: inset 4px 0 0 var(--accent); }
+.zone.open { margin-bottom: 14px; }
+.zone-body { margin-left: 5px; padding-left: 10px; border-left: 2px solid var(--line); }
+.zone-body .steps b { font-weight: 600; }
+button.chip[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
+
 .compare { overflow-x: auto; margin: 4px 0 6px; }
 .compare table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.45; user-select: text; -webkit-user-select: text; }
 .compare th, .compare td { text-align: left; vertical-align: top; padding: 7px 6px; border-bottom: 1px solid var(--line); }
@@ -438,7 +448,7 @@ dl.facts dd { margin: 0; user-select: text; -webkit-user-select: text; }
 }
 @media (max-width: 370px) {
   #peel button { min-width: 44px; padding: 0 6px; font-size: 12px; }
-  #tabs button { font-size: 10.5px; }
+  #tabs button { font-size: 10px; } /* seven tabs: "Massage" has to fit in 45 px */
   /* Beside the red exit button a long English title ("Joint movements") was cut to "Joint move…": two short lines instead. */
   #sheet > header { gap: 6px; padding-left: 14px; }
   #sheet h2 { font-size: 15px; line-height: 1.15; white-space: normal; }

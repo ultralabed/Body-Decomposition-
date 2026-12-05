@@ -5,7 +5,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import * as core from './core.js';
 import { app, on, NORMAL, GHOST, HIDDEN } from './core.js';
-import { GROUPS, PEEL, SYS, LAYER, REGION, REGION_ORDER, REGIONS, MUSCLE_GROUPS, MOTIONS, OPPOSITE, NERVES, ROOTS, ROOT_FACTS, EXERCISES, EXERCISE_CATS, STRETCHES, TOURS, MUSCLE_TOURS, CONDITIONS, CONDITION_AREAS } from './catalog.js';
+import { GROUPS, PEEL, SYS, LAYER, REGION, REGION_ORDER, REGIONS, MUSCLE_GROUPS, MOTIONS, OPPOSITE, NERVES, ROOTS, ROOT_FACTS, EXERCISES, EXERCISE_CATS, STRETCHES, TOURS, MUSCLE_TOURS, CONDITIONS, CONDITION_AREAS, MASSAGE_ZONES, MASSAGE_DAYS, MASSAGE_PICKS, MASSAGE_HOW } from './catalog.js';
 import * as motion from './motion.js';
 import * as attach from './attach.js';
 import { createQuiz } from './quiz.js';
@@ -25,7 +25,7 @@ const modeExitBtn = $('#mode-exit'), modeBar = $('#modebar'), fxBar = $('#fxbar'
 const selbar = $('#selbar'), tabs = $('#tabs'), peelEl = $('#peel'), toastEl = $('#toast'), langBtn = $('#lang-btn');
 const desktop = window.matchMedia('(min-width: 900px)');
 
-const tabTitle = (name) => ({ layers: t('圖層'), regions: t('部位'), groups: t('肌群'), motions: t('關節動作'), quiz: t('測驗'), tools: t('工具'), info: t('說明') })[name];
+const tabTitle = (name) => ({ layers: t('圖層'), regions: t('部位'), groups: t('肌群'), motions: t('關節動作'), massage: t('按摩槍'), quiz: t('測驗'), tools: t('工具'), info: t('說明') })[name];
 const PRIME = new THREE.Color('#ffb703'), ASSIST = new THREE.Color('#36c5c0'), ANTAG = new THREE.Color('#a78bfa'), STAB = new THREE.Color('#5b9dff');
 const isSoft = (p) => p.sys === 'muscle' || p.sys === 'tendon';
 const isHard = (p) => p.sys === 'bone' || p.sys === 'joint';
@@ -165,7 +165,7 @@ function render() {
   if (!tab) return;
   if (tab === 'motions') sheetTitle.textContent = activeExercise || (motionView === 'exercise' && !activeMotion) ? t('訓練動作') : t('關節動作');
   const keep = sheetBody.scrollTop;
-  sheetBody.innerHTML = ({ layers: layersHtml, regions: regionsHtml, groups: groupsHtml, motions: motionsHtml, quiz: () => quiz.html(), tools: toolsHtml, info: infoHtml })[tab]();
+  sheetBody.innerHTML = ({ layers: layersHtml, regions: regionsHtml, groups: groupsHtml, motions: motionsHtml, massage: massageHtml, quiz: () => quiz.html(), tools: toolsHtml, info: infoHtml })[tab]();
   sheetBody.scrollTop = keep;
 }
 
@@ -444,6 +444,10 @@ const PANEL_WORDS = [
   ['groups', 'nerve', ['神經支配', 'innervation', 'nerve supply', 'nerves']],
   ['groups', 'root', ['神經根', 'nerve roots', 'roots', 'myotome', 'myotomes', 'dermatome', 'dermatomes', '肌節', '皮節']],
   ['groups', 'cond', ['常見問題', '病', '病名', '疾病', '傷害', '運動傷害', 'conditions', 'condition', 'common conditions', 'pathology', 'pathologies', 'disorders', 'sports injuries']],
+  ['massage', 'how', ['按摩', '按摩槍', '筋膜槍', 'massage', 'massage gun', 'percussion', 'percussion massager', 'theragun']],
+  ['massage', 'zones', ['按摩部位', '按哪裡', 'massage zones', 'zones']],
+  ['massage', 'sore', ['酸痛', '痠痛', '哪裡酸', '哪裡痠', '肌肉酸痛', '肌肉痠痛', 'sore', 'soreness', 'sore muscles', 'aches', 'doms']],
+  ['massage', 'plan', ['按摩計畫', '五天計畫', '按摩菜單', 'massage plan', '5-day plan', 'weekly plan']],
   ['motions', 'joint', ['關節動作', 'joint movements', 'movements', 'motion', 'range of motion', 'rom', '活動度']],
   ['motions', 'exercise', ['訓練', '訓練動作', '運動', 'exercises', 'exercise', 'workout', 'training']],
   ['quiz', '', ['測驗', 'quiz', 'test', 'flashcards', 'flashcard', '考試', '練習', '閃卡', '字卡']],
@@ -501,8 +505,8 @@ const moRow = (e) => `<button class="res" data-mo="${e.c}:${e.i}"><i class="dot"
 // A common condition: a row lights up the structures usually involved.
 const condRow = (c) => `<button class="res" data-cond="${c.id}"><i class="dot dot-group" style="box-shadow:inset 0 0 0 3px #ff9f0a"></i><span><b>${esc(L(c.name))}</b><small>${esc(c.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('常見問題')}</span></button>`;
 const rootRow = (e) => `<button class="res" data-root="${e.id}"><i class="dot" style="background:#ffd60a"></i><span><b>${e.id}</b><small>${t('這個神經根支配的肌肉')}</small></span><span class="tag">${t('神經根')}</span></button>`;
-const PANEL_NAME = { layers: '圖層', regions: '部位', groups: '肌群', motions: '動作@tab', quiz: '測驗', tools: '工具' };
-const VIEW_NAME = { func: '功能肌群', nerve: '依神經', root: '依神經根', cond: '常見問題@list', joint: '關節動作', exercise: '訓練動作' };
+const PANEL_NAME = { layers: '圖層', regions: '部位', groups: '肌群', motions: '動作@tab', massage: '按摩槍', quiz: '測驗', tools: '工具' };
+const VIEW_NAME = { func: '功能肌群', nerve: '依神經', root: '依神經根', cond: '常見問題@list', joint: '關節動作', exercise: '訓練動作', how: '怎麼用', zones: '按哪裡', sore: '哪裡酸', plan: '五天計畫' };
 const panelRow = (e) => `<button class="res" data-panel="${e.tab}" data-view="${e.view}"><i class="dot dot-group dot-region" style="box-shadow:inset 0 0 0 3px var(--dim)"></i><span><b>${t(PANEL_NAME[e.tab])}${e.view ? ' · ' + t(VIEW_NAME[e.view]) : ''}</b><small>${t('打開這個面板')}</small></span><span class="tag">${t('面板')}</span></button>`;
 const lmRow = (e) => `<button class="res" data-lm="${esc(e.bone)}" data-i="${e.i}"><i class="dot" style="background:#ffd60a"></i><span><b>${esc(L([e.x.zh, e.x.en]))}</b><small>${esc(keyName(e.bone))}</small></span><span class="tag">${t('骨頭標記')}</span></button>`;
 function setupSearch() {
@@ -660,6 +664,7 @@ function setupSearch() {
       const v = b.dataset.view;
       if (b.dataset.panel === 'groups' && v) groupView = v;
       if (b.dataset.panel === 'motions' && v) motionView = v;
+      if (b.dataset.panel === 'massage' && v) { massView = v; openZone = null; }
       openTab(b.dataset.panel);
       return;
     }
@@ -1263,8 +1268,8 @@ let stretches = null, stretchesFailed = false, openStretch = null;
 function loadStretches() {
   if (stretches || stretchesFailed) return;
   fetch('data/stretches.json').then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-    .then((d) => { stretches = d; if (tab === 'info') render(); })
-    .catch(() => { stretchesFailed = true; if (tab === 'info') render(); });
+    .then((d) => { stretches = d; if (tab === 'info' || tab === 'massage') render(); })
+    .catch(() => { stretchesFailed = true; if (tab === 'info' || tab === 'massage') render(); });
 }
 const stretchesFor = (keys) => STRETCHES.filter((st) => st.targets.some((spec) => { const re = new RegExp(spec); return keys.some((k) => re.test(k)); }));
 function stretchHtml(list) {
@@ -1690,6 +1695,102 @@ function isLight() {
   return th ? th === 'light' : window.matchMedia('(prefers-color-scheme: light)').matches;
 }
 
+// ---------------------------------------------------------------- massage gun
+
+// Four views: the basics, the zones, "where is it sore" and a 5-day plan.
+// Each zone is written twice: for doing it yourself and for a helper.
+let massView = 'how', massWho = store.get('massWho', 'self') === 'partner' ? 'partner' : 'self';
+let openZone = null; // the zone whose card is open: its muscles are lit
+let massPick = null; // picked row of "where is it sore" / "what have you just done"
+const zoneById = (id) => MASSAGE_ZONES.find((z) => z.id === id);
+const zoneParts = (ids) => [...new Set(ids.flatMap((id) => zoneById(id).keys))].flatMap((k) => app.byKey.get(k) || []);
+const pickById = (id) => MASSAGE_PICKS.flatMap((g) => g.items).find((x) => x.id === id);
+const HEAD_NAME = { ball: '圓球頭@use', flat: '平頭@use', soft: '軟頭@use', small: '小圓頭@use' };
+const secText = (s) => (s % 60 ? t('{n} 秒', { n: s }) : t('{n} 分鐘', { n: s / 60 }));
+const dayMinutes = (d) => Math.round(d.zones.reduce((n, id) => n + zoneById(id).sec, 0) * 2 / 60);
+// The ticks of the plan start again every Monday.
+function weekStart() { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; }
+function massDone() { const d = store.get('massDone', null); return d && d.week === weekStart() && Array.isArray(d.days) ? d.days : []; }
+function openMassZone(id) {
+  openZone = openZone === id ? null : id;
+  openStretch = null; openVideo = null;
+  if (openZone) spotlight(zoneParts([id]));
+  render();
+  if (openZone) sheetBody.querySelector('.zone.open')?.scrollIntoView({ block: 'start' });
+}
+function zoneBody(z, next) {
+  const partner = massWho === 'partner';
+  const fams = new Map();
+  for (const k of z.keys) { const b = familyBase(k); if (!fams.has(b)) fams.set(b, []); fams.get(b).push(k); }
+  const names = [...fams.values()].map((ks) => (ks.length > 1 ? familyName(ks)?.name : null) || keyName(ks[0]));
+  const sts = z.st.map((id) => STRETCHES.find((s) => s.id === id)).filter(Boolean);
+  const exs = z.ex.map(exerciseById).filter(Boolean);
+  return `<div class="zone-body">
+    <div class="kid" data-lead="${t('在哪裡：')}">${esc(L(z.where))}</div>
+    <div class="chips" style="margin:-2px 0 8px">${names.map((n) => `<span class="chip">${esc(n)}</span>`).join('')}</div>
+    <ol class="steps">
+      <li><b>${partner ? t('姿勢（別人幫忙）') : t('姿勢（自己按）')}</b>${t('：')}${esc(L(partner ? z.partner : z.self))}</li>
+      <li><b>${t('怎麼走')}</b>${t('：')}${esc(L(z.path))}</li>
+      <li><b>${t('按多久')}</b>${t('：')}${t('每邊約 {time}，用{head}。左右兩邊都要按。', { time: secText(z.sec), head: t(HEAD_NAME[z.head]) })}</li>
+    </ol>
+    <div class="note"><b>${t('避開')}　</b>${esc(L(z.avoid))}</div>
+    <div class="h3">${t('按完接著伸展')}</div>${stretchHtml(sts)}
+    <div class="h3">${t('練這裡的動作（點一下看示範）')}</div>${exs.map((ex) => exerciseCard(ex)).join('')}
+    ${next ? `<button class="btn wide" data-act="mz" data-id="${next.id}" style="margin-top:6px">${t('下一區：{name}', { name: esc(L(next.name)) })}</button>` : ''}
+  </div>`;
+}
+// One zone as a row that opens in place. `first` marks the one to start with.
+function zoneCard(z, { first = false, next = null } = {}) {
+  const open = openZone === z.id, other = getLang() === 'en' ? 0 : 1;
+  const reach = massWho === 'self' && z.reach !== 'easy' ? (z.reach === 'no' ? t('自己按不到') : t('自己比較難按到')) : t('每邊 {time}', { time: secText(z.sec) });
+  return `<div class="zone${open ? ' open' : ''}"><button class="card-btn${first ? ' role-prime' : ''}" data-act="mz" data-id="${z.id}" aria-expanded="${open}"><b>${esc(L(z.name))}</b><em>${reach}</em><small>${first ? t('先按這裡') + ' · ' : ''}${esc(z.name[other])}</small></button>${open ? zoneBody(z, next) : ''}</div>`;
+}
+function massageHowHtml() {
+  const H = MASSAGE_HOW, li = (xs) => xs.map((x) => `<li>${esc(L(x))}</li>`).join('');
+  return `<p class="hint">${t('按摩槍用很快的小敲打讓肌肉放鬆。先看這六步，再到「按哪裡」看每個地方怎麼按。')}</p>
+    <ol class="steps">${li(H.steps)}</ol>
+    <div class="h3">${massWho === 'partner' ? t('別人幫忙按的時候') : t('自己按的時候')}</div>
+    <ul class="steps">${li(H[massWho])}</ul>
+    <div class="h3">${t('搭配運動')}</div>
+    ${H.when.map(([k, v]) => `<div class="note level"><b>${esc(L(k))}　</b>${esc(L(v))}</div>`).join('')}
+    <div class="h3">${t('按摩頭怎麼選')}</div>
+    <ul class="steps">${H.heads.map(([k, v]) => `<li><b>${esc(L(k))}</b>${t('：')}${esc(L(v))}</li>`).join('')}</ul>
+    <div class="h3">${t('這些地方不要按')}</div>
+    <ul class="steps">${li(H.never)}</ul>
+    <div class="h3">${t('有這些情況，先問醫師再用')}</div>
+    <ul class="steps">${li(H.ask)}</ul>`;
+}
+function massageHtml() {
+  const who = `<div class="who"><span id="who-l">${t('誰來按')}</span><div class="seg" role="group" aria-labelledby="who-l">${[['self', t('自己按')], ['partner', t('別人幫忙按')]].map(([v, label]) => `<button data-act="mwho" data-v="${v}" aria-pressed="${massWho === v}">${label}</button>`).join('')}</div></div>`;
+  const seg = `<div class="seg" style="margin-bottom:10px">${[['how', t('怎麼用')], ['zones', t('按哪裡')], ['sore', t('哪裡酸')], ['plan', t('五天計畫')]].map(([v, label]) => `<button data-act="mzview" data-v="${v}" aria-pressed="${massView === v}">${label}</button>`).join('')}</div>`;
+  const fine = `<p class="fine">${t('這些是一般的保健建議，不是治療。會痛、會麻，或不確定能不能按，請先問醫師或物理治療師。')}</p>`;
+  if (massView === 'zones') {
+    return who + seg + `<p class="hint">${t('全身分成 20 區。點一區，那裡的肌肉會亮起來，並告訴你姿勢、怎麼走、按多久、要避開哪裡。')}</p>` +
+      MASSAGE_DAYS.map((d) => `<div class="h3">${esc(L(d.area))}</div>` + d.zones.map((id) => zoneCard(zoneById(id))).join('')).join('') + fine;
+  }
+  if (massView === 'sore') {
+    const p = massPick && pickById(massPick);
+    const result = !p ? '' : `<div class="kid" data-lead="${esc(L(p.name))}${t('：')}">${esc(p.tip ? L(p.tip) : t('運動後每一區按 1 到 2 分鐘；運動前想用的話，每一區 30 秒就好。'))}</div>
+      ${p.zones.map((id, i) => zoneCard(zoneById(id), { first: i === 0 })).join('')}
+      <div class="note"><b>${t('先不要按')}　</b>${t('刺痛、紅腫發熱、會麻或沒力、跌倒或受傷之後才開始痛、晚上痛到醒過來：這些不是按摩能處理的，請先給醫師或物理治療師看。')}</div>`;
+    return who + seg + `<p class="hint">${t('選一個酸的地方，或剛做完的運動，就會列出建議按的部位。第一個先按，後面是附近一起按會更好的地方。')}</p>` + result +
+      MASSAGE_PICKS.map((g) => `<div class="h3">${esc(L(g.cat))}</div><div class="chips">${g.items.map((x) => `<button class="chip" data-act="mpick" data-id="${x.id}" aria-pressed="${massPick === x.id}">${esc(L(x.name))}</button>`).join('')}</div>`).join('') + fine;
+  }
+  if (massView === 'plan') {
+    const done = massDone(), nextDay = MASSAGE_DAYS.findIndex((_, i) => !done.includes(i));
+    const status = nextDay < 0 ? t('這一週五天都按完了，剩下的日子讓身體休息。') : t('這一週按完 {n} / 5 天。接下來：第 {d} 天。', { n: done.length, d: nextDay + 1 });
+    return who + seg + `<p class="hint">${t('一週五天、每天一組，五天按完全身，另外兩天休息。寫的時間是一邊的時間，左右兩邊都要按。')}</p>
+      <div class="kid" data-lead="${t('進度：')}">${status}</div>` +
+      MASSAGE_DAYS.map((d, i) => {
+        const ok = done.includes(i);
+        return `<div class="h3">${ok ? '✓ ' : ''}${t('第 {n} 天', { n: i + 1 })}　${esc(L(d.area))}　·　${t('約 {n} 分鐘', { n: dayMinutes(d) })}</div>` +
+          d.zones.map((id, j) => zoneCard(zoneById(id), { next: d.zones[j + 1] ? zoneById(d.zones[j + 1]) : null })).join('') +
+          `<button class="btn wide" data-act="mdone" data-i="${i}" aria-pressed="${ok}">${ok ? t('✓ 第 {n} 天按完了（再點一下取消）', { n: i + 1 }) : t('第 {n} 天按完了', { n: i + 1 })}</button>`;
+      }).join('') + `<p class="fine">${t('打勾的紀錄只存在這台裝置上，每個星期一會重新開始。')}</p>` + fine;
+  }
+  return who + seg + massageHowHtml() + fine;
+}
+
 function toolsHtml() {
   const s = app.state, c = s.clip;
   const sw = (act, on, label) => `<button class="switch" role="switch" aria-checked="${on}" aria-label="${esc(label)}" data-act="${act}"></button>`;
@@ -1809,6 +1910,7 @@ langBtn.addEventListener('click', () => changeLang(getLang() === 'en' ? 'zh' : '
 // "What's new" in Tools: each row takes you to the feature.
 const NEW_THINGS = [
   ['searchall', '搜尋找得到更多東西', '訓練動作、伸展、身體部位、肌群、神經根、常見問題（網球肘、五十肩）都可以搜：點搜尋框看範例'],
+  ['massage', '按摩槍怎麼用', '20 個按摩區、哪裡酸按哪裡、五天按完全身；自己按和別人幫忙按都有'],
   ['cond', '常見問題清單', '網球肘、五十肩、媽媽手…共 29 種：選一個，相關的構造會亮起來'],
   ['rootcard', '神經根小卡', '點一節神經根，看它的皮膚感覺點、代表動作和反射'],
   ['root', '測驗：神經根', '看代表動作，選出它檢查的是哪一節'],
@@ -1828,6 +1930,8 @@ const actions = {
       openTab('regions');
       const head = [...sheetBody.querySelectorAll('.h3')].find((h) => (id === 'mtour' ? /肌肉觸診|Muscle palpation/ : /觸診導覽：一個|Palpation tours/).test(h.textContent));
       head?.scrollIntoView({ block: 'start' });
+    } else if (id === 'massage') {
+      massView = 'how'; openZone = null; openTab('massage');
     } else if (id === 'cond') {
       groupView = 'cond'; openTab('groups');
     } else if (id === 'rootcard') {
@@ -1919,6 +2023,24 @@ const actions = {
     toast(t(msg, { name: L(it.name), n: new Set(parts.map((p) => p.key)).size }));
   },
   gview: (el) => { groupView = el.dataset.v; render(); sheetBody.scrollTop = 0; },
+  mzview: (el) => { massView = el.dataset.v; openZone = null; render(); sheetBody.scrollTop = 0; },
+  mwho: (el) => { massWho = el.dataset.v; store.set('massWho', massWho); render(); },
+  mz: (el) => openMassZone(el.dataset.id),
+  mpick: (el) => {
+    massPick = massPick === el.dataset.id ? null : el.dataset.id; openZone = null;
+    if (massPick) {
+      // Every zone lit, seen from the side of the one to start with.
+      const zones = pickById(massPick).zones, all = zoneParts(zones);
+      spotlight(all);
+      core.focusParts(all, outwardDir(zoneParts([zones[0]])), { pad: 1.35 });
+    }
+    render(); sheetBody.scrollTop = 0;
+  },
+  mdone: (el) => {
+    const i = +el.dataset.i, days = massDone();
+    store.set('massDone', { week: weekStart(), days: days.includes(i) ? days.filter((x) => x !== i) : [...days, i].sort() });
+    render();
+  },
   cond: (el) => showCondition(el.dataset.id, true),
   nerve: (el) => {
     const n = nerveById(el.dataset.id), parts = nerveParts(n.id);
