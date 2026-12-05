@@ -5,7 +5,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import * as core from './core.js';
 import { app, on, NORMAL, GHOST, HIDDEN } from './core.js';
-import { GROUPS, PEEL, SYS, LAYER, REGION, REGION_ORDER, REGIONS, MUSCLE_GROUPS, MOTIONS, OPPOSITE, NERVES, ROOTS, EXERCISES, EXERCISE_CATS, STRETCHES, TOURS, MUSCLE_TOURS } from './catalog.js';
+import { GROUPS, PEEL, SYS, LAYER, REGION, REGION_ORDER, REGIONS, MUSCLE_GROUPS, MOTIONS, OPPOSITE, NERVES, ROOTS, ROOT_FACTS, EXERCISES, EXERCISE_CATS, STRETCHES, TOURS, MUSCLE_TOURS } from './catalog.js';
 import * as motion from './motion.js';
 import * as attach from './attach.js';
 import { createQuiz } from './quiz.js';
@@ -636,6 +636,19 @@ const rootParts = (r) => app.parts.filter((p) => p.info.rt?.includes(r));
 const countKeys = (parts) => new Set(parts.map((p) => p.key)).size;
 const nerveById = (id) => NERVES.flatMap((c) => c.items).find((n) => n.id === id);
 
+// The bedside facts for the chosen root: key skin point, key movement and
+// its muscles, reflex (ROOT_FACTS in catalog.js).
+let activeRoot = null;
+function rootCardHtml() {
+  const f = activeRoot && ROOT_FACTS[activeRoot];
+  if (!activeRoot) return '';
+  const row = (label, v) => (v ? `<dt>${label}</dt><dd>${esc(L(v))}</dd>` : '');
+  return `<div class="note root-card" style="margin-bottom:10px"><b>${activeRoot}</b>
+    ${f ? `<dl class="facts" style="margin:6px 0 0">${row(t('皮膚感覺點'), f.skin)}${row(t('代表動作'), f.move)}${row(t('反射'), f.reflex)}</dl>
+      ${f.keys?.length ? `<div class="chips" style="margin-top:6px">${f.keys.filter((k) => app.byKey.has(k)).map((k) => `<button class="chip" data-act="tree-go" data-key="${esc(k)}">${esc(keyName(k))}</button>`).join('')}</div>` : ''}
+      <p class="fine" style="margin:6px 0 0">${t('皮膚感覺點和代表動作依脊髓損傷國際分類標準（ISNCSCI）整理，是檢查這一節最常用的位置。')}</p>`
+    : `<p class="fine" style="margin:6px 0 0">${t('這一節沒有常用的單一檢查點；亮起來的是說明文字裡寫到這一節的肌肉。')}</p>`}</div>`;
+}
 function groupsHtml() {
   const other = getLang() === 'en' ? 0 : 1; // show the other language as a small subtitle
   const seg = `<div class="seg" style="margin-bottom:10px">${[['func', t('功能肌群')], ['nerve', t('依神經')], ['root', t('依神經根')]].map(([v, label]) => `<button data-act="gview" data-v="${v}" aria-pressed="${groupView === v}">${label}</button>`).join('')}</div>`;
@@ -650,7 +663,7 @@ function groupsHtml() {
     const chip = (r) => { const k = countKeys(rootParts(r)); return k ? `<button class="btn" data-act="root" data-id="${r}">${r}<em style="font-style:normal;opacity:.6;font-weight:500;margin-left:4px">${k}</em></button>` : ''; };
     const block = (title, re) => `<div class="h3">${title}</div><div class="grid3">${ROOTS.filter((r) => re.test(r)).map(chip).join('')}</div>`;
     return seg + `<p class="hint">${t('選一節神經根（例如 C5），由它支配的肌肉會亮起來，也就是這一節的「肌節」。數字是肌肉數量。')}</p>` +
-      block(t('頸神經（C）'), /^C/) + block(t('胸神經（T）'), /^T/) + block(t('腰神經（L）'), /^L/) + block(t('薦神經（S）'), /^S/) +
+      rootCardHtml() + block(t('頸神經（C）'), /^C/) + block(t('胸神經（T）'), /^T/) + block(t('腰神經（L）'), /^L/) + block(t('薦神經（S）'), /^S/) +
       `<p class="fine">${t('神經根節是照說明文字裡寫的節數整理的，各教科書略有出入。')}</p>`;
   }
   return seg + `<p class="hint">${t('常一起工作的肌肉。點一下，這群肌肉會亮起來，其他的會變淡。')}</p>` +
@@ -1533,7 +1546,9 @@ const actions = {
   },
   root: (el) => {
     const parts = rootParts(el.dataset.id);
+    activeRoot = el.dataset.id;
     spotlight(parts);
+    if (tab === 'groups' && groupView === 'root') { render(); sheetBody.scrollTop = 0; }
     toast(t('{name}：亮起來的就是（共 {n} 條）', { name: el.dataset.id, n: countKeys(parts) }));
   },
   'info-motion': (el) => {

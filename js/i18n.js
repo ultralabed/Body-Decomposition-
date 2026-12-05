@@ -174,6 +174,11 @@ const EN = {
   // training exercises
   '訓練動作': 'Exercises',
   '骨頭標記': 'Bony landmark',
+  '皮膚感覺點': 'Skin point',
+  '代表動作': 'Key movement',
+  '反射': 'Reflex',
+  '皮膚感覺點和代表動作依脊髓損傷國際分類標準（ISNCSCI）整理，是檢查這一節最常用的位置。': 'Skin points and key movements follow the international standard for classifying spinal cord injury (ISNCSCI): the places most often used to test this level.',
+  '這一節沒有常用的單一檢查點；亮起來的是說明文字裡寫到這一節的肌肉。': 'This level has no single standard test point; the lit muscles are those whose descriptions name this level.',
   '觸診方法依一般觸診教科書整理，尚未經治療師逐條審閱，僅供學習；按壓請輕柔，有疼痛就停。': 'Palpation methods follow standard palpation textbooks and have not yet been reviewed line by line by a therapist; for study only. Press gently and stop if it hurts.',
   '接在這些骨頭標記上：': 'Attaches at these landmarks: ',
   '最近新增': "What's new",

@@ -216,6 +216,14 @@ try {
   const lqa = await p.evaluate(() => ({ verdict: document.querySelector('.feedback')?.textContent || '', dot: [...document.querySelectorAll('.label3d[data-cls="lm"]')].find((x) => !x.hidden)?.textContent || '' }));
   check('quiz: bony landmarks', lq.opts === 4 && lq.dot === '?' && lqa.verdict && lqa.dot.length > 1, `"${lq.q}" dot "${lq.dot}" → ${lqa.verdict}; dot now "${lqa.dot}"`);
   await p.shot('desktop-en-quiz-landmark');
+  // Groups > by root: the root card (skin point, key movement, reflex)
+  if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
+  if ((await p.getAttribute('[data-tab="groups"]', 'aria-pressed')) !== 'true') { await p.click('[data-tab="groups"]'); await p.waitForTimeout(300); }
+  await p.click('[data-act="gview"][data-v="root"]'); await p.waitForTimeout(300);
+  await p.evaluate(() => document.querySelector('[data-act="root"][data-id="L4"]')?.click()); await p.waitForTimeout(600);
+  const rootCard = await p.evaluate(() => document.querySelector('.root-card')?.innerText.replace(/\n+/g, ' | ') || '');
+  check('root card shows skin point, key movement and reflex', /L4/.test(rootCard) && /Medial malleolus/.test(rootCard) && /Knee jerk/.test(rootCard) && /Tibialis anterior/i.test(rootCard), rootCard.slice(0, 110));
+  await p.click('[data-act="gview"][data-v="func"]').catch(() => {});
   // Tools > What's new takes you to a feature
   if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
   if ((await p.getAttribute('[data-tab="tools"]', 'aria-pressed')) !== 'true') { await p.click('[data-tab="tools"]'); await p.waitForTimeout(300); }
