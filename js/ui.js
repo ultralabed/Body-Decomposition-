@@ -347,7 +347,7 @@ const SEARCH_ALIASES = {
   clavicle: ['collarbone', 'collar bone'],
   scapula: ['shoulder blade'],
   calcaneus: ['heel', 'heel bone', '腳跟', '腳後跟'],
-  tibia: ['shin', 'shin bone', 'shinbone'],
+  tibia: ['shin', 'shin bone', 'shinbone', '小腿骨'],
   femur: ['thigh bone', 'thighbone', '大腿骨'],
   mandible: ['jaw bone', 'jawbone', 'lower jaw', '下巴'],
   'body of sternum': ['breastbone', 'breast bone'],
@@ -355,6 +355,15 @@ const SEARCH_ALIASES = {
   'ulnar nerve': ['funny bone'],
   'articular disc of temporomandibular joint': ['tmj'],
   'lateral temporomandibular ligament': ['tmj'],
+  sternocleidomastoid: ['scm'],
+  'quadratus lumborum': ['ql'],
+  'vastus medialis': ['vmo'],
+  'tensor fasciae latae': ['tfl'],
+  'gluteus medius': ['glute med', 'glut med'],
+  'gluteus maximus': ['glute max', 'glut max'],
+  'gluteus minimus': ['glute min', 'glut min'],
+  'tibialis anterior': ['tib ant'],
+  'tibialis posterior': ['tib post'],
   'colon, nsn': ['large intestine', 'intestine', 'bowel', '大腸'],
   jejunum: ['small intestine', 'intestine', '小腸'],
   ileum: ['small intestine', '小腸'],
@@ -367,14 +376,14 @@ const SEARCH_ALIASES = {
 // Everyday words for the quick jumps of the Regions tab (keyed by region id),
 // so 「手腕」, 「脖子」 or "lower back" turn the camera to that part of the body.
 const REGION_ALIASES = {
-  head: ['頭', '臉', 'face'],
+  head: ['頭', '臉', 'face', 'skull', '頭骨', '顱骨'],
   neck: ['脖子', '頸', '頸椎'],
   shoulder: ['肩', '肩部'],
   elbow: ['肘', 'upper arm', '上臂', '手臂', 'arm'],
   hand: ['wrist', 'hand', 'fingers', 'palm', '手腕', '手掌', '手', '手指', '虎口', '前臂', 'forearm'],
   chest: ['胸', 'thorax'],
   abdomen: ['肚子', '腹', 'belly', 'tummy', 'stomach area'],
-  back: ['背', '腰', '下背', '腰部', 'lower back', 'low back', 'upper back', 'spine', '脊椎'],
+  back: ['背', '腰', '下背', '腰部', 'lower back', 'low back', 'upper back', 'spine', '脊椎', 'vertebrae', 'spinal column'],
   hip: ['hip', 'pelvis', '骨盆', '髖', '髖關節'],
   knee: ['膝', '膝關節', 'thigh', '大腿'],
   ankle: ['ankle', 'foot', 'toes', 'arch', '腳踝', '腳', '腳掌', '腳趾', '足弓', '足部', '小腿'],
@@ -383,6 +392,9 @@ const REGION_ALIASES = {
 // English name), so "quads", "calf" or 「腹肌」 find the whole group.
 const GROUP_ALIASES = {
   'Rotator cuff': ['肩袖', '旋轉袖'],
+  'Knee ligaments': ['膝蓋韌帶'],
+  'Ankle ligaments': ['腳踝韌帶'],
+  'Shoulder ligaments': ['肩膀韌帶'],
   Deltoid: ['delts', 'delt'],
   Trapezius: ['traps'],
   'Pectoralis major': ['pecs', 'pec', 'chest', '胸肌'],
@@ -431,6 +443,18 @@ const PANEL_WORDS = [
   ['quiz', '', ['測驗', 'quiz', 'test', 'flashcards', 'flashcard', '考試', '練習', '閃卡', '字卡']],
   ['tools', '', ['工具', 'tools', 'x-ray', 'xray', 'x 光', 'x光', '透視', 'section', 'section plane', '切面', 'exploded view', 'explode', '分解圖', 'share', '分享', 'screenshot', 'snapshot', '截圖', 'notes', '筆記', 'help', '使用說明', 'settings', '設定', 'saved views', '存畫面', 'print', '列印']],
 ];
+// Other ways to read a search that found nothing, most careful first: without
+// the plural, without filler words ("muscle", "pain", 「訓練」), then both.
+const FILLER = new Set(['the', 'my', 'a', 'an', 'of', 'in', 'for', 'and', 'muscle', 'muscles', 'bone', 'bones', 'pain', 'painful', 'ache', 'injury', 'injuries', 'tear', 'torn', 'tight', 'sore', 'strain', 'sprain',
+  'exercise', 'exercises', 'workout', 'workouts', 'training', 'anatomy', 'area', 'region']);
+function looserWords(q) {
+  const single = (w) => (w.length <= 3 ? w : /(ch|sh|x|ss)es$/.test(w) ? w.slice(0, -2) : /[^s]s$/.test(w) ? w.slice(0, -1) : w);
+  const words = q.split(/\s+/);
+  const noPlural = words.map(single).join(' ');
+  const noFill = words.filter((w) => !FILLER.has(w)).join(' ');
+  const zh = q.replace(/的/g, '').replace(/(肌肉|疼痛|酸痛|痠痛|痛|訓練|運動|拉傷|扭傷|受傷|緊繃|很緊)$/, '').replace(/([^股脛腓肱橈尺髖髕跟距骰舟鎖])骨$/, '$1');
+  return [...new Set([noPlural, noFill, noFill.split(/\s+/).map(single).join(' '), q.replace(/的/g, '').replace(/肌肉$/, '肌'), zh])].filter((v) => v && v !== q);
+}
 // What people look for that this model does not have: said plainly instead of
 // only "nothing found".
 const NOT_IN_MODEL = [
@@ -491,7 +515,8 @@ function setupSearch() {
         `<div class="res-head">${t('試試看')}</div><div class="res-try">${tries.map((w) => `<button class="res-chip" data-try="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
       return;
     }
-    const q = searchNorm(raw).replace(/^[左右]|^(left|right)\s+/, '') || searchNorm(raw);
+    const q0 = searchNorm(raw).replace(/^[左右]|^(left|right)\s+/, '') || searchNorm(raw);
+    const find = (q) => {
     const scored = [];
     for (const e of searchIndex) {
       let s = -1;
@@ -563,6 +588,13 @@ function setupSearch() {
       if (s >= 0) scored.push([s + 0.4, { row: panelRow({ tab: tabName, view }), en: '' }]);
     }
     scored.sort((a, b) => a[0] - b[0] || a[1].en.length - b[1].en.length);
+    return scored;
+    };
+    // Nothing for the words as typed: try them the way people shorten them in
+    // their head ("biceps muscle" → biceps, "squats" → squat, 「膝蓋痛」 → 膝蓋).
+    let scored = find(q0);
+    if (!scored.length) for (const v of looserWords(q0)) { scored = find(v); if (scored.length) break; }
+    const q = q0;
     results.hidden = false;
     const absent = scored.length ? null : NOT_IN_MODEL.find(([re]) => re.test(q));
     results.innerHTML = scored.length
