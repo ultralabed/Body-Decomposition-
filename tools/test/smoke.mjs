@@ -717,6 +717,73 @@ try {
       `started: "${ck0.text}" | clock +25 s: "${ck1.text}" (big number ${ck1.big}) | +10 s more: "${ck2.text}", notice "${ck2.toast}" | +31 s more: "${ck3.text}", notice "${ck3.toast}"`);
   }
   {
+    // Pause: the time left on the side is kept, however long the pause lasts, and
+    // "Resume" goes on from there. The test moves the clock as above: 10 s into a
+    // 30-second side it pauses, a minute passes (still 20 s left, big number grey),
+    // it resumes (20 s left), and 21 s later side 2 begins. A day's run pauses the
+    // same way, in the seconds to get into position too, and stays the same run.
+    // Opening another zone while it is paused still ends the countdown.
+    await p.evaluate(() => { const b = document.querySelector('[data-tab="massage"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(300);
+    const tapP = async (sel, ms = 300) => { await p.evaluate((q) => document.querySelector('#sheet-body ' + q).click(), sel); await p.waitForTimeout(ms); };
+    const pNow = () => p.evaluate(() => ({ text: document.querySelector('#zone-timer')?.textContent || '', big: document.querySelector('#zone-count') ? `${document.querySelector('#zone-count').className || 'count'}:${document.querySelector('#zone-count').textContent}` : '',
+      btn: document.querySelector('#sheet-body [data-act="mz-pause"]')?.textContent || '', stop: document.querySelector('#sheet-body .zone.open [data-act="mz-timer"]')?.textContent || '', toast: document.querySelector('#toast').hidden ? '' : document.querySelector('#toast').textContent,
+      day: document.querySelector('#sheet-body [data-act="mday-run"][data-i="0"]')?.getAttribute('aria-pressed') || '', open: document.querySelector('#sheet-body .zone.open > [data-act="mz"]')?.dataset.id || '' }));
+    const jumpP = async (ms) => { await p.evaluate((d) => { window.__realNow ||= Date.now.bind(Date); window.__skew = (window.__skew || 0) + d; Date.now = () => window.__realNow() + window.__skew; document.dispatchEvent(new Event('visibilitychange')); }, ms); await p.waitForTimeout(150); };
+    await tapP('[data-act="mzview"][data-v="zones"]'); await tapP('[data-act="mz"][data-id="palm"]', 900);
+    const pa0 = await pNow();
+    await tapP('[data-act="mz-timer"]', 150); await jumpP(10000); const pa1 = await pNow();
+    await tapP('[data-act="mz-pause"]', 150); const pa2 = await pNow();
+    await jumpP(60000); await p.waitForTimeout(400); const pa3 = await pNow();
+    await tapP('[data-act="mz-pause"]', 150); const pa4 = await pNow();
+    await jumpP(21000); const pa5 = await pNow();
+    await tapP('[data-act="mz-pause"]', 150); const pa6 = await pNow();
+    await tapP('[data-act="mz"][data-id="calf"]', 900); const pa7 = await pNow();
+    // a day's run, paused while getting into position
+    await tapP('[data-act="mwho"][data-v="self"]'); await tapP('[data-act="mzview"][data-v="plan"]');
+    await tapP('[data-act="mday-run"][data-i="0"]', 150); const pd0 = await pNow();
+    await tapP('[data-act="mz-pause"]', 150); await jumpP(45000); await p.waitForTimeout(400); const pd1 = await pNow();
+    await tapP('[data-act="mz-pause"]', 150); await jumpP(11000); const pd2 = await pNow();
+    await tapP('[data-act="mday-run"][data-i="0"]', 150); const pd3 = await pNow();
+    const pauseMissing = await p.evaluate('[...(globalThis.__i18nMissing || [])]');
+    await p.evaluate(() => { if (window.__realNow) Date.now = window.__realNow; delete window.__skew; delete window.__realNow; localStorage.removeItem('bd.massDone'); localStorage.removeItem('bd.massWho'); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(400);
+    const leftP = (x) => +(/(\d+) s left/.exec(x.text) || [])[1];
+    check('massage gun: Pause keeps the time left on the side, Resume goes on from there',
+      pa0.btn === '' && pa1.btn === 'Pause' && pa1.stop === 'Stop timer' && /^Side 1: \d+ s left$/.test(pa1.text) && leftP(pa1) <= 20 && leftP(pa1) >= 18 && pa1.big === `count:${leftP(pa1)}`
+      && pa2.btn === 'Resume' && pa2.text === `Paused: side 1, ${leftP(pa1)} s left` && pa2.big === `prep:${leftP(pa1)}`
+      && pa3.text === pa2.text && pa3.big === pa2.big && pa3.toast !== 'Now the other side'
+      && pa4.btn === 'Pause' && /^Side 1: \d+ s left$/.test(pa4.text) && leftP(pa4) <= leftP(pa1) && leftP(pa4) >= leftP(pa1) - 1 && pa4.big === `count:${leftP(pa4)}`
+      && /^Side 2: (30|29) s left$/.test(pa5.text) && pa5.toast === 'Now the other side'
+      && /^Paused: side 2, \d+ s left$/.test(pa6.text) && pa7.open === 'calf' && pa7.btn === '' && pa7.big === '' && pa7.stop === 'Start timer'
+      && pd0.day === 'true' && /^Get into position: starts in (10|9) s \(zone 1 of 3\)$/.test(pd0.text)
+      && pd1.day === 'true' && /^Paused: (10|9) s left to get into position \(zone 1 of 3\)$/.test(pd1.text) && pd1.btn === 'Resume' && /^prep:/.test(pd1.big) && pd1.open === 'sole'
+      && pd2.day === 'true' && /^Side 1: \d+ s left \(zone 1 of 3\)$/.test(pd2.text) && pd2.btn === 'Pause' && pd2.open === 'sole'
+      && pd3.day === 'false' && pd3.btn === '' && !pauseMissing.length,
+      `before: button "${pa0.btn}" | 10 s in: "${pa1.text}", button "${pa1.btn}", big number ${pa1.big} | paused: "${pa2.text}", button "${pa2.btn}", big number ${pa2.big} | a minute later: "${pa3.text}" | resumed: "${pa4.text}", button "${pa4.btn}" | +21 s: "${pa5.text}", notice "${pa5.toast}" | paused on side 2: "${pa6.text}", then another zone opened: open ${pa7.open}, button "${pa7.btn}", "${pa7.stop}" | day run: "${pd0.text}" | paused 45 s: "${pd1.text}", day button pressed=${pd1.day} | resumed +11 s: "${pd2.text}" | stopped: pressed=${pd3.day}${pauseMissing.length ? ' | untranslated: ' + pauseMissing.join(', ') : ''}`);
+  }
+  {
+    // Keyboard: pressing a button in the panel draws the panel again, which replaces
+    // every button. The one just pressed must still hold the focus afterwards (found
+    // again by what it does), or the next Tab would start from the top of the page.
+    await p.evaluate(() => { const b = document.querySelector('[data-tab="massage"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(300);
+    await p.evaluate(() => document.querySelector('#sheet-body [data-act="mzview"][data-v="zones"]').click()); await p.waitForTimeout(300);
+    await p.evaluate(() => { if (!document.querySelector('#sheet-body .zone.open > [data-act="mz"][data-id="palm"]')) document.querySelector('#sheet-body [data-act="mz"][data-id="palm"]').click(); }); await p.waitForTimeout(900);
+    const pressKey = async (sel) => {
+      await p.focus('#sheet-body ' + sel); const old = await p.evaluateHandle(() => document.activeElement);
+      await p.keyboard.press('Enter'); await p.waitForTimeout(350);
+      return p.evaluate((was) => { const a = document.activeElement; return { act: a?.dataset?.act || a?.tagName || '', text: (a?.textContent || '').trim().slice(0, 30), redrawn: !was.isConnected, inPanel: !!a?.closest?.('#sheet-body') }; }, old);
+    };
+    const fk1 = await pressKey('.zone.open [data-act="mz-timer"]');
+    const fk2 = await pressKey('[data-act="mz-pause"]');
+    const fk3 = await pressKey('[data-act="mz-pause"]');
+    const fk4 = await pressKey('.zone.open [data-act="mz-timer"]');
+    const fk5 = await pressKey('[data-act="mzview"][data-v="plan"]');
+    await p.evaluate(() => { document.activeElement?.blur?.(); document.querySelector('#sheet-body [data-act="mzview"][data-v="zones"]').click(); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(400);
+    check('keyboard: a button pressed in the panel keeps the focus when the panel is drawn again',
+      fk1.redrawn && fk1.act === 'mz-timer' && fk1.text === 'Stop timer' && fk2.redrawn && fk2.act === 'mz-pause' && fk2.text === 'Resume'
+      && fk3.act === 'mz-pause' && fk3.text === 'Pause' && fk4.act === 'mz-timer' && fk4.text === 'Start timer' && fk5.redrawn && fk5.act === 'mzview' && fk5.inPanel,
+      `Start timer + Enter: focus on "${fk1.text}" (${fk1.act}, panel drawn again: ${fk1.redrawn}) | Pause + Enter: "${fk2.text}" (${fk2.act}) | Resume + Enter: "${fk3.text}" (${fk3.act}) | Stop + Enter: "${fk4.text}" (${fk4.act}) | view button + Enter: ${fk5.act}, in the panel: ${fk5.inPanel}`);
+  }
+  {
     // A zone the automatic view cannot show names its own camera direction: the sole
     // is looked at from below, the lower back from behind, the outer hip from the
     // side. A zone without one (the calf) keeps the automatic view.

@@ -173,9 +173,19 @@ function render() {
   if (!tab) return;
   if (tab === 'motions') sheetTitle.textContent = activeExercise || (motionView === 'exercise' && !activeMotion) ? t('訓練動作') : t('關節動作');
   const keep = sheetBody.scrollTop;
+  // Drawing again replaces every control: the one that had the keyboard focus gets it
+  // back (it is found again by what it does), so the next Tab does not start from the top.
+  const at = document.activeElement, had = sheetBody.contains(at) ? focusKey(at) : '';
+  const caret = had && at.matches('input, textarea') ? [at.selectionStart, at.selectionEnd] : null;
   sheetBody.innerHTML = ({ layers: layersHtml, regions: regionsHtml, groups: groupsHtml, motions: motionsHtml, massage: massageHtml, quiz: () => quiz.html(), tools: toolsHtml, info: infoHtml })[tab]();
   sheetBody.scrollTop = keep;
+  if (had) {
+    const again = [...sheetBody.querySelectorAll('[data-act]')].find((x) => focusKey(x) === had);
+    again?.focus({ preventScroll: true });
+    try { if (again && caret && caret[0] != null) again.setSelectionRange(caret[0], caret[1]); } catch { /* a slider has no caret */ }
+  }
 }
+const focusKey = (el) => (el.dataset?.act ? Object.entries(el.dataset).map((kv) => kv.join('=')).sort().join('&') : '');
 
 function setMode(m) {
   if (mode === m) return;
@@ -1875,7 +1885,7 @@ function massDone() { const d = store.get('massDone', null); return d && d.week 
 // A countdown for the open zone: one side, a beep, the other side, two beeps.
 // It runs on while the panel is closed (eyes on the muscle, not the screen)
 // and stops when another zone, view or tab is opened.
-let zoneTimer = null; // { id, side, left, end, shown, tick, handle }; side 0 is the few seconds to get into position during a day's run; `end` is the clock time the side ends
+let zoneTimer = null; // { id, side, left, end, paused, shown, tick, handle }; side 0 is the few seconds to get into position during a day's run; `end` is the clock time the side ends; `paused` is the time left (ms) while it is paused, else null
 let zoneDone = null;  // the zone whose countdown has just finished
 // A day of the plan in one go: { day, zones, at }. Each zone gets PREP_SEC to get
 // into position, its two sides, then the next zone opens by itself; after the
@@ -1900,15 +1910,22 @@ function stopZoneTimer() {
   try { wakeLock?.release(); } catch { /* ignore */ }
   wakeLock = null;
 }
-const timerText = (z) => (zoneTimer?.id === z.id ? (zoneTimer.side ? t('第 {side} 邊：剩 {n} 秒', { side: zoneTimer.side, n: zoneTimer.left }) : t('擺好姿勢，{n} 秒後開始', { n: zoneTimer.left }))
-    + (dayRun ? t('（第 {i} 區，共 {n} 區）', { i: dayRun.at + 1, n: dayRun.zones.length }) : '')
-  : zoneDone === z.id ? t('兩邊都按完了。') : t('每邊 {time}。時間到會嗶一聲，提醒你換邊。', { time: secText(z.sec) }));
+const timerText = (z) => {
+  const tm = zoneTimer;
+  if (tm?.id !== z.id) return zoneDone === z.id ? t('兩邊都按完了。') : t('每邊 {time}。時間到會嗶一聲，提醒你換邊。', { time: secText(z.sec) });
+  const now = tm.paused != null
+    ? (tm.side ? t('已暫停：第 {side} 邊還剩 {n} 秒', { side: tm.side, n: tm.left }) : t('已暫停：擺姿勢還剩 {n} 秒', { n: tm.left }))
+    : (tm.side ? t('第 {side} 邊：剩 {n} 秒', { side: tm.side, n: tm.left }) : t('擺好姿勢，{n} 秒後開始', { n: tm.left }));
+  return now + (dayRun ? t('（第 {i} 區，共 {n} 區）', { i: dayRun.at + 1, n: dayRun.zones.length }) : '');
+};
+// The big number is grey while nothing is being massaged: getting into position, or paused.
+const countClass = (tm) => (tm.side && tm.paused == null ? '' : 'prep');
 // The screen stays on while it counts. A browser drops the lock whenever the page
 // is hidden, so it is asked for again on coming back.
 function holdScreen() {
   try {
     navigator.wakeLock?.request('screen').then((l) => {
-      if (!zoneTimer) { l.release(); return; }
+      if (!zoneTimer || zoneTimer.paused != null) { l.release(); return; }
       try { wakeLock?.release(); } catch { /* ignore */ }
       wakeLock = l;
     }).catch(() => {});
@@ -1928,8 +1945,8 @@ function startZoneTimer(id, run = null) {
   const tick = () => {
     const tm = zoneTimer;
     if (!tm || openZone !== tm.id || (tab && tab !== 'massage')) { stopZoneTimer(); if (tab === 'massage') render(); return; }
-    tm.left = Math.max(0, Math.ceil((tm.end - Date.now()) / unit));
-    if (tm.left <= 0) {
+    if (tm.paused == null) tm.left = Math.max(0, Math.ceil((tm.end - Date.now()) / unit));
+    if (tm.paused == null && tm.left <= 0) {
       if (tm.side === 0) { phase(1, z.sec); beep(1); const msg = t('開始：{name}', { name: L(z.name) }); toast(msg); announce(msg); }
       else if (tm.side === 1) { phase(2, z.sec); beep(1); toast(t('換另一邊')); announce(t('換另一邊')); }
       else if (dayRun && dayRun.at + 1 < dayRun.zones.length) {
@@ -1954,14 +1971,30 @@ function startZoneTimer(id, run = null) {
     tm.shown = text;
     const o = $('#zone-timer'); if (o) o.textContent = text;
     // The seconds again as a big number: the phone is usually an arm's length away.
-    const c = $('#zone-count'); if (c) { c.textContent = tm.left; c.className = tm.side ? '' : 'prep'; }
+    const c = $('#zone-count'); if (c) { c.textContent = tm.left; c.className = countClass(tm); }
   };
   // Several looks a second, so the number changes on time; the text is only touched when it changes.
-  zoneTimer = { id, side: 0, left: 0, end: 0, shown: '', tick, handle: setInterval(tick, Math.min(unit, 250)) };
+  zoneTimer = { id, side: 0, left: 0, end: 0, paused: null, shown: '', tick, handle: setInterval(tick, Math.min(unit, 250)) };
   phase(run ? 0 : 1, run ? PREP_SEC : z.sec);
 }
+// Pause keeps the time left on this side and stops counting (the phone rings, the
+// gun needs another head); the same button goes on from there. A day's run stays
+// where it is. The screen may go dark while it waits.
+function pauseZoneTimer() {
+  const tm = zoneTimer; if (!tm) return;
+  if (tm.paused == null) {
+    tm.paused = Math.max(0, tm.end - Date.now());
+    try { wakeLock?.release(); } catch { /* ignore */ }
+    wakeLock = null;
+  } else {
+    tm.end = Date.now() + tm.paused; tm.paused = null;
+    try { beepCtx?.resume?.(); } catch { /* no sound */ }
+    holdScreen();
+  }
+  tm.tick();
+}
 // Back from another app or a dark screen: look at the clock at once.
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && zoneTimer) { holdScreen(); zoneTimer.tick(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && zoneTimer) { if (zoneTimer.paused == null) holdScreen(); zoneTimer.tick(); } });
 // The zones of a day's run: on your own, the ones out of reach are left out.
 const runZones = (d) => d.zones.filter((id) => !(massWho === 'self' && zoneById(id).reach === 'no'));
 function openMassZone(id) {
@@ -1993,7 +2026,7 @@ function zoneBody(z, next) {
       <li><b>${t('按多久')}</b>${t('：')}${zoneTimeText(z)}</li>
     </ol>
     <div class="note"><b>${t('避開')}　</b>${esc(L(z.avoid))}</div>
-    <div class="ztimer${zoneTimer?.id === z.id ? ' on' : ''}"><button class="btn${zoneTimer?.id === z.id ? '' : ' primary'}" data-act="mz-timer" data-id="${z.id}">${zoneTimer?.id === z.id ? t('停止計時') : t('開始計時')}</button>${zoneTimer?.id === z.id ? `<b id="zone-count" class="${zoneTimer.side ? '' : 'prep'}" aria-hidden="true">${zoneTimer.left}</b>` : ''}<span id="zone-timer" role="timer">${timerText(z)}</span></div>
+    <div class="ztimer${zoneTimer?.id === z.id ? ' on' : ''}"><button class="btn${zoneTimer?.id === z.id ? '' : ' primary'}" data-act="mz-timer" data-id="${z.id}">${zoneTimer?.id === z.id ? t('停止計時') : t('開始計時')}</button>${zoneTimer?.id === z.id ? `<button class="btn${zoneTimer.paused != null ? ' primary' : ''}" data-act="mz-pause" data-id="${z.id}">${zoneTimer.paused != null ? t('繼續計時') : t('暫停')}</button><b id="zone-count" class="${countClass(zoneTimer)}" aria-hidden="true">${zoneTimer.left}</b>` : ''}<span id="zone-timer" role="timer">${timerText(z)}</span></div>
     <div class="h3">${t('按完接著伸展')}</div>${stretchHtml(sts)}
     <div class="h3">${t('練這裡的動作（點一下看示範）')}</div>${exs.map((ex) => exerciseCard(ex)).join('')}
     ${sheetBtn('mz', z.id).replace('margin:8px 0', 'margin:10px 0 0')}
@@ -2333,6 +2366,7 @@ const actions = {
   mwho: (el) => { massWho = el.dataset.v; store.set('massWho', massWho); render(); },
   mz: (el) => openMassZone(el.dataset.id),
   'mz-timer': (el) => { if (zoneTimer?.id === el.dataset.id) stopZoneTimer(); else startZoneTimer(el.dataset.id); render(); },
+  'mz-pause': (el) => { if (zoneTimer?.id !== el.dataset.id) return; pauseZoneTimer(); render(); announce(timerText(zoneById(el.dataset.id))); },
   'mday-run': (el) => {
     const i = +el.dataset.i, zones = runZones(MASSAGE_DAYS[i]);
     if (dayRun?.day === i && zoneTimer) { stopZoneTimer(); render(); return; }

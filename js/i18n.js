@@ -376,6 +376,7 @@ const EN = {
   '按摩槍的 20 個按摩區沒有列這塊肌肉：太深、太小，或位置不適合用按摩槍的肌肉都沒有列。': 'This muscle is not in the 20 massage gun zones: muscles that are too deep, too small, or in a place where a massage gun should not go are left out.',
   '運動前每區約 30 秒，運動後每區 1 到 2 分鐘。': 'About 30 seconds per zone before the exercise, 1 to 2 minutes per zone after.',
   '開始計時': 'Start timer', '停止計時': 'Stop timer',
+  '繼續計時': 'Resume', '已暫停：第 {side} 邊還剩 {n} 秒': 'Paused: side {side}, {n} s left', '已暫停：擺姿勢還剩 {n} 秒': 'Paused: {n} s left to get into position',
   '擺好姿勢，{n} 秒後開始': 'Get into position: starts in {n} s', '（第 {i} 區，共 {n} 區）': ' (zone {i} of {n})', '開始：{name}': 'Start: {name}',
   '第 {n} 天全部按完了，已經打勾。': 'Day {n} is finished and ticked.',
   '停止第 {n} 天的計時': 'Stop the timer for day {n}', '▶ 開始第 {n} 天：一區接一區自動計時': '▶ Start day {n}: timed zone by zone',
