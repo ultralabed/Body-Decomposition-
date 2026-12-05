@@ -1925,6 +1925,8 @@ function startZoneTimer(id, run = null) {
       }
     }
     const o = $('#zone-timer'); if (o) o.textContent = timerText(z);
+    // The seconds again as a big number: the phone is usually an arm's length away.
+    const c = $('#zone-count'); if (c) { c.textContent = tm.left; c.className = tm.side ? '' : 'prep'; }
   };
   zoneTimer = { id, side: run ? 0 : 1, left: run ? PREP_SEC : z.sec, handle: setInterval(tick, globalThis.__bdTickMs || 1000) }; // the smoke test shortens the second
 }
@@ -1954,7 +1956,7 @@ function zoneBody(z, next) {
       <li><b>${t('按多久')}</b>${t('：')}${zoneTimeText(z)}</li>
     </ol>
     <div class="note"><b>${t('避開')}　</b>${esc(L(z.avoid))}</div>
-    <div class="ztimer"><button class="btn${zoneTimer?.id === z.id ? '' : ' primary'}" data-act="mz-timer" data-id="${z.id}">${zoneTimer?.id === z.id ? t('停止計時') : t('開始計時')}</button><span id="zone-timer" role="timer">${timerText(z)}</span></div>
+    <div class="ztimer${zoneTimer?.id === z.id ? ' on' : ''}"><button class="btn${zoneTimer?.id === z.id ? '' : ' primary'}" data-act="mz-timer" data-id="${z.id}">${zoneTimer?.id === z.id ? t('停止計時') : t('開始計時')}</button>${zoneTimer?.id === z.id ? `<b id="zone-count" class="${zoneTimer.side ? '' : 'prep'}" aria-hidden="true">${zoneTimer.left}</b>` : ''}<span id="zone-timer" role="timer">${timerText(z)}</span></div>
     <div class="h3">${t('按完接著伸展')}</div>${stretchHtml(sts)}
     <div class="h3">${t('練這裡的動作（點一下看示範）')}</div>${exs.map((ex) => exerciseCard(ex)).join('')}
     ${sheetBtn('mz', z.id).replace('margin:8px 0', 'margin:10px 0 0')}

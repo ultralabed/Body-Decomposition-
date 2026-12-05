@@ -660,7 +660,7 @@ try {
     await p.evaluate(() => { localStorage.removeItem('bd.massDone'); const b = document.querySelector('[data-tab="massage"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(300);
     const tapRun = async (sel, ms = 300) => { await p.evaluate((q) => document.querySelector('#sheet-body ' + q).click(), sel); await p.waitForTimeout(ms); };
     const runNow = (i) => p.evaluate((day) => ({ pressed: document.querySelector(`#sheet-body [data-act="mday-run"][data-i="${day}"]`)?.getAttribute('aria-pressed') || '', label: document.querySelector(`#sheet-body [data-act="mday-run"][data-i="${day}"]`)?.textContent || '',
-      open: document.querySelector('#sheet-body .zone.open > [data-act="mz"]')?.dataset.id || '', text: document.querySelector('#zone-timer')?.textContent || '', toast: document.querySelector('#toast').hidden ? '' : document.querySelector('#toast').textContent,
+      open: document.querySelector('#sheet-body .zone.open > [data-act="mz"]')?.dataset.id || '', text: document.querySelector('#zone-timer')?.textContent || '', big: document.querySelector('#zone-count') ? `${document.querySelector('#zone-count').className || 'count'}:${document.querySelector('#zone-count').textContent}:${Math.round(parseFloat(getComputedStyle(document.querySelector('#zone-count')).fontSize))}px` : '', toast: document.querySelector('#toast').hidden ? '' : document.querySelector('#toast').textContent,
       lit: [...new Set(__bd.selectedParts().map((x) => x.key))].sort().join(','), ticked: document.querySelector(`#sheet-body [data-act="mdone"][data-i="${day}"]`)?.getAttribute('aria-pressed') || '', stored: localStorage.getItem('bd.massDone') || '' }), i);
     const zoneIs = (id) => p.waitForFunction((want) => document.querySelector('#sheet-body .zone.open > [data-act="mz"]')?.dataset.id === want, id, { timeout: 15000 }).then(() => true).catch(() => false);
     const textIs = (re) => p.waitForFunction((src) => new RegExp(src).test(document.querySelector('#zone-timer')?.textContent || ''), re, { timeout: 15000 }).then(() => true).catch(() => false);
@@ -670,6 +670,7 @@ try {
     await tapRun('[data-act="mday-run"][data-i="0"]', 20);
     const run1 = await runNow(0);
     const side1 = await textIs('^Side 1: \\d+ s left \\(zone 1 of 3\\)$');
+    const runSide = await runNow(0);
     const toCalf = await zoneIs('calf'); const run2 = await runNow(0);
     const toShin = await zoneIs('shin'); const run3 = await runNow(0);
     const ended = await textIs('^Both sides done'); await p.waitForTimeout(100); const run4 = await runNow(0);
@@ -687,9 +688,10 @@ try {
       run0.pressed === 'false' && /Start day 1: timed zone by zone/.test(run0.label) && run1.pressed === 'true' && run1.label === 'Stop the timer for day 1' && run1.open === 'sole' && /^Get into position: starts in \d+ s \(zone 1 of 3\)$/.test(run1.text) && side1
       && toCalf && /\(zone 2 of 3\)$/.test(run2.text) && run2.lit === 'lateral head of gastrocnemius,medial head of gastrocnemius,soleus' && toShin && /\(zone 3 of 3\)$/.test(run3.text)
       && ended && run4.pressed === 'false' && run4.ticked === 'true' && run4.toast === 'Day 1 is finished and ticked.' && /"days":\[0\]/.test(run4.stored) && run4.open === 'shin'
+      && /^prep:\d+:44px$/.test(run1.big) && /^count:\d+:44px$/.test(runSide.big) && run4.big === '' && run6.big === ''
       && run5.pressed === 'true' && run5.open === 'upper-trap' && /\(zone 1 of 3\)$/.test(run5.text) && run6.pressed === 'false' && !/zone 1 of/.test(run6.text) && run6.ticked === 'false'
       && run7.pressed === 'true' && /\(zone 1 of 4\)$/.test(run7.text) && run8.pressed === 'false' && run8.open === 'lats' && !/zone \d of/.test(run8.text) && !runMissing.length,
-      `before: "${run0.label}" | started: "${run1.label}", zone ${run1.open}, "${run1.text}" | side 1 reached: ${side1} | moved on to calf: ${toCalf} ("${run2.text}", lit: ${run2.lit.split(',').length} muscles) | to shin: ${toShin} ("${run3.text}") | ended: ${ended}, notice "${run4.toast}", day ticked: ${run4.ticked}, stored ${run4.stored} | day 4 alone: "${run5.text}", after stop pressed=${run6.pressed} | day 4 with a helper: "${run7.text}", after opening another zone pressed=${run8.pressed}, open ${run8.open}${runMissing.length ? ' | untranslated: ' + runMissing.join(', ') : ''}`);
+      `before: "${run0.label}" | started: "${run1.label}", zone ${run1.open}, "${run1.text}", big number ${run1.big} | side 1 reached: ${side1} (big number ${runSide.big}; after the end: "${run4.big}") | moved on to calf: ${toCalf} ("${run2.text}", lit: ${run2.lit.split(',').length} muscles) | to shin: ${toShin} ("${run3.text}") | ended: ${ended}, notice "${run4.toast}", day ticked: ${run4.ticked}, stored ${run4.stored} | day 4 alone: "${run5.text}", after stop pressed=${run6.pressed} | day 4 with a helper: "${run7.text}", after opening another zone pressed=${run8.pressed}, open ${run8.open}${runMissing.length ? ' | untranslated: ' + runMissing.join(', ') : ''}`);
   }
   check('search finds exercises, stretches, joint movements and spinal roots',
     rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),
