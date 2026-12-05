@@ -652,6 +652,45 @@ try {
       && zOpened.tab === 'true' && zOpened.open === 'calf' && zOpened.lit && !zMissing.length,
       `gastrocnemius (medial head) → ${zGastro.ids} ("${zGastro.text}") | rear deltoid → ${zDelt.ids} | anterior scalene → "${zScal.ids}", says it is in no zone: ${zScal.hint} | iliotibial tract (not a muscle) → "${zItb.ids}", note: ${zItb.hint} | soleus chip opens zone "${zOpened.open}" (Massage tab: ${zOpened.tab}, both calf muscles lit: ${zOpened.lit}) | muscle parts named by a zone: ${zNamed}${zMissing.length ? ' | untranslated: ' + zMissing.join(', ') : ''}`);
   }
+  {
+    // A day of the plan in one go (the test makes a second last 5 ms): each zone gets
+    // 10 s to get into position, side 1, side 2, then the next zone opens by itself;
+    // after the last zone the day is ticked. "Stop" and opening another zone end the run.
+    // On your own, the zone out of reach (upper back) is left out.
+    await p.evaluate(() => { localStorage.removeItem('bd.massDone'); const b = document.querySelector('[data-tab="massage"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(300);
+    const tapRun = async (sel, ms = 300) => { await p.evaluate((q) => document.querySelector('#sheet-body ' + q).click(), sel); await p.waitForTimeout(ms); };
+    const runNow = (i) => p.evaluate((day) => ({ pressed: document.querySelector(`#sheet-body [data-act="mday-run"][data-i="${day}"]`)?.getAttribute('aria-pressed') || '', label: document.querySelector(`#sheet-body [data-act="mday-run"][data-i="${day}"]`)?.textContent || '',
+      open: document.querySelector('#sheet-body .zone.open > [data-act="mz"]')?.dataset.id || '', text: document.querySelector('#zone-timer')?.textContent || '', toast: document.querySelector('#toast').hidden ? '' : document.querySelector('#toast').textContent,
+      lit: [...new Set(__bd.selectedParts().map((x) => x.key))].sort().join(','), ticked: document.querySelector(`#sheet-body [data-act="mdone"][data-i="${day}"]`)?.getAttribute('aria-pressed') || '', stored: localStorage.getItem('bd.massDone') || '' }), i);
+    const zoneIs = (id) => p.waitForFunction((want) => document.querySelector('#sheet-body .zone.open > [data-act="mz"]')?.dataset.id === want, id, { timeout: 15000 }).then(() => true).catch(() => false);
+    const textIs = (re) => p.waitForFunction((src) => new RegExp(src).test(document.querySelector('#zone-timer')?.textContent || ''), re, { timeout: 15000 }).then(() => true).catch(() => false);
+    await tapRun('[data-act="mwho"][data-v="self"]'); await tapRun('[data-act="mzview"][data-v="plan"]');
+    const run0 = await runNow(0);
+    await p.evaluate(() => { window.__bdTickMs = 5; });
+    await tapRun('[data-act="mday-run"][data-i="0"]', 20);
+    const run1 = await runNow(0);
+    const side1 = await textIs('^Side 1: \\d+ s left \\(zone 1 of 3\\)$');
+    const toCalf = await zoneIs('calf'); const run2 = await runNow(0);
+    const toShin = await zoneIs('shin'); const run3 = await runNow(0);
+    const ended = await textIs('^Both sides done'); await p.waitForTimeout(100); const run4 = await runNow(0);
+    // day 4 on your own: three zones, not four; "stop" ends it
+    await p.evaluate(() => { window.__bdTickMs = 400; });
+    await tapRun('[data-act="mday-run"][data-i="3"]', 100); const run5 = await runNow(3);
+    await tapRun('[data-act="mday-run"][data-i="3"]', 100); const run6 = await runNow(3);
+    // with a helper: four zones; opening another zone ends the run
+    await tapRun('[data-act="mwho"][data-v="partner"]'); await tapRun('[data-act="mday-run"][data-i="3"]', 100); const run7 = await runNow(3);
+    await tapRun('[data-act="mz"][data-id="lats"]', 900); const run8 = await runNow(3);
+    const runMissing = await p.evaluate('[...(globalThis.__i18nMissing || [])]');
+    await tapRun('[data-act="mwho"][data-v="self"]');
+    await p.evaluate(() => { delete window.__bdTickMs; localStorage.removeItem('bd.massDone'); localStorage.removeItem('bd.massWho'); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(400);
+    check('massage gun: a day of the plan runs zone by zone and ticks itself',
+      run0.pressed === 'false' && /Start day 1: timed zone by zone/.test(run0.label) && run1.pressed === 'true' && run1.label === 'Stop the timer for day 1' && run1.open === 'sole' && /^Get into position: starts in \d+ s \(zone 1 of 3\)$/.test(run1.text) && side1
+      && toCalf && /\(zone 2 of 3\)$/.test(run2.text) && run2.lit === 'lateral head of gastrocnemius,medial head of gastrocnemius,soleus' && toShin && /\(zone 3 of 3\)$/.test(run3.text)
+      && ended && run4.pressed === 'false' && run4.ticked === 'true' && run4.toast === 'Day 1 is finished and ticked.' && /"days":\[0\]/.test(run4.stored) && run4.open === 'shin'
+      && run5.pressed === 'true' && run5.open === 'upper-trap' && /\(zone 1 of 3\)$/.test(run5.text) && run6.pressed === 'false' && !/zone 1 of/.test(run6.text) && run6.ticked === 'false'
+      && run7.pressed === 'true' && /\(zone 1 of 4\)$/.test(run7.text) && run8.pressed === 'false' && run8.open === 'lats' && !/zone \d of/.test(run8.text) && !runMissing.length,
+      `before: "${run0.label}" | started: "${run1.label}", zone ${run1.open}, "${run1.text}" | side 1 reached: ${side1} | moved on to calf: ${toCalf} ("${run2.text}", lit: ${run2.lit.split(',').length} muscles) | to shin: ${toShin} ("${run3.text}") | ended: ${ended}, notice "${run4.toast}", day ticked: ${run4.ticked}, stored ${run4.stored} | day 4 alone: "${run5.text}", after stop pressed=${run6.pressed} | day 4 with a helper: "${run7.text}", after opening another zone pressed=${run8.pressed}, open ${run8.open}${runMissing.length ? ' | untranslated: ' + runMissing.join(', ') : ''}`);
+  }
   check('search finds exercises, stretches, joint movements and spinal roots',
     rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),
     `${rowSquat}; ${rowPush}; ${rowAbd}; ${rowC5}; ${rowPiri} → card ${piriCard}; movement "${moOn.h}" on: ${moOn.exit}`);

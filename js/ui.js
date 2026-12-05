@@ -1867,8 +1867,13 @@ function massDone() { const d = store.get('massDone', null); return d && d.week 
 // A countdown for the open zone: one side, a beep, the other side, two beeps.
 // It runs on while the panel is closed (eyes on the muscle, not the screen)
 // and stops when another zone, view or tab is opened.
-let zoneTimer = null; // { id, side, left, handle }
+let zoneTimer = null; // { id, side, left, handle }; side 0 is the few seconds to get into position during a day's run
 let zoneDone = null;  // the zone whose countdown has just finished
+// A day of the plan in one go: { day, zones, at }. Each zone gets PREP_SEC to get
+// into position, its two sides, then the next zone opens by itself; after the
+// last one the day is ticked. Opening anything else, or "stop", ends the run.
+let dayRun = null;
+const PREP_SEC = 10;
 let beepCtx = null, wakeLock = null;
 function beep(times) {
   try {
@@ -1879,19 +1884,20 @@ function beep(times) {
       o.connect(g); g.connect(beepCtx.destination); o.start(at); o.stop(at + 0.24);
     }
   } catch { /* no sound on this device */ }
-  try { navigator.vibrate?.(times > 1 ? [200, 120, 200] : 200); } catch { /* no vibration */ }
+  try { navigator.vibrate?.(times > 2 ? [200, 120, 200, 120, 400] : times > 1 ? [200, 120, 200] : 200); } catch { /* no vibration */ }
 }
 function stopZoneTimer() {
   if (!zoneTimer) return;
-  clearInterval(zoneTimer.handle); zoneTimer = null;
+  clearInterval(zoneTimer.handle); zoneTimer = null; dayRun = null;
   try { wakeLock?.release(); } catch { /* ignore */ }
   wakeLock = null;
 }
-const timerText = (z) => (zoneTimer?.id === z.id ? t('第 {side} 邊：剩 {n} 秒', { side: zoneTimer.side, n: zoneTimer.left })
+const timerText = (z) => (zoneTimer?.id === z.id ? (zoneTimer.side ? t('第 {side} 邊：剩 {n} 秒', { side: zoneTimer.side, n: zoneTimer.left }) : t('擺好姿勢，{n} 秒後開始', { n: zoneTimer.left }))
+    + (dayRun ? t('（第 {i} 區，共 {n} 區）', { i: dayRun.at + 1, n: dayRun.zones.length }) : '')
   : zoneDone === z.id ? t('兩邊都按完了。') : t('每邊 {time}。時間到會嗶一聲，提醒你換邊。', { time: secText(z.sec) }));
-function startZoneTimer(id) {
+function startZoneTimer(id, run = null) {
   const z = zoneById(id);
-  stopZoneTimer(); zoneDone = null;
+  stopZoneTimer(); zoneDone = null; dayRun = run;
   // Sound has to be unlocked by the press itself; the screen stays on while it counts.
   try { beepCtx ||= new (window.AudioContext || window.webkitAudioContext)(); beepCtx.resume?.(); } catch { /* no sound */ }
   try { navigator.wakeLock?.request('screen').then((l) => { if (zoneTimer) wakeLock = l; else l.release(); }).catch(() => {}); } catch { /* ignore */ }
@@ -1899,16 +1905,31 @@ function startZoneTimer(id) {
     const tm = zoneTimer;
     if (!tm || openZone !== tm.id || (tab && tab !== 'massage')) { stopZoneTimer(); if (tab === 'massage') render(); return; }
     if (--tm.left <= 0) {
-      if (tm.side === 1) { tm.side = 2; tm.left = z.sec; beep(1); toast(t('換另一邊')); announce(t('換另一邊')); }
-      else {
-        const msg = t('{name}：兩邊都按完了', { name: L(z.name) });
-        stopZoneTimer(); zoneDone = id; beep(2); toast(msg); announce(msg); render(); return;
+      if (tm.side === 0) { tm.side = 1; tm.left = z.sec; beep(1); const msg = t('開始：{name}', { name: L(z.name) }); toast(msg); announce(msg); }
+      else if (tm.side === 1) { tm.side = 2; tm.left = z.sec; beep(1); toast(t('換另一邊')); announce(t('換另一邊')); }
+      else if (dayRun && dayRun.at + 1 < dayRun.zones.length) {
+        // The day goes on: the next zone opens (its muscles light up) and gets its own countdown.
+        const next = { ...dayRun, at: dayRun.at + 1 }, nextId = next.zones[next.at];
+        const msg = t('下一區：{name}', { name: L(zoneById(nextId).name) });
+        beep(2); toast(msg); announce(msg);
+        openMassZone(nextId); startZoneTimer(nextId, next); render(); return;
+      } else {
+        const run = dayRun;
+        let msg = t('{name}：兩邊都按完了', { name: L(z.name) });
+        if (run) {
+          const days = massDone();
+          if (!days.includes(run.day)) store.set('massDone', { week: weekStart(), days: [...days, run.day].sort() });
+          msg = t('第 {n} 天全部按完了，已經打勾。', { n: run.day + 1 });
+        }
+        stopZoneTimer(); zoneDone = id; beep(run ? 3 : 2); toast(msg); announce(msg); render(); return;
       }
     }
     const o = $('#zone-timer'); if (o) o.textContent = timerText(z);
   };
-  zoneTimer = { id, side: 1, left: z.sec, handle: setInterval(tick, globalThis.__bdTickMs || 1000) }; // the smoke test shortens the second
+  zoneTimer = { id, side: run ? 0 : 1, left: run ? PREP_SEC : z.sec, handle: setInterval(tick, globalThis.__bdTickMs || 1000) }; // the smoke test shortens the second
 }
+// The zones of a day's run: on your own, the ones out of reach are left out.
+const runZones = (d) => d.zones.filter((id) => !(massWho === 'self' && zoneById(id).reach === 'no'));
 function openMassZone(id) {
   openZone = openZone === id ? null : id;
   stopZoneTimer(); zoneDone = null;
@@ -2020,10 +2041,13 @@ function massageHtml() {
     const done = massDone(), nextDay = MASSAGE_DAYS.findIndex((_, i) => !done.includes(i));
     const status = nextDay < 0 ? t('這一週五天都按完了，剩下的日子讓身體休息。') : t('這一週按完 {n} / 5 天。接下來：第 {d} 天。', { n: done.length, d: nextDay + 1 });
     return who + seg + `<p class="hint">${t('一週五天、每天一組，五天按完全身，另外兩天休息。寫的時間是一邊的時間，左右兩邊都要按。')}</p>
+      <p class="hint">${t('按「開始第 N 天」會一區接一區自動計時：每一區先給 10 秒擺姿勢，嗶一聲開始，再嗶一聲換邊，嗶兩聲換下一區，全部按完嗶三聲並自動打勾。')}${massWho === 'self' ? t('自己按的時候會跳過按不到的區。') : ''}</p>
       <div class="kid" data-lead="${t('進度：')}">${status}</div>` +
       MASSAGE_DAYS.map((d, i) => {
         const ok = done.includes(i);
-        return `<div class="h3">${ok ? '✓ ' : ''}${t('第 {n} 天', { n: i + 1 })}　${esc(L(d.area))}　·　${t('約 {n} 分鐘', { n: dayMinutes(d) })}</div>` +
+        const running = dayRun?.day === i && !!zoneTimer;
+        return `<div class="h3">${ok ? '✓ ' : ''}${t('第 {n} 天', { n: i + 1 })}　${esc(L(d.area))}　·　${t('約 {n} 分鐘', { n: dayMinutes(d) })}</div>
+          <button class="btn wide${running ? '' : ' primary'}" style="margin-bottom:8px" data-act="mday-run" data-i="${i}" aria-pressed="${running}">${running ? t('停止第 {n} 天的計時', { n: i + 1 }) : t('▶ 開始第 {n} 天：一區接一區自動計時', { n: i + 1 })}</button>` +
           d.zones.map((id, j) => zoneCard(zoneById(id), { next: d.zones[j + 1] ? zoneById(d.zones[j + 1]) : null })).join('') +
           `<button class="btn wide" data-act="mdone" data-i="${i}" aria-pressed="${ok}">${ok ? t('✓ 第 {n} 天按完了（再點一下取消）', { n: i + 1 }) : t('第 {n} 天按完了', { n: i + 1 })}</button>`;
       }).join('') + `<p class="fine">${t('打勾的紀錄只存在這台裝置上，每個星期一會重新開始。')}</p>
@@ -2270,6 +2294,12 @@ const actions = {
   mwho: (el) => { massWho = el.dataset.v; store.set('massWho', massWho); render(); },
   mz: (el) => openMassZone(el.dataset.id),
   'mz-timer': (el) => { if (zoneTimer?.id === el.dataset.id) stopZoneTimer(); else startZoneTimer(el.dataset.id); render(); },
+  'mday-run': (el) => {
+    const i = +el.dataset.i, zones = runZones(MASSAGE_DAYS[i]);
+    if (dayRun?.day === i && zoneTimer) { stopZoneTimer(); render(); return; }
+    openZone = null; openMassZone(zones[0]); startZoneTimer(zones[0], { day: i, zones, at: 0 }); render();
+    sheetBody.querySelector('.zone.open')?.scrollIntoView({ block: 'start' });
+  },
   'mz-go': (el) => { if (el.dataset.who) massWho = el.dataset.who; massView = 'zones'; openZone = null; openTab('massage'); openMassZone(el.dataset.id); }, // from the home sheet: the wording it was added with, for this visit
   mpick: (el) => {
     massPick = massPick === el.dataset.id ? null : el.dataset.id; openZone = null;
