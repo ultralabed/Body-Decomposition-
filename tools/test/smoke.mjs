@@ -75,6 +75,23 @@ try {
   });
   check('every joint movement runs', !motions.bad.length, `${motions.n} movements${motions.bad.length ? '; ' + motions.bad.join(', ') : ''}`);
 
+  // Exploded view: the camera stays on what it was looking at when the parts move
+  // (found by tools/test/modes.mjs --effect explode: it was left on empty space).
+  const ex = await p.evaluate(() => {
+    const b = __bd, a = b.app;
+    b.setExplode(0.6);
+    const part = a.parts.filter((x) => x.shown).sort((x, y) => y.center.y - x.center.y)[0]; // the top of the head
+    a.controls.target.copy(part.center).add(part.mesh.position);
+    a.camera.position.copy(a.controls.target); a.camera.position.z += 0.6; a.controls.update();
+    const moved = part.mesh.position.length();
+    b.setExplode(0);
+    const out = { moved: +moved.toFixed(2), off: +a.controls.target.distanceTo(part.center).toFixed(3), dist: +a.camera.position.distanceTo(a.controls.target).toFixed(2) };
+    b.resetView();
+    return out;
+  });
+  await p.waitForTimeout(900);
+  check('exploded view: the camera follows what it was looking at', ex.moved > 0.3 && ex.off < 0.01 && Math.abs(ex.dist - 0.6) < 0.02, JSON.stringify(ex));
+
   const exercises = await p.evaluate(async () => {
     const { EXERCISES } = await import('./js/catalog.js');
     const guides = await (await fetch('data/guides.json')).json();

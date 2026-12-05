@@ -8,6 +8,7 @@
 //   node tools/test/modes.mjs --progress       # desktop; slow in headless Chromium (10 minutes or more)
 //   node tools/test/modes.mjs --device phone
 //   node tools/test/modes.mjs --only motion    # modes whose name contains this
+//   node tools/test/modes.mjs --effect clip    # with X-ray (xray), the section plane (clip) or the exploded view (explode) on first
 //
 // Exit code 0 = no errors.
 
@@ -20,7 +21,7 @@ import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (name, dflt) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : dflt; };
-const device = arg('device', 'desktop'), only = arg('only', ''), lang = arg('lang', 'en');
+const device = arg('device', 'desktop'), only = arg('only', ''), lang = arg('lang', 'en'), effect = arg('effect', '');
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
@@ -71,9 +72,17 @@ const MODES = {
   'bone card landmark': async () => (await card('tibia')) && (await click('#sheet-body [data-act="landmark-show"]')),
   'root card': async () => (await tab('groups')) && ((await click('[data-act="gview"][data-v="root"]')), await click('#sheet-body [data-act="root"]', 4)),
   'nerve': async () => (await tab('groups')) && ((await click('[data-act="gview"][data-v="nerve"]')), await click('#sheet-body [data-act="nerve"]', 2)),
-  'section plane': async () => (await tab('tools')) && (await click('#sheet-body [data-act="clip-axis"]')),
+  'section plane': async () => (await tab('tools')) && (await click('#sheet-body [data-act="clip-on"][aria-checked="false"]')) && (await click('#sheet-body [data-act="clip-axis"]', 1)),
   'compare': async () => (await card('biceps femoris')) && (await click('#sheet-body [data-act="compare-start"]')) && (await search('semitendinosus')),
 };
+const slide = async (act, v) => { const ok = await page.evaluate(([a, val]) => { const el = document.querySelector(`#sheet-body [data-act="${a}"]`); if (!el) return false; el.value = String(val); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); return true; }, [act, v]); await wait(); return ok; };
+// Whole-picture effects switched on before the mode is entered (Show all switches them off again).
+const EFFECTS = {
+  xray: async () => (await tab('tools')) && (await click('#sheet-body [data-act="xray"][aria-checked="false"]')),
+  clip: async () => (await tab('tools')) && (await click('#sheet-body [data-act="clip-on"][aria-checked="false"]')) && (await click('#sheet-body [data-act="clip-axis"]', 2)) && (await slide('clip-pos', 40)),
+  explode: async () => (await tab('tools')) && (await slide('explode', 60)),
+};
+if (effect && !EFFECTS[effect]) { console.log(`unknown effect "${effect}": use xray, clip or explode`); process.exit(2); }
 const canvasTap = async () => { const s = page.viewportSize(); const x = s.width * 0.5, y = s.height * 0.4; if (device === 'phone') await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); await wait(300); return true; };
 const LEAVE = {
   'peel: bones': () => click('#peel [data-peel="4"]'),
@@ -114,6 +123,7 @@ for (const [mode, enter] of Object.entries(MODES)) {
     // A clean start: out of any mode, everything shown, nothing selected.
     await click('#mode-exit'); await click('[data-act="showall"]'); await click('#peel [data-peel="1"]'); await page.fill('#q', '').catch(() => {});
     errors = [];
+    if (effect && !(await EFFECTS[effect]())) { console.log(`could not switch on ${effect} (before "${mode}")`); skipped.push(effect); break; }
     if (!(await enter())) {
       if (!skipped.includes(mode)) skipped.push(mode);
       console.log(`could not enter "${mode}" (before "${leave}"): panel "${await page.evaluate(() => document.querySelector('#sheet-title')?.textContent + ' | ' + (document.querySelector('#sheet-body')?.innerText || '').replace(/\s+/g, ' ').slice(0, 160))}"`);
@@ -129,6 +139,8 @@ for (const [mode, enter] of Object.entries(MODES)) {
       return [...new Set([...document.querySelectorAll('#sheet-body [data-act]')].map((el) => el.dataset.act).filter((a) => acts.includes(a)))].join(', ');
     }, MODE_ONLY);
     if (stale) errors.push(`stale panel: no mode is on, but the panel still shows ${stale}`);
+    const drawn = await page.evaluate(() => { const { renderer, scene, camera } = window.__bd.app; renderer.render(scene, camera); return renderer.info.render.triangles; });
+    if (!drawn) errors.push('blank picture: nothing is drawn');
     const pressed = await page.evaluate(pressSome, 6).catch((e) => ['(page: ' + String(e.message).split('\n')[0] + ')']);
     await wait(300);
     combos++;
@@ -144,5 +156,5 @@ const alive = await page.evaluate(() => !!(window.__bd && window.__bd.app.parts.
 await browser.close();
 server.close();
 if (skipped.length) console.log(`could not enter: ${skipped.join(', ')}`);
-console.log(`${combos} combinations (${device}, ${lang}), ${bad} with errors, ${seen.size} different error(s)${alive ? '' : ', app gone'}`);
+console.log(`${combos} combinations (${device}, ${lang}${effect ? ', ' + effect + ' on' : ''}), ${bad} with errors, ${seen.size} different error(s)${alive ? '' : ', app gone'}`);
 process.exit(bad || skipped.length || !alive ? 1 : 0);

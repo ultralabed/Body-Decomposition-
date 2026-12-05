@@ -465,8 +465,9 @@ function applyClip() {
 }
 
 // Push parts away from a pivot ("exploded view").
+let explodePivot = null; // the centre the parts were last spread out from
 export function setExplode(k) {
-  const was = app.state.explode > 0;
+  const k0 = app.state.explode || 0, was = k0 > 0;
   app.state.explode = k;
   if (was !== k > 0) refresh(); // the skin no longer hides what is under it
   const box = new THREE.Box3();
@@ -477,6 +478,14 @@ export function setExplode(k) {
     m.position.copy(p.center).sub(pivot).multiplyScalar(k * 1.6);
     m.updateMatrix();
   }
+  // Keep the camera on what it was looking at: the spot under the camera's
+  // target moves with the parts. (Without this, zooming in on a spread-out
+  // bone and then closing the exploded view left the camera on empty space.)
+  const tgt = app.controls.target, old = explodePivot || pivot;
+  const home = tgt.clone().addScaledVector(old, k0 * 1.6).divideScalar(1 + k0 * 1.6); // where that spot is with nothing spread out
+  const move = home.clone().sub(pivot).multiplyScalar(k * 1.6).add(home).sub(tgt);
+  if (move.lengthSq() > 1e-8) { tgt.add(move); app.camera.position.add(move); app.controls.update(); }
+  explodePivot = pivot;
   requestRender();
 }
 
