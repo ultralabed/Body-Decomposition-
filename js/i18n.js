@@ -338,6 +338,7 @@ const EN = {
   '按摩': 'Massage', '按摩槍': 'Massage gun',
   '誰來按': 'Who does it', '自己按': 'Myself', '別人幫忙按': 'A helper',
   '怎麼用': 'Basics', '按哪裡': 'Zones', '哪裡酸': 'Sore?', '五天計畫': '5-day plan',
+  '運動後建議按的部位': 'Zones to treat after this activity', '這裡酸時建議按的部位': 'Zones to treat when this is sore',
   '按摩槍用很快的小敲打讓肌肉放鬆。先看這六步，再到「按哪裡」看每個地方怎麼按。': 'A massage gun relaxes muscle with quick little taps. Read these six steps, then open "Zones" for each part of the body.',
   '別人幫忙按的時候': 'When someone helps you', '自己按的時候': 'When you do it yourself',
   '搭配運動': 'With exercise', '按摩頭怎麼選': 'Which head to use',

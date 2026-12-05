@@ -435,6 +435,73 @@ function nameScore(q, zh, en, alias = []) {
   if (q.length >= 4 && tight(en).includes(tight(q))) return 3;
   return -1;
 }
+// Everyday words for the massage zones and for the "where is it sore" list, so
+// 「按摩小腿」, "massage quads", 「脖子酸」, "sore neck" or 「游泳」 find them.
+const ZONE_ALIASES = {
+  sole: ['腳', '腳掌', '足底', '腳底板', 'foot', 'feet', 'sole', 'arch', 'plantar'],
+  calf: ['小腿', '小腿肚', 'calves', 'calf'],
+  shin: ['小腿前側', '脛前', 'shin', 'shins'],
+  quads: ['大腿', '股四頭', '股四頭肌', 'quads', 'quad', 'quadriceps', 'thigh', 'thighs'],
+  hams: ['大腿', '腿後', '腿後肌', '膕旁肌', '大腿後肌', 'hamstrings', 'hamstring', 'hams', 'thigh', 'thighs'],
+  adductors: ['大腿', '鼠蹊', '內收肌', 'adductors', 'adductor', 'groin', 'thigh', 'thighs'],
+  glutes: ['屁股', '臀', '臀肌', 'glutes', 'glute', 'butt', 'buttock', 'bum'],
+  'outer-hip': ['髖', '髖部', '大腿外側', '髂脛束', 'hip', 'hips', 'outer thigh', 'it band', 'itb', 'tfl'],
+  'low-back': ['腰', '腰部', '後腰', '下背', '豎脊肌', 'lower back', 'low back', 'back', 'erector spinae'],
+  'upper-trap': ['脖子', '頸', '頸部', '肩頸', '斜方肌', 'neck', 'traps', 'trap', 'trapezius', 'upper traps'],
+  'mid-back': ['上背', '背', '背部', '菱形肌', '膏肓', '肩胛', 'upper back', 'back', 'rhomboids', 'shoulder blade', 'shoulder blades'],
+  lats: ['背闊肌', '側背', '背', '背部', 'lats', 'lat', 'latissimus', 'back'],
+  'rear-shoulder': ['肩膀', '肩', '後三角', '旋轉肌', 'shoulder', 'shoulders', 'rear delt', 'rear delts', 'rotator cuff'],
+  pecs: ['胸', '胸部', '胸肌', '胸大肌', 'chest', 'pecs', 'pec', 'pectorals'],
+  delts: ['肩膀', '肩', '三角肌', 'shoulder', 'shoulders', 'delts', 'delt', 'deltoid', 'deltoids'],
+  biceps: ['手臂', '上臂', '二頭', '二頭肌', 'arm', 'arms', 'upper arm', 'biceps', 'bicep'],
+  triceps: ['手臂', '上臂', '三頭', '三頭肌', 'arm', 'arms', 'upper arm', 'triceps', 'tricep'],
+  'forearm-flex': ['前臂', '小手臂', 'forearm', 'forearms'],
+  'forearm-ext': ['前臂', '小手臂', 'forearm', 'forearms'],
+  palm: ['手', '手心', 'hand', 'hands'],
+};
+const PICK_ALIASES = {
+  neck: ['脖子', '頸', '頸部', 'neck'],
+  shoulder: ['肩', 'shoulders'],
+  'upper-back': ['上背', '背', '背部', '肩胛', '肩胛骨', '膏肓', 'upper back', 'back', 'shoulder blade', 'shoulder blades'],
+  'low-back': ['腰', '腰部', '後腰', '下背', 'low back', 'back'],
+  elbow: ['手肘', '前臂', '手臂', 'elbow', 'forearm', 'forearms', 'arm', 'arms'],
+  wrist: ['手腕', '手', '手掌', 'wrist', 'wrists', 'hand', 'hands'],
+  hip: ['屁股', '臀', '臀部', '髖', '髖部', 'hip', 'hips', 'buttocks', 'butt', 'glutes', 'glute'],
+  'thigh-front': ['大腿', '膝蓋', '膝', '股四頭', '股四頭肌', 'thigh', 'thighs', 'quads', 'quad', 'knee', 'knees'],
+  'thigh-back': ['大腿', '腿後', '膕旁肌', 'thigh', 'thighs', 'hamstrings', 'hamstring'],
+  'thigh-inner': ['大腿', '鼠蹊', '內收肌', 'thigh', 'thighs', 'groin', 'adductors'],
+  calf: ['小腿肚', '腿', 'calf', 'calves', 'shin', 'shins', 'leg', 'legs'],
+  foot: ['腳', '腳掌', '足底', '腳底板', 'foot', 'feet', 'heel', 'arch'],
+  'chest-arm': ['胸肌', '上臂', '手臂', '二頭肌', '三頭肌', 'pecs', 'upper arm', 'arm', 'arms', 'biceps', 'triceps'],
+  run: ['跑步', '慢跑', '路跑', '馬拉松', '健走', '走路', '爬山', '登山', 'running', 'run', 'jogging', 'marathon', 'walking', 'hiking', 'hike'],
+  cycle: ['騎車', '單車', '自行車', '腳踏車', '飛輪', 'cycling', 'bike', 'biking', 'spinning'],
+  racket: ['羽球', '羽毛球', '網球', '桌球', '乒乓球', '匹克球', 'badminton', 'tennis', 'table tennis', 'ping pong', 'pickleball', 'squash'],
+  jump: ['籃球', '排球', 'basketball', 'volleyball'],
+  swim: ['游泳', 'swimming', 'swim'],
+  'gym-upper': ['重訓', '健身', '健身房', '上半身', 'weights', 'weight training', 'gym', 'lifting', 'upper body'],
+  'gym-lower': ['重訓', '健身', '健身房', '下半身', '練腿', 'weights', 'weight training', 'gym', 'lifting', 'lower body', 'leg day'],
+  desk: ['久坐', '坐太久', '電腦', '辦公室', '上班', 'desk', 'sitting', 'computer', 'office', 'desk job'],
+};
+// Does the search ask about massage (「按摩」, "massage") or soreness (「酸」,
+// "sore", "tight")? Gives the other words, or null. "Pain" is left out on
+// purpose: pain is a reason to look at the structure, not to reach for the gun.
+const MASSAGE_WORD = /按摩槍|筋膜槍|按摩|massage gun|massager|massaging|massage|percussion|theragun/g;
+const SORE_WORD = /酸痛|痠痛|[很好超]?[酸痠]+|緊繃|[很好超]緊|緊緊的?|僵硬|\b(sore|soreness|tight|tightness|stiff|stiffness|achy|aching|knots?)\b/g;
+const ASK_FILLER = new Set(['my', 'the', 'a', 'an', 'for', 'how', 'to', 'after', 'in', 'of', 'on', 'is', 'are', 'with', 'use', 'using', 'gun', 'i', 'have', 'got', 'feel', 'feels', 'very', 'really', 'so', 'muscle', 'muscles', 'and']);
+function massageAsk(q) {
+  const massage = q.search(MASSAGE_WORD) >= 0, sore = q.search(SORE_WORD) >= 0;
+  if (!massage && !sore) return null;
+  const rest = q.replace(MASSAGE_WORD, ' ').replace(SORE_WORD, ' ').replace(/[的我]|怎麼|如何/g, ' ')
+    .split(/\s+/).map((w) => w.replace(/(.)肌肉$/, '$1')).filter((w) => w && !ASK_FILLER.has(w)).join(' ')
+    .replace(/([^\x00-\x7f])\s+(?=[^\x00-\x7f])/g, '$1');
+  if (!rest) return null;
+  // 「跑步後酸痛」: also without the "after" at the end.
+  const short = rest.replace(/(.)(之後|以後|後|完)$/, '$1');
+  return { rests: short === rest ? [rest] : [rest, short], massage, sore };
+}
+// A muscle's own name finds the zone it lies in ("massage piriformis" → buttocks),
+// but not through a word that many names share.
+const SHARED_WORD = /^(head|part|long|short|medial|lateral|major|minor|muscle|hand|foot|of|上|下|內側|外側|長頭|短頭)$/;
 // Words for the app's own features: [panel, view inside it or '', words].
 // "quiz", 「觸診」 or "x-ray" open the panel that holds them.
 const PANEL_WORDS = [
@@ -482,7 +549,8 @@ function buildSearchIndex() {
   }));
 }
 // Things looked at recently (newest first), shown when the search box is
-// empty: structure keys, 'ex:<id>' for exercises and 'st:<id>' for stretches.
+// empty: structure keys, 'ex:<id>' for exercises, 'st:<id>' for stretches and
+// 'mz:<id>' for massage zones.
 const RECENT_MAX = 8;
 function rememberRecent(key) {
   const list = store.get('recent', []).filter((k) => k !== key);
@@ -491,8 +559,9 @@ function rememberRecent(key) {
 }
 const resRow = (e) => `<button class="res" data-key="${esc(e.key)}"><i class="dot" style="background:${e.color}"></i><span><b>${esc(keyName(e.key))}</b><small>${esc(keyAlt(e.key))}</small></span><span class="tag">${esc(e.tag)}</span></button>`;
 function recentRow(entry) {
-  const m = /^(ex|st):(.+)$/.exec(entry);
+  const m = /^(ex|st|mz):(.+)$/.exec(entry);
   if (!m) { const e = searchIndex.find((x) => x.key === entry); return e ? resRow(e) : ''; }
+  if (m[1] === 'mz') { const z = MASSAGE_ZONES.find((x) => x.id === m[2]); return z ? zoneRow(z) : ''; }
   const def = m[1] === 'ex' ? EXERCISES.find((x) => x.id === m[2]) : STRETCHES.find((x) => x.id === m[2]);
   if (!def) return '';
   const other = getLang() === 'en' ? 0 : 1;
@@ -504,6 +573,33 @@ const rgRow = (e) => `<button class="res" data-rg="${e.r.id}"><i class="dot dot-
 const moRow = (e) => `<button class="res" data-mo="${e.c}:${e.i}"><i class="dot" style="background:var(--accent)"></i><span><b>${esc(L(e.m.name))}</b><small>${esc(e.m.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('關節動作@row')}</span></button>`;
 // A common condition: a row lights up the structures usually involved.
 const condRow = (c) => `<button class="res" data-cond="${c.id}"><i class="dot dot-group" style="box-shadow:inset 0 0 0 3px #ff9f0a"></i><span><b>${esc(L(c.name))}</b><small>${esc(c.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('常見問題')}</span></button>`;
+// A massage zone, and a line of the "where is it sore / what have you just done" list.
+const zoneRow = (z) => `<button class="res" data-mz="${z.id}"><i class="dot" style="background:#bf5af2"></i><span><b>${esc(L(z.name))}</b><small>${esc(z.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('按摩槍')}</span></button>`;
+const pickRow = (x, sport) => `<button class="res" data-mpick="${x.id}"><i class="dot dot-group" style="box-shadow:inset 0 0 0 3px #bf5af2"></i><span><b>${esc(L(x.name))}</b><small>${t(sport ? '運動後建議按的部位' : '這裡酸時建議按的部位')}</small></span><span class="tag">${t('按摩槍')}</span></button>`;
+// Rows from the massage tables. With a massage or soreness word (`ask`) they go
+// first; without one, a body part or a sport lists them after everything else.
+function massageRows(q, ask) {
+  const out = [];
+  const keyFits = (k) => {
+    const e = searchIndex.find((x) => x.key === k); if (!e || SHARED_WORD.test(q)) return false;
+    const s = nameScore(q, e.zh, e.en, e.alias);
+    return s === 0 || s === 1 || (s === 2 && q.length >= 3);
+  };
+  MASSAGE_ZONES.forEach((z, i) => {
+    let s = nameScore(q, searchNorm(z.name[0]), searchNorm(z.name[1]), ZONE_ALIASES[z.id]);
+    if (s < 0 && ask && z.keys.some(keyFits)) s = 2.5;
+    if (s < 0 || (!ask && s > 1)) return;
+    out.push([(ask ? -2 + (ask.sore ? 0.5 : 0) : 4.1) + s * 0.1 + i * 0.001, { row: zoneRow(z), en: '' }]);
+  });
+  for (const g of MASSAGE_PICKS) g.items.forEach((x, i) => {
+    const sport = g.id === 'after';
+    const s = nameScore(q, searchNorm(x.name[0]), searchNorm(x.name[1]), PICK_ALIASES[x.id]);
+    // Without a massage word a body part lists its zones (above), not this list too; a sport has nothing else to show.
+    if (s < 0 || s > 2 || (!ask && (!sport || s > 1))) return;
+    out.push([(ask ? -2 + (ask.sore ? 0 : 0.5) : 4.3) + s * 0.1 + i * 0.001, { row: pickRow(x, sport), en: '' }]);
+  });
+  return out;
+}
 const rootRow = (e) => `<button class="res" data-root="${e.id}"><i class="dot" style="background:#ffd60a"></i><span><b>${e.id}</b><small>${t('這個神經根支配的肌肉')}</small></span><span class="tag">${t('神經根')}</span></button>`;
 const PANEL_NAME = { layers: '圖層', regions: '部位', groups: '肌群', motions: '動作@tab', massage: '按摩槍', quiz: '測驗', tools: '工具' };
 const VIEW_NAME = { func: '功能肌群', nerve: '依神經', root: '依神經根', cond: '常見問題@list', joint: '關節動作', exercise: '訓練動作', how: '怎麼用', zones: '按哪裡', sore: '哪裡酸', plan: '五天計畫' };
@@ -520,8 +616,9 @@ function setupSearch() {
       if (document.activeElement !== input) { results.hidden = true; return; }
       results.hidden = false;
       // One example of each kind of thing the search knows: a muscle, a group,
-      // an exercise, a stretch, a part of the body, a root, a landmark, a common condition, a panel.
-      const tries = getLang() === 'en' ? ['biceps', 'quads', 'squat', 'stretch', 'wrist', 'C5', 'ASIS', 'tennis elbow', 'quiz'] : ['二頭', '股四頭', '深蹲', '拉筋', '手腕', 'C5', '髂前上棘', '網球肘', '測驗'];
+      // an exercise, a stretch, a part of the body, a root, a landmark, a common condition,
+      // a sore place (massage gun), a panel.
+      const tries = getLang() === 'en' ? ['biceps', 'quads', 'squat', 'stretch', 'wrist', 'C5', 'ASIS', 'tennis elbow', 'sore neck', 'quiz'] : ['二頭', '股四頭', '深蹲', '拉筋', '手腕', 'C5', '髂前上棘', '網球肘', '脖子酸', '測驗'];
       results.innerHTML = (recent.length ? `<div class="res-head">${t('最近看過')}</div>` + recent.join('') +
         `<button class="res-clear" data-act="recent-clear">${t('清除紀錄')}</button>` : '') +
         `<div class="res-head">${t('試試看')}</div><div class="res-try">${tries.map((w) => `<button class="res-chip" data-try="${esc(w)}">${esc(w)}</button>`).join('')}</div>`;
@@ -611,13 +708,33 @@ function setupSearch() {
     };
     // Nothing for the words as typed: try them the way people shorten them in
     // their head ("biceps muscle" → biceps, "squats" → squat, 「膝蓋痛」 → 膝蓋).
-    let scored = find(q0);
-    if (!scored.length) for (const v of looserWords(q0)) { scored = find(v); if (scored.length) break; }
+    // A body part or a sport also lists its massage zones, after everything else.
+    const loose = (w) => {
+      let got = find(w), used = w;
+      if (!got.length) for (const v of looserWords(w)) { got = find(v); if (got.length) { used = v; break; } }
+      const zones = massageRows(w, null);
+      return [...got, ...(zones.length || used === w ? zones : massageRows(used, null)).sort((x, y) => x[0] - y[0])];
+    };
+    const rowOf = (e) => e.row || (e.lm ? lmRow(e) : e.mg ? mgRow(e) : e.rg ? rgRow(e) : resRow(e));
+    const ask = massageAsk(q0);
+    let scored;
+    if (ask) {
+      // 「按摩小腿」, "sore neck": a thing with exactly this name first ("stiff neck" is a
+      // condition), then the massage rows, then what the other words find.
+      const whole = find(q0), seen = new Set();
+      let top = [], rest = ask.rests[0];
+      for (const r of ask.rests) { top = massageRows(r, ask); if (top.length) { rest = r; break; } }
+      let others = loose(rest);
+      if (!top.length && !others.length && ask.rests[1]) others = loose(ask.rests[1]);
+      scored = [...whole.filter(([s]) => s < 1), ...top.sort((x, y) => x[0] - y[0]), ...whole.filter(([s]) => s >= 1), ...others]
+        .filter(([, e]) => { const h = rowOf(e); if (seen.has(h)) return false; seen.add(h); return true; });
+      if (!scored.length) scored = [[0, { row: panelRow({ tab: 'massage', view: ask.sore ? 'sore' : 'zones' }), en: '' }]];
+    } else scored = loose(q0);
     const q = q0;
     results.hidden = false;
     const absent = scored.length ? null : NOT_IN_MODEL.find(([re]) => re.test(q));
     results.innerHTML = scored.length
-      ? scored.slice(0, 40).map(([, e]) => (e.row || (e.lm ? lmRow(e) : e.mg ? mgRow(e) : e.rg ? rgRow(e) : resRow(e)))).join('')
+      ? scored.slice(0, 40).map(([, e]) => rowOf(e)).join('')
       : `<div class="res-empty">${absent ? `<b>${t(absent[1])}</b><br>` : ''}${t('找不到，換個字試試（例如「二頭」或 biceps）')}</div>`;
   };
   input.addEventListener('input', run);
@@ -677,6 +794,12 @@ function setupSearch() {
     if (b.dataset.cond) {
       results.hidden = true; input.value = ''; clear.hidden = true; input.blur();
       showCondition(b.dataset.cond);
+      return;
+    }
+    if (b.dataset.mz || b.dataset.mpick) {
+      results.hidden = true; input.value = ''; clear.hidden = true; input.blur();
+      if (b.dataset.mz) actions['mz-go']({ dataset: { id: b.dataset.mz } });
+      else { massView = 'sore'; massPick = null; openTab('massage'); actions.mpick({ dataset: { id: b.dataset.mpick } }); }
       return;
     }
     if (b.dataset.ex || b.dataset.st) {
@@ -1781,7 +1904,7 @@ function openMassZone(id) {
   openZone = openZone === id ? null : id;
   stopZoneTimer(); zoneDone = null;
   openStretch = null; openVideo = null;
-  if (openZone) spotlight(zoneParts([id]));
+  if (openZone) { spotlight(zoneParts([id])); rememberRecent('mz:' + id); }
   render();
   if (openZone) sheetBody.querySelector('.zone.open')?.scrollIntoView({ block: 'start' });
 }

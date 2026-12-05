@@ -408,7 +408,7 @@ try {
   const tryN = await p.evaluate(() => document.querySelectorAll('#results [data-try]').length);
   await p.evaluate(() => [...document.querySelectorAll('#results [data-try]')].find((b) => b.textContent === 'squat')?.click()); await p.waitForTimeout(350);
   const tryGot = await p.evaluate(() => ({ q: document.querySelector('#q').value, ex: document.querySelector('#results .res')?.dataset.ex || '' }));
-  check('empty search box offers example words', tryN === 9 && tryGot.q === 'squat' && tryGot.ex === 'squat', `${tryN} examples; "squat" → box "${tryGot.q}", first row exercise ${tryGot.ex}`);
+  check('empty search box offers example words', tryN === 10 && tryGot.q === 'squat' && tryGot.ex === 'squat', `${tryN} examples; "squat" → box "${tryGot.q}", first row exercise ${tryGot.ex}`);
   await p.fill('#q', ''); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   // arrow keys walk through the rows, Enter opens the one in focus
   await p.click('#q'); await p.fill('#q', 'squat'); await p.waitForTimeout(350);
@@ -572,6 +572,29 @@ try {
     check('massage gun: a zone goes on the home sheet with its wording', onSheet === 'true' && /Massage gun: Calf \(with a helper\)/.test(sheetRow) && /Calf \(Massage gun\)/.test(sheetCopy) && /1\) Position \(with a helper\): The person lies face down/.test(sheetCopy) && /Keep off: The hollow behind the knee/.test(sheetCopy) && sheetCopy.includes('#mz=calf&who=partner&lang=en')
       && sheetPrint.called && /Keep off: The hollow behind the knee/.test(sheetPrint.zone) && /Days a week/.test(sheetPrint.zone) && fromSheet.zone === 'calf' && fromSheet.who === 'partner' && fromSheet.saved === '"self"' && sheetLeft === 0,
       `row in Tools: "${sheetRow}" | copied text has the helper's position: ${/Position \(with a helper\)/.test(sheetCopy)}, the keep-off line: ${/Keep off:/.test(sheetCopy)}, link …${(sheetCopy.split('\n').find((l) => /#mz=/.test(l)) || '').split('#')[1] || 'none'} | print view: ${sheetPrint.called ? sheetPrint.zone.slice(0, 60) + '…' : 'not called'} | opened from the sheet: ${fromSheet.zone}, ${fromSheet.who} (saved choice still ${fromSheet.saved}) | after removing: ${sheetLeft} left`);
+  }
+  {
+    // The search knows the massage tables: "massage …" finds a zone, "sore …" the
+    // sore list, a sport its line; a plain body part lists its zone after the
+    // structures; "pain" and a muscle with no zone find no massage row.
+    const kinds = async (q) => { await p.fill('#q', q); await p.waitForTimeout(350); return p.evaluate(() => [...document.querySelectorAll('#results .res')].map((r) => (r.dataset.mz ? 'zone:' + r.dataset.mz : r.dataset.mpick ? 'pick:' + r.dataset.mpick : r.dataset.cond ? 'cond:' + r.dataset.cond : r.dataset.panel ? 'panel:' + r.dataset.view : 'other'))); };
+    const noMassage = (rows) => rows.length > 0 && !rows.some((r) => /^(zone|pick):/.test(r));
+    const mCalf = await kinds('massage calf'), mNeck = await kinds('sore neck'), mStiff = await kinds('stiff neck'), mSwim = await kinds('swimming'), mPlain = await kinds('calf');
+    const mScal = await kinds('massage scalene'), mPiri = await kinds('massage piriformis'), mPain = await kinds('knee pain'), mHead = await kinds('massage head'), mNone = await kinds('massage xyzzy');
+    await p.fill('#q', 'massage calf'); await p.waitForTimeout(350); await p.click('#results .res[data-mz="calf"]'); await p.waitForTimeout(1000);
+    const zoneOpen = await p.evaluate(() => ({ tab: document.querySelector('[data-tab="massage"]').getAttribute('aria-pressed'), open: document.querySelector('#sheet-body .zone.open > [data-act="mz"]')?.dataset.id || '', lit: __bd.selectedParts().some((x) => x.key === 'soleus'), box: document.querySelector('#q').value }));
+    await p.fill('#q', 'sore neck'); await p.waitForTimeout(350); await p.click('#results .res[data-mpick="neck"]'); await p.waitForTimeout(1000);
+    const pickOpen = await p.evaluate(() => ({ pressed: document.querySelector('#sheet-body [data-act="mpick"][aria-pressed="true"]')?.dataset.id || '', zones: [...document.querySelectorAll('#sheet-body .zone > [data-act="mz"]')].map((b) => b.dataset.id).join(','), lit: __bd.selectedParts().some((x) => x.key === 'levator scapulae') }));
+    await p.fill('#q', ''); await p.click('#q'); await p.waitForTimeout(300);
+    const recentZone = await p.evaluate(() => !!document.querySelector('#results .res[data-mz="calf"]'));
+    await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    await p.evaluate(() => document.querySelector('#sheet-body [data-act="mpick"][aria-pressed="true"]')?.click()); await p.waitForTimeout(300);
+    await p.click('[data-act="showall"]'); await p.waitForTimeout(400);
+    check('search finds massage zones, sore places and sports',
+      mCalf[0] === 'zone:calf' && mNeck[0] === 'pick:neck' && mNeck[1] === 'zone:upper-trap' && mStiff[0] === 'cond:stiff-neck' && mStiff[1] === 'pick:neck' && mSwim.join() === 'pick:swim'
+      && mPlain[0] === 'other' && mPlain[mPlain.length - 1] === 'zone:calf' && noMassage(mScal) && mPiri[0] === 'zone:glutes' && noMassage(mPain) && noMassage(mHead) && mNone.join() === 'panel:zones'
+      && zoneOpen.tab === 'true' && zoneOpen.open === 'calf' && zoneOpen.lit && zoneOpen.box === '' && pickOpen.pressed === 'neck' && /^upper-trap,/.test(pickOpen.zones) && pickOpen.lit && recentZone,
+      `massage calf → ${mCalf[0]} | sore neck → ${mNeck.slice(0, 2).join(', ')} | stiff neck → ${mStiff.slice(0, 2).join(', ')} | swimming → ${mSwim.join()} | calf → ${mPlain.join(', ')} | massage scalene: no massage row ${noMassage(mScal)} | massage piriformis → ${mPiri[0]} | knee pain: no massage row ${noMassage(mPain)} | massage head: no massage row ${noMassage(mHead)} | massage xyzzy → ${mNone.join()} | row opens zone "${zoneOpen.open}" (lit: ${zoneOpen.lit}); row picks "${pickOpen.pressed}" → ${pickOpen.zones}; zone in the recent list: ${recentZone}`);
   }
   check('search finds exercises, stretches, joint movements and spinal roots',
     rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),
