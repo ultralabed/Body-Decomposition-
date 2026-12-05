@@ -5,6 +5,7 @@
 //   node tools/test/monkey.mjs                 # 3 runs of 300 steps, desktop and phone
 //   node tools/test/monkey.mjs --seed 7        # one run with this seed (to repeat a failure)
 //   node tools/test/monkey.mjs --steps 1000 --device phone --lang zh
+//   node tools/test/monkey.mjs --device landscape   # a phone held sideways, 844 x 390 (not in the default run)
 //   node tools/test/monkey.mjs --seed 7 --log --kinds   # print every step, and which kinds of button were pressed
 //
 // 500 steps on one device take about 1.5 to 3 minutes: give a run enough time.
@@ -84,8 +85,9 @@ const browser = await chromium.launch();
 let bad = 0;
 for (const device of DEVICES) for (const seed of SEEDS) {
   const lang = LANG || (seed % 2 ? 'en' : 'zh');
-  const ctx = await browser.newContext(device === 'phone'
-    ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }
+  const touch = device !== 'desktop';
+  const ctx = await browser.newContext(touch
+    ? { viewport: device === 'landscape' ? { width: 844, height: 390 } : { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true }
     : { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const errors = [], log = [];
@@ -98,7 +100,7 @@ for (const device of DEVICES) for (const seed of SEEDS) {
   await page.goto(`${base}?lang=${lang}`);
   await page.waitForFunction('window.__bd && window.__bd.app.ready', null, { timeout: 120000 });
   await page.waitForTimeout(500);
-  const rand = rng(seed * 1000 + (device === 'phone' ? 1 : 0));
+  const rand = rng(seed * 1000 + (device === 'phone' ? 1 : device === 'landscape' ? 2 : 0));
   const size = page.viewportSize();
   let sideways = null;
   for (let i = 0; i < STEPS; i++) {
@@ -108,7 +110,7 @@ for (const device of DEVICES) for (const seed of SEEDS) {
       if (k < 0.12) { // tap the model
         const x = size.width * (0.2 + 0.6 * rand()), y = size.height * (0.15 + 0.6 * rand());
         const onCanvas = await page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.tagName === 'CANVAS', [x, y]);
-        if (onCanvas) { if (device === 'phone') await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); }
+        if (onCanvas) { if (touch) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); }
         did = `canvas ${onCanvas ? '' : '(covered) '}${x | 0},${y | 0}`;
       } else if (k < 0.15) { await page.keyboard.press('Escape'); did = 'Escape';
       } else {
@@ -123,7 +125,7 @@ for (const device of DEVICES) for (const seed of SEEDS) {
     } catch (e) { did = 'step failed: ' + String(e.message).split('\n')[0]; if (/closed|crash/i.test(did)) { note(did); break; } }
     log.push(`${i} ${did}`);
     await page.waitForTimeout(40);
-    if (device === 'phone' && !sideways && i % 10 === 9) {
+    if (touch && !sideways && i % 10 === 9) {
       const w = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
       if (w[0] > w[1] + 1) sideways = { w, at: i, last: log.slice(-8) };
     }

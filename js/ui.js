@@ -23,9 +23,10 @@ const root = document.documentElement;
 const sheet = $('#sheet'), sheetBody = $('#sheet-body'), sheetTitle = $('#sheet-title');
 const modeExitBtn = $('#mode-exit'), modeBar = $('#modebar'), fxBar = $('#fxbar');
 const selbar = $('#selbar'), tabs = $('#tabs'), peelEl = $('#peel'), toastEl = $('#toast'), langBtn = $('#lang-btn');
-const desktop = window.matchMedia('(min-width: 900px)');
-// A phone held sideways: the panel stands at the left (the same query is in css/app.css).
-const sideways = window.matchMedia('(min-width: 600px) and (max-width: 899px) and (max-height: 520px)');
+// Desktop: wide, and tall enough for the rail of seven tabs. (Both queries are in css/app.css too.)
+const desktop = window.matchMedia('(min-width: 900px) and (min-height: 521px)');
+// A phone held sideways (wide and short): the panel stands at the left, the tabs stay at the bottom.
+const sideways = window.matchMedia('(min-width: 600px) and (max-height: 520px)');
 
 const tabTitle = (name) => ({ layers: t('圖層'), regions: t('部位'), groups: t('肌群'), motions: t('關節動作'), massage: t('按摩槍'), quiz: t('測驗'), tools: t('工具'), info: t('說明') })[name];
 const PRIME = new THREE.Color('#ffb703'), ASSIST = new THREE.Color('#36c5c0'), ANTAG = new THREE.Color('#a78bfa'), STAB = new THREE.Color('#5b9dff');

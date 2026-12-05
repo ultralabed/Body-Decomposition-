@@ -786,18 +786,26 @@ try {
   {
     // A phone held sideways (wide and short): the panel stands at the left at full
     // height, and the search box and the selection bar start to the right of it.
-    // (Rising from the bottom, it covered the whole model.)
-    await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(400);
-    await p.evaluate(() => { const b = window.__bd; b.select([b.app.parts.find((x) => x.key === 'sartorius').id]); const t = document.querySelector('[data-tab="layers"]'); if (t.getAttribute('aria-pressed') !== 'true') t.click(); }); await p.waitForTimeout(500);
-    const sw = await p.evaluate(() => {
-      const r = (q) => { const x = document.querySelector(q).getBoundingClientRect(); return { l: Math.round(x.left), t: Math.round(x.top), r: Math.round(x.right), b: Math.round(x.bottom) }; };
-      return { sheet: r('#sheet'), bar: r('#selbar'), search: r('label.search'), tabs: r('#tabs'), inset: window.__bd.app.insets };
-    });
+    // (Rising from the bottom, it covered the whole model.) A large phone is wider
+    // than 900 px sideways: it must not get the desktop rail, whose seven tabs
+    // need 496 px of height.
+    const sideways = async (w, h) => {
+      await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(400);
+      await p.evaluate(() => { const b = window.__bd; b.select([b.app.parts.find((x) => x.key === 'sartorius').id]); const t = document.querySelector('[data-tab="layers"]'); if (t.getAttribute('aria-pressed') !== 'true') t.click(); }); await p.waitForTimeout(500);
+      return p.evaluate(() => {
+        const r = (el) => { const x = el.getBoundingClientRect(); return { l: Math.round(x.left), t: Math.round(x.top), r: Math.round(x.right), b: Math.round(x.bottom) }; };
+        const q = (s) => r(document.querySelector(s));
+        const tabs = [...document.querySelectorAll('#tabs [data-tab]')].map(r);
+        return { sheet: q('#sheet'), bar: q('#selbar'), search: q('label.search'), tabs: q('#tabs'), inset: window.__bd.app.insets, w: innerWidth, h: innerHeight, tabsIn: tabs.filter((x) => x.t >= 0 && x.b <= innerHeight && x.l >= 0 && x.r <= innerWidth).length, tabsN: tabs.length };
+      });
+    };
+    const sw = [await sideways(844, 390), await sideways(932, 430)];
     await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(400);
     await p.evaluate(() => { window.__bd.select([]); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(300);
+    const swOk = (x) => x.sheet.t === 0 && x.sheet.l === 0 && x.sheet.r <= x.w * 0.47 && x.sheet.b === x.tabs.t && x.bar.l >= x.sheet.r && x.search.l >= x.sheet.r && x.inset.left === x.sheet.r && x.inset.bottom === 58 && x.bar.b <= x.tabs.t && x.tabs.b === x.h && x.tabsIn === 7 && x.tabsN === 7;
     check('phone held sideways: the panel stands at the left, the model keeps the right',
-      sw.sheet.t === 0 && sw.sheet.l === 0 && sw.sheet.r <= 844 * 0.47 && sw.sheet.b === sw.tabs.t && sw.bar.l >= sw.sheet.r && sw.search.l >= sw.sheet.r && sw.inset.left === sw.sheet.r && sw.inset.bottom === 58 && sw.bar.b <= sw.tabs.t,
-      `844 x 390: panel x ${sw.sheet.l}..${sw.sheet.r}, y ${sw.sheet.t}..${sw.sheet.b} | selection bar starts at x ${sw.bar.l}, search box at x ${sw.search.l} | camera keeps clear of left ${sw.inset.left} px, bottom ${sw.inset.bottom} px`);
+      sw.every(swOk),
+      sw.map((x) => `${x.w} x ${x.h}: panel x ${x.sheet.l}..${x.sheet.r}, y ${x.sheet.t}..${x.sheet.b} | selection bar from x ${x.bar.l}, search box from x ${x.search.l} | ${x.tabsIn} of ${x.tabsN} tabs on screen | camera keeps clear of left ${x.inset.left} px, bottom ${x.inset.bottom} px`).join(' || '));
   }
   check('search finds exercises, stretches, joint movements and spinal roots',
     rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),
