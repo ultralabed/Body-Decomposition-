@@ -1568,6 +1568,14 @@ function trainHtml(sel) {
   const prime = byRole('prime'), assist = byRole('assist'), stab = byRole('stab');
   const partners = keys.length ? partnersOf(keys[0]) : { syn: [], ant: [] };
   const list = (ks) => ks.map((k) => `<button class="chip" data-act="tree-go" data-key="${esc(k)}">${esc(keyName(k))}</button>`).join('');
+  // The massage zones this muscle lies in, the one that names the selected head first.
+  // A muscle in no zone says so: the list leaves out what is deep, small or badly placed.
+  const own = new Set(sel.map((p) => p.key));
+  const zones = MASSAGE_ZONES.filter((z) => z.keys.some((k) => keys.includes(k)))
+    .sort((a, b) => b.keys.some((k) => own.has(k)) - a.keys.some((k) => own.has(k)));
+  const gun = zones.length
+    ? `<div class="h3">${t('用按摩槍按它（點一下看怎麼按）')}</div><div class="chips">${zones.map((z) => `<button class="chip" data-act="mz-go" data-id="${z.id}">${esc(L(z.name))} · ${t('每邊 {time}', { time: secText(z.sec) })}</button>`).join('')}</div>`
+    : sel.every((p) => p.sys === 'muscle') ? `<div class="h3">${t('用按摩槍按它')}</div><p class="hint">${t('按摩槍的 20 個按摩區沒有列這塊肌肉：太深、太小，或位置不適合用按摩槍的肌肉都沒有列。')}</p>` : '';
   return `<div class="info"><h3>${esc(title.name)}</h3><div class="en">${esc(title.alt)}</div></div>
     <div class="h3">${t('它參與哪些動作（點一下看示範）')}</div>
     ${moveList.length ? `<div class="chips">${moveList.map(({ m, role }) => `<button class="chip ${role}" data-act="info-motion" data-id="${m.id}">▶ ${esc(L(m.name))} · ${role === 'prime' ? t('主要') : t('幫忙')}</button>`).join('')}</div>`
@@ -1580,6 +1588,7 @@ function trainHtml(sel) {
     ${partners.ant.length ? `<div class="h3">${t('做相反動作的對手（拮抗肌）')}</div><div class="chips">${list(partners.ant)}</div>` : ''}
     <div class="h3">${t('怎麼伸展它（點一下看步驟）')}</div>
     ${stretchHtml(stretchesFor(keys))}
+    ${gun}
     <p class="fine">${t('訓練動作是一般性的參考，不是個人化的運動處方。有傷或疼痛時請先給專業人員評估。')}</p>`;
 }
 

@@ -372,6 +372,8 @@ const EN = {
   '✓ 第 {n} 天按完了（再點一下取消）': '✓ Day {n} done (tap again to undo)', '第 {n} 天按完了': 'Day {n} done',
   '打勾的紀錄只存在這台裝置上，每個星期一會重新開始。': 'The ticks are kept on this device only and start again every Monday.',
   '搭配按摩槍（點一下看怎麼按）': 'With a massage gun (tap to see how)',
+  '用按摩槍按它（點一下看怎麼按）': 'Massage gun zones for it (tap to see how)', '用按摩槍按它': 'With a massage gun',
+  '按摩槍的 20 個按摩區沒有列這塊肌肉：太深、太小，或位置不適合用按摩槍的肌肉都沒有列。': 'This muscle is not in the 20 massage gun zones: muscles that are too deep, too small, or in a place where a massage gun should not go are left out.',
   '運動前每區約 30 秒，運動後每區 1 到 2 分鐘。': 'About 30 seconds per zone before the exercise, 1 to 2 minutes per zone after.',
   '開始計時': 'Start timer', '停止計時': 'Stop timer',
   '每邊 {time}。時間到會嗶一聲，提醒你換邊。': '{time} a side. A beep tells you when to change sides.',

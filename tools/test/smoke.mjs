@@ -625,6 +625,33 @@ try {
       && planCopy.startsWith('Massage gun: 5-day plan (on your own)') && (planCopy.match(/\[ \]/g) || []).length === 20 && (planCopy.match(/Keep off: /g) || []).length === 20 && /Day 5　Chest and arms　·　about 11 min/.test(planCopy) && /\?lang=en/.test(planCopy) && !planMissing.length,
       `"${planSelf.title}": ${planSelf.days} days, ${planSelf.rows} zone rows, ${planSelf.boxes} tick boxes, ${planPages} A4 page(s) | calf row: ${planSelf.calf.slice(0, 60)}… | out of reach when alone: ${planSelf.far} | helper: "${planHelper.title}", out-of-reach notes: "${planHelper.far}" | copied text: ${planCopy.length} characters, ${(planCopy.match(/\[ \]/g) || []).length} zones${planMissing.length ? ' | untranslated: ' + planMissing.join(', ') : ''}`);
   }
+  {
+    // A muscle's training view names the massage zones it lies in, the zone of the
+    // selected head first; a tap opens that zone. A muscle in no zone says so; a
+    // structure that is not a muscle says nothing.
+    const zonesOf = async (key) => {
+      await p.evaluate(() => document.querySelector('[data-act="showall"]').click()); await p.waitForTimeout(250);
+      await p.fill('#q', key); await p.waitForTimeout(350);
+      await p.evaluate((k) => [...document.querySelectorAll('#results .res')].find((x) => x.dataset.key === k)?.click(), key); await p.waitForTimeout(500);
+      await p.evaluate(() => document.querySelector('#selbar [data-act="train"]')?.click()); await p.waitForTimeout(400);
+      return p.evaluate(() => ({ ids: [...document.querySelectorAll('#sheet-body [data-act="mz-go"]')].map((x) => x.dataset.id).join(','), text: document.querySelector('#sheet-body [data-act="mz-go"]')?.textContent || '',
+        hint: [...document.querySelectorAll('#sheet-body .hint')].some((x) => /not in the 20 massage gun zones/.test(x.textContent)), title: document.querySelector('#sheet-body .info h3')?.textContent || '' }));
+    };
+    const zGastro = await zonesOf('medial head of gastrocnemius'), zDelt = await zonesOf('spinal part of deltoid'), zScal = await zonesOf('scalenus anterior'), zItb = await zonesOf('iliotibial tract'), zSol = await zonesOf('soleus');
+    await p.evaluate(() => document.querySelector('#sheet-body [data-act="mz-go"]')?.click()); await p.waitForTimeout(1000);
+    const zOpened = await p.evaluate(() => ({ tab: document.querySelector('[data-tab="massage"]').getAttribute('aria-pressed'), open: document.querySelector('#sheet-body .zone.open > [data-act="mz"]')?.dataset.id || '', lit: __bd.selectedParts().some((x) => x.key === 'lateral head of gastrocnemius') }));
+    const zNamed = await p.evaluate(async () => {
+      const cat = await import('./js/catalog.js'); const zk = new Set(cat.MASSAGE_ZONES.flatMap((z) => z.keys));
+      const muscles = [...__bd.app.byKey.entries()].filter(([, ps]) => ps[0].sys === 'muscle').map(([k]) => k);
+      return muscles.filter((k) => zk.has(k)).length + ' of ' + muscles.length;
+    });
+    const zMissing = await p.evaluate('[...(globalThis.__i18nMissing || [])]');
+    await p.evaluate(() => document.querySelector('[data-act="showall"]').click()); await p.waitForTimeout(300);
+    check('a muscle\'s training view names its massage zones',
+      zGastro.ids === 'calf' && /^Calf · 90 seconds a side$/.test(zGastro.text) && !zGastro.hint && zDelt.ids === 'rear-shoulder,delts' && zScal.ids === '' && zScal.hint && /scalen/i.test(zScal.title) && zItb.ids === '' && !zItb.hint && zSol.ids === 'calf'
+      && zOpened.tab === 'true' && zOpened.open === 'calf' && zOpened.lit && !zMissing.length,
+      `gastrocnemius (medial head) → ${zGastro.ids} ("${zGastro.text}") | rear deltoid → ${zDelt.ids} | anterior scalene → "${zScal.ids}", says it is in no zone: ${zScal.hint} | iliotibial tract (not a muscle) → "${zItb.ids}", note: ${zItb.hint} | soleus chip opens zone "${zOpened.open}" (Massage tab: ${zOpened.tab}, both calf muscles lit: ${zOpened.lit}) | muscle parts named by a zone: ${zNamed}${zMissing.length ? ' | untranslated: ' + zMissing.join(', ') : ''}`);
+  }
   check('search finds exercises, stretches, joint movements and spinal roots',
     rowSquat === 'ex:Squat' && rowPush === 'ex:Push-up' && rowAbd === 'mo:Shoulder abduction' && rowC5 === 'root:C5' && /^st:Piriformis/.test(rowPiri) && piriCard === 'piriformis' && moOn.exit && /dorsiflexion/i.test(moOn.h),
     `${rowSquat}; ${rowPush}; ${rowAbd}; ${rowC5}; ${rowPiri} → card ${piriCard}; movement "${moOn.h}" on: ${moOn.exit}`);
