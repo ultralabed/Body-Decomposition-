@@ -52,7 +52,7 @@ async function open(device, lang) {
   page.shot = async (name) => { if (wantShots) { fs.mkdirSync(shotsDir, { recursive: true }); await page.screenshot({ path: path.join(shotsDir, name + '.png') }); } };
   return page;
 }
-const pick = async (page, q) => { await page.fill('#q', q); await page.waitForTimeout(250); await page.tapOrClick('#results .res'); await page.waitForTimeout(900); };
+const pick = async (page, q) => { await page.fill('#q', q); await page.waitForTimeout(250); await page.tapOrClick('#results .res[data-key]'); await page.waitForTimeout(900); };
 
 try {
   // ---------- desktop, English: engine-level checks
@@ -371,6 +371,14 @@ try {
   await p.click('#results .res[data-lm]').catch(() => {}); await p.waitForTimeout(1200);
   const lmHit = await p.evaluate(() => ({ dot: [...document.querySelectorAll('.label3d[data-cls="lm"]')].filter((x) => !x.hidden).map((x) => x.textContent).join(','), card: !!document.querySelector('#sheet-body .landmark') }));
   check('search finds a bony landmark and marks it', lmRes.bone === 'hip bone' && /ASIS/.test(lmHit.dot) && lmHit.card, `"${lmRes.name}" on ${lmRes.bone} → dot "${lmHit.dot}", card ${lmHit.card}`);
+  // search finds a muscle group by its everyday name, an everyday bone name, and says what the model lacks
+  const find = async (q) => { await p.fill('#q', q); await p.waitForTimeout(350); return p.evaluate(() => { const r = document.querySelector('#results .res'); return { group: !!r?.dataset.mg, name: r?.querySelector('b')?.textContent || '', empty: document.querySelector('#results .res-empty')?.textContent || '' }; }); };
+  const sQuads = await find('quads'), sKnee = await find('kneecap'), sArt = await find('femoral artery'), sCuff = await find('rotator cuff');
+  await p.click('#results .res[data-mg]').catch(() => {}); await p.waitForTimeout(900);
+  const cuffLit = await p.evaluate(() => new Set(window.__bd.selectedParts().map((x) => x.key)).size);
+  check('search finds muscle groups and everyday names', sQuads.group && /Quadriceps/.test(sQuads.name) && sKnee.name === 'Patella' && /limbs/.test(sArt.empty) && sCuff.group && cuffLit === 4,
+    `quads → ${sQuads.name}; kneecap → ${sKnee.name}; femoral artery → "${sArt.empty.slice(0, 40)}…"; rotator cuff lights ${cuffLit}`);
+  await p.click('[data-act="show-all"]').catch(() => {}); await p.waitForTimeout(300);
   // a muscle's card lists the landmarks it attaches to; a chip marks one
   await p.evaluate(() => { const b = window.__bd; b.select([b.app.parts.find((x) => x.key === 'sartorius').id]); });
   await p.evaluate(() => document.querySelector('#selbar [data-act="info"]')?.click());

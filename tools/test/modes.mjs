@@ -57,7 +57,7 @@ const click = async (sel, nth = 0) => { const ok = await page.evaluate(([s, n]) 
 // Open a panel (pressing the tab of the panel that is already open would close it).
 const tab = async (name) => { const ok = await page.evaluate((n) => { const b = document.querySelector(`[data-tab="${n}"]`); if (!b) return false; if (b.getAttribute('aria-pressed') !== 'true' || document.querySelector('#sheet').hidden) b.click(); return true; }, name); await wait(); return ok; };
 const card = async (q) => (await search(q)) && (await click('#selbar [data-act="info"]')); // open the card on its facts (a phone does not open it by itself)
-const search = async (q) => { await page.fill('#q', q); await wait(350); const ok = await click('#results .res'); await wait(500); return ok; };
+const search = async (q) => { await page.fill('#q', q); await wait(350); const ok = await click('#results .res[data-key]'); await wait(500); return ok; };
 const quiz = (kind) => async () => (await tab('quiz')) && (await click(`[data-act="quiz-set"][data-k="kind"][data-v="${kind}"]`)) && (await click('[data-act="quiz-start"]'));
 
 const MODES = {

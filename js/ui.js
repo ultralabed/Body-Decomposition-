@@ -342,7 +342,44 @@ const SEARCH_ALIASES = {
   'posterior longitudinal ligament': ['pll'],
   'anterior interosseous nerve': ['ain'],
   'posterior interosseous nerve': ['pin'],
+  // Everyday names.
+  patella: ['kneecap', 'knee cap', '膝蓋', '膝蓋骨'],
+  clavicle: ['collarbone', 'collar bone'],
+  scapula: ['shoulder blade'],
+  calcaneus: ['heel', 'heel bone', '腳跟', '腳後跟'],
+  tibia: ['shin', 'shin bone', 'shinbone'],
+  femur: ['thigh bone', 'thighbone', '大腿骨'],
+  mandible: ['jaw bone', 'jawbone', 'lower jaw', '下巴'],
+  'body of sternum': ['breastbone', 'breast bone'],
+  'latissimus dorsi': ['lats', 'lat'],
+  'ulnar nerve': ['funny bone'],
+  'articular disc of temporomandibular joint': ['tmj'],
+  'lateral temporomandibular ligament': ['tmj'],
 };
+// Everyday names for the muscle groups of the Groups tab (keyed by the group's
+// English name), so "quads", "calf" or 「腹肌」 find the whole group.
+const GROUP_ALIASES = {
+  'Rotator cuff': ['肩袖', '旋轉袖'],
+  Deltoid: ['delts', 'delt'],
+  Trapezius: ['traps'],
+  'Pectoralis major': ['pecs', 'pec', 'chest', '胸肌'],
+  'Abdominal wall': ['abs', 'abdominals', '腹肌'],
+  Gluteals: ['glutes', 'glute', '屁股', '臀部'],
+  Iliopsoas: ['hip flexors', 'hip flexor', '髖屈肌'],
+  'Quadriceps femoris': ['quads', 'quad'],
+  Hamstrings: ['hams', '大腿後側'],
+  'Hip adductors': ['adductors', 'groin', '鼠蹊'],
+  'Triceps surae': ['calf', 'calves', 'calf muscles', '小腿肚', '小腿肌'],
+  'Fibularis (peroneal) group': ['peroneals', 'peroneal'],
+  'Muscles of mastication': ['chewing muscles', 'jaw muscles'],
+};
+// What people look for that this model does not have: said plainly instead of
+// only "nothing found".
+const NOT_IN_MODEL = [
+  [/arter|\bveins?\b|動脈|靜脈/, '這個模型只有軀幹的大血管，沒有四肢的血管。'],
+  [/patellar (lig|tend)|髕韌帶|髕腱/, '這個模型沒有髕韌帶（髕腱）。'],
+  [/burs|滑囊|lymph|淋巴|tongue|舌頭|vagus|迷走|phrenic|膈神經|thoracolumbar|胸腰筋膜|coccyx|tailbone|尾椎|尾骨/, '這個模型沒有這個構造。'],
+];
 // Lower case, one kind of dash, and "disc" spelt the way the data spells it.
 const searchNorm = (s) => s.toLowerCase().replace(/[‐-―−/]/g, '-').replace(/\s*-\s*/g, '-').replace(/\bdiscs?\b/g, 'disk');
 function buildSearchIndex() {
@@ -370,6 +407,7 @@ function recentRow(entry) {
   return `<button class="res" data-${m[1]}="${esc(m[2])}"><i class="dot" style="background:${m[1] === 'ex' ? 'var(--warn)' : '#36c5c0'}"></i><span><b>${esc(L(def.name))}</b><small>${esc(def.name[other])}</small></span><span class="tag">${m[1] === 'ex' ? t('訓練動作') : t('伸展')}</span></button>`;
 }
 
+const mgRow = (e) => `<button class="res" data-mg="${e.c}:${e.i}"><i class="dot dot-group"></i><span><b>${esc(L(e.it.name))}</b><small>${esc(e.it.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('群組')}</span></button>`;
 const lmRow = (e) => `<button class="res" data-lm="${esc(e.bone)}" data-i="${e.i}"><i class="dot" style="background:#ffd60a"></i><span><b>${esc(L([e.x.zh, e.x.en]))}</b><small>${esc(keyName(e.bone))}</small></span><span class="tag">${t('骨頭標記')}</span></button>`;
 function setupSearch() {
   const input = $('#q'), results = $('#results'), clear = $('#q-clear');
@@ -408,11 +446,22 @@ function setupSearch() {
       else if (q.length >= 3 && q.split(/\s+/).every((w) => en.includes(w))) s = 4;
       if (s >= 0) scored.push([s + 0.25, { lm: true, bone, i, x, en }]);
     });
+    // Muscle groups of the Groups tab ("rotator cuff", "quads", 「股四頭」): a
+    // row lights up the whole group.
+    MUSCLE_GROUPS.forEach((cat, c) => cat.items.forEach((it, i) => {
+      const zh = searchNorm(it.name[0]), en = searchNorm(it.name[1]), alias = GROUP_ALIASES[it.name[1]] || [];
+      let s = -1;
+      if (zh === q || en === q || alias.includes(q)) s = 0;
+      else if (zh.startsWith(q) || (q.length >= 3 && (en.startsWith(q) || alias.some((a) => a.startsWith(q))))) s = 1;
+      else if (zh.includes(q) || (q.length >= 3 && en.includes(q))) s = 2;
+      if (s >= 0) scored.push([s + 0.1, { mg: true, c, i, it, en }]);
+    }));
     scored.sort((a, b) => a[0] - b[0] || a[1].en.length - b[1].en.length);
     results.hidden = false;
+    const absent = scored.length ? null : NOT_IN_MODEL.find(([re]) => re.test(q));
     results.innerHTML = scored.length
-      ? scored.slice(0, 40).map(([, e]) => (e.lm ? lmRow(e) : resRow(e))).join('')
-      : `<div class="res-empty">${t('找不到，換個字試試（例如「二頭」或 biceps）')}</div>`;
+      ? scored.slice(0, 40).map(([, e]) => (e.lm ? lmRow(e) : e.mg ? mgRow(e) : resRow(e))).join('')
+      : `<div class="res-empty">${absent ? `<b>${t(absent[1])}</b><br>` : ''}${t('找不到，換個字試試（例如「二頭」或 biceps）')}</div>`;
   };
   input.addEventListener('input', run);
   input.addEventListener('focus', () => { loadLandmarks(); run(); });
@@ -427,6 +476,12 @@ function setupSearch() {
     if (b.dataset.lm) {
       results.hidden = true; input.value = ''; clear.hidden = true; input.blur();
       actions['landmark-goto']({ dataset: { key: b.dataset.lm, i: b.dataset.i } });
+      return;
+    }
+    if (b.dataset.mg) {
+      results.hidden = true; input.value = ''; clear.hidden = true; input.blur();
+      const [c, i] = b.dataset.mg.split(':');
+      actions.mgroup({ dataset: { c, i } });
       return;
     }
     if (b.dataset.ex || b.dataset.st) {
