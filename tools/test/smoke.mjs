@@ -834,13 +834,17 @@ try {
     const rNow = () => p.evaluate(() => { const b = document.querySelector('#sheet-body'), run = b.querySelector('[data-act="mpick-run"]'); return {
       btn: run ? `${run.textContent.trim()}:${run.getAttribute('aria-pressed')}` : '', hints: [...b.querySelectorAll('[data-act="mpick-run"] ~ p.hint')].map((x) => x.textContent.trim()).join(' / '),
       open: b.querySelector('.zone.open > [data-act="mz"]')?.dataset.id || '', text: document.querySelector('#zone-timer')?.textContent || '', skip: !!b.querySelector('[data-act="mz-skip"]'),
-      toast: document.querySelector('#toast').hidden ? '' : document.querySelector('#toast').textContent, top: Math.round(b.scrollTop), stored: localStorage.getItem('bd.massDone') || '' }; });
+      toast: document.querySelector('#toast').hidden ? '' : document.querySelector('#toast').textContent, top: Math.round(b.scrollTop), stored: localStorage.getItem('bd.massDone') || '',
+      lit: new Set(__bd.selectedParts().map((x) => x.key)).size, list: [...b.querySelectorAll('.day-st [data-act="stretch"] b')].map((x) => x.textContent.trim()).join(' | ') }; });
     await tapR('[data-act="mwho"][data-v="self"]'); await tapR('[data-act="mzview"][data-v="sore"]');
     const pr0 = await rNow();
     await tapR('[data-act="mpick"][data-id="wrist"]', 700); const pr1 = await rNow();
     await tapR('[data-act="mpick-run"]', 600); const pr2 = await rNow();
     await tapR('[data-act="mz-skip"]', 600); const pr3 = await rNow();
     await tapR('[data-act="mz-skip"]', 600); await tapR('[data-act="mz-skip"]', 600); const pr4 = await rNow();
+    // after the run: every zone of the place lit again, and the stretches of its zones listed (not while a zone is open)
+    await tapR('[data-act="mz"][data-id="palm"]', 700); const pr4z = await rNow();
+    await tapR('[data-act="mz"][data-id="palm"]', 400); const pr4c = await rNow();
     await tapR('[data-act="mpick"][data-id="neck"]', 700); const pr5 = await rNow();
     await tapR('[data-act="mwho"][data-v="partner"]'); const pr6 = await rNow();
     // choosing another sore place ends a run
@@ -855,9 +859,10 @@ try {
       && pr2.btn === 'Stop the timer for these 3 zones:true' && pr2.open === 'forearm-flex' && /^Get into position: starts in (10|9) s \(zone 1 of 3\)$/.test(pr2.text) && pr2.skip
       && pr3.open === 'forearm-ext' && /\(zone 2 of 3\)$/.test(pr3.text) && /^Next zone: /.test(pr3.toast)
       && pr4.btn === '▶ Time these 3 zones one after another:false' && pr4.hints === '✓ All 3 zones done.' && pr4.open === '' && pr4.toast === 'Wrist and hand: all 3 zones done.' && pr4.top === 0 && pr4.stored === ''
+      && pr1.lit > 10 && pr1.list === '' && pr3.lit < pr1.lit && pr4.lit === pr1.lit && pr4.list === 'Wrist flexor stretch | Wrist extensor stretch' && pr4z.list === '' && pr4z.hints === '✓ All 3 zones done.' && pr4c.list === pr4.list
       && pr5.btn === '▶ Time these 3 zones one after another:false' && pr5.hints === 'On your own, zones out of your reach are skipped.' && pr6.btn === '▶ Time these 4 zones one after another:false' && pr6.hints === ''
       && pr7.btn === 'Stop the timer for these 4 zones:true' && pr7.open === 'upper-trap' && pr8.btn === '▶ Time these 3 zones one after another:false' && pr8.open === '' && pr8.text === '' && !prMissing.length,
-      `no place chosen: "${pr0.btn}" | wrist: "${pr1.btn}" | started: "${pr2.btn}", zone ${pr2.open}, "${pr2.text}" | skipped: zone ${pr3.open}, "${pr3.text}" | ended: notice "${pr4.toast}", line "${pr4.hints}", zone open "${pr4.open}", scrolled to ${pr4.top}, ticks stored "${pr4.stored}" | neck on your own: "${pr5.btn}" (${pr5.hints}) | with a helper: "${pr6.btn}" | run started (${pr7.open}), another place chosen: "${pr8.btn}", zone open "${pr8.open}"${prMissing.length ? ' | untranslated: ' + prMissing.join(', ') : ''}`);
+      `no place chosen: "${pr0.btn}" | wrist: "${pr1.btn}" | started: "${pr2.btn}", zone ${pr2.open}, "${pr2.text}" | skipped: zone ${pr3.open}, "${pr3.text}" | ended: notice "${pr4.toast}", line "${pr4.hints}", zone open "${pr4.open}", scrolled to ${pr4.top}, ticks stored "${pr4.stored}", ${pr4.lit} structures lit (${pr1.lit} when chosen, ${pr3.lit} during a zone), stretches: ${pr4.list} (with a zone open: "${pr4z.list}") | neck on your own: "${pr5.btn}" (${pr5.hints}) | with a helper: "${pr6.btn}" | run started (${pr7.open}), another place chosen: "${pr8.btn}", zone open "${pr8.open}"${prMissing.length ? ' | untranslated: ' + prMissing.join(', ') : ''}`);
   }
   {
     // On a phone the panel is short: when a day's run opens a zone, the timer row starts

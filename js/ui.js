@@ -2028,9 +2028,10 @@ function startZoneTimer(id, run = null) {
         // the day's stretches listed under it (on a phone the open zone hid the tick).
         const plan = run?.day != null && tab === 'massage' && massView === 'plan';
         if (plan) { openZone = null; planStretch = run.day; openStretch = null; }
-        // The run of a sore place is over: back to the top, where its zones are listed.
+        // The run of a sore place is over: back to the top, where its zones are listed, all of
+        // them lit again as when the place was chosen, with the stretches for the zones just treated.
         const sore = run?.pick && tab === 'massage' && massView === 'sore' && massPick === run.pick;
-        if (sore) { openZone = null; pickDone = { id: run.pick, n: run.zones.length }; }
+        if (sore) { openZone = null; openStretch = null; pickDone = { id: run.pick, n: run.zones.length, zones: run.zones }; lightPick(run.pick); }
         render();
         if (plan) sheetBody.querySelector(`[data-act="mdone"][data-i="${run.day}"]`)?.scrollIntoView({ block: 'center' });
         if (sore) sheetBody.scrollTop = 0;
@@ -2173,6 +2174,17 @@ function massageHowHtml() {
     <div class="h3">${t('有這些情況，先問醫師再用')}</div>
     <ul class="steps">${li(H.ask)}</ul>`;
 }
+// A sore place or an activity: every zone lit, seen from the side of the one to
+// start with. Where that zone names a direction of its own (the sole, from below),
+// from halfway to it: the first zone shows and the others stay in sight.
+function lightPick(id) {
+  const zones = pickById(id).zones, all = zoneParts(zones), own = MASSAGE_VIEWS[zones[0]];
+  spotlight(all);
+  const dir = outwardDir(zoneParts([zones[0]]));
+  if (own) dir.add(new THREE.Vector3(...own).normalize()).normalize();
+  // On a phone the search box and the selection bar cover the top and the bottom of the picture: leave more room.
+  core.focusParts(all, dir, { pad: desktop.matches ? 1.35 : 1.7 });
+}
 // During a day's run nobody reaches the stretches listed in each zone, and afterwards
 // they are folded away in the zone cards. A ticked day lists them once, under its tick.
 // Not while a zone is open: its card shows its own stretches, and a stretch card must
@@ -2197,8 +2209,11 @@ function massageHtml() {
     // The listed zones can be timed one after another, like a day of the plan (no tick at the end).
     const run = p ? runZones(p) : [], running = !!p && dayRun?.pick === p.id && !!zoneTimer;
     const runBtn = run.length < 2 ? '' : `<button class="btn wide${running ? '' : ' primary'}" style="margin-bottom:8px" data-act="mpick-run" aria-pressed="${running}">${running ? t('停止這 {n} 區的計時', { n: run.length }) : t('▶ 這 {n} 區一區接一區自動計時', { n: run.length })}</button>` +
-      (pickDone?.id === p.id && !running ? `<p class="hint" style="margin-top:-2px">${t('✓ {n} 區都按完了。', { n: pickDone.n })}</p>` : '') +
-      (run.length < p.zones.length ? `<p class="hint" style="margin-top:-2px">${t('自己按的時候會跳過按不到的區。')}</p>` : '');
+      (run.length < p.zones.length ? `<p class="hint" style="margin-top:-2px">${t('自己按的時候會跳過按不到的區。')}</p>` : '') +
+      // after a run: a line that says so and the stretches of the zones just treated
+      // (not while a zone is open: its card shows its own, and no stretch card may be there twice)
+      (pickDone?.id === p.id && !running ? `<p class="hint" style="margin-top:-2px">${t('✓ {n} 區都按完了。', { n: pickDone.n })}</p>` +
+        (openZone ? '' : `<div class="h3" style="margin-top:6px">${t('按完接著伸展')}</div><div class="day-st" style="margin-bottom:12px">${stretchHtml(dayStretches(pickDone))}</div>`) : '');
     const result = !p ? '' : `<div class="kid" data-lead="${esc(L(p.name))}${t('：')}">${esc(p.tip ? L(p.tip) : t('運動後每一區按 1 到 2 分鐘；運動前想用的話，每一區 30 秒就好。'))}</div>
       ${runBtn}
       ${p.zones.map((id, i) => zoneCard(zoneById(id), { first: i === 0 })).join('')}
@@ -2503,17 +2518,7 @@ const actions = {
   },
   mpick: (el) => {
     massPick = massPick === el.dataset.id ? null : el.dataset.id; openZone = null; pickDone = null;
-    if (massPick) {
-      // Every zone lit, seen from the side of the one to start with. Where that
-      // zone names a direction of its own (the sole, from below), from halfway
-      // to it: the first zone shows and the others stay in sight.
-      const zones = pickById(massPick).zones, all = zoneParts(zones), own = MASSAGE_VIEWS[zones[0]];
-      spotlight(all);
-      const dir = outwardDir(zoneParts([zones[0]]));
-      if (own) dir.add(new THREE.Vector3(...own).normalize()).normalize();
-      // On a phone the search box and the selection bar cover the top and the bottom of the picture: leave more room.
-      core.focusParts(all, dir, { pad: desktop.matches ? 1.35 : 1.7 });
-    }
+    if (massPick) lightPick(massPick);
     render(); sheetBody.scrollTop = 0;
   },
   mdone: (el) => {
