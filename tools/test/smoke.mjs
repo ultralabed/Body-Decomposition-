@@ -803,6 +803,8 @@ try {
     await p.evaluate(() => document.querySelector('#sheet-close')?.click()); await p.waitForTimeout(200);
     await p.focus('#selbar [data-act="multi"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(250);
     const kb1 = { at: await act(), on: await p.evaluate(() => document.querySelector('#selbar [data-act="multi"]')?.getAttribute('aria-pressed')) };
+    // the names a screen reader gets for the bar and for the 3D picture (where the focus goes when the bar is gone)
+    const kbNames = await p.evaluate(() => { const b = document.querySelector('#selbar'), c = document.querySelector('#gl'); return `${b.getAttribute('role')}: ${b.getAttribute('aria-label')} | ${c.getAttribute('role')}: ${c.getAttribute('aria-label')}`; });
     await p.keyboard.press('Enter'); await p.waitForTimeout(250);
     await p.focus('#selbar [data-act="hide"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
     const kb2 = { at: await act(), bar: await p.evaluate(() => document.querySelector('#selbar').hidden) };
@@ -813,6 +815,7 @@ try {
     await p.evaluate(() => { document.querySelector('#mode-exit')?.click(); const b = document.querySelector('[data-tab="tools"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(400);
     await p.focus('#sheet-body [data-act="about"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
     const kb4 = await act();
+    const kbWin = await p.evaluate(() => { const d = document.querySelector('.modal [role="dialog"]'); return document.getElementById(d?.getAttribute('aria-labelledby') || '')?.textContent || ''; }); // the window's name for a screen reader
     for (let i = 0; i < 4; i++) await p.keyboard.press('Tab');
     const kb5 = await act();
     await p.keyboard.press('h'); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
@@ -833,8 +836,8 @@ try {
     await p.evaluate((k) => { document.querySelector('#mode-exit')?.click(); localStorage.clear(); for (const [a, b] of JSON.parse(k)) localStorage.setItem(a, b); }, kept); await p.waitForTimeout(400);
     await p.evaluate(() => { document.activeElement?.blur?.(); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(300);
     check('keyboard: the focus stays put (search row, selection bar, a changed panel, a window opened and closed, a quiz answer)',
-      kbQ1 === 'quiz-next' && kbQ2.at === 'sheet-body' && kbQ2.asked > 1 && kbQsaid.shown && kbQsaid.live === kbQsaid.shown && kbQname === 'region: Quiz' && /^Question 1 of \d+\. What is the yellow structure\? \S/.test(kbQask) && kbS1 === kbS1want && kbS2 === 'sheet-body' && kb1.at === 'multi' && kb1.on === 'true' && kb2.at === 'gl' && kb2.bar && kb3.at === 'sheet-body' && kb4 === 'window' && kb5 === 'window' && kb6.at === 'about' && !kb6.open && kb6.panel,
-      `search "femur" opened with the keyboard: focus on ${kbS1} (wanted ${kbS1want}) | search "squat": focus on ${kbS2} | Multi + Enter: focus on ${kb1.at} (pressed=${kb1.on}) | Hide + Enter: bar gone ${kb2.bar}, focus on ${kb2.at} | an exercise card + Enter: focus on ${kb3.at} | About + Enter: ${kb4}; after 4 Tabs: ${kb5} | H then Escape: window open ${kb6.open}, focus on ${kb6.at}, panel still open ${kb6.panel} | quiz: Start, spoken "${kbQask}"; a choice + Enter: focus on ${kbQ1}, spoken "${kbQsaid.live}" (shown "${kbQsaid.shown}"); Enter again: the focus is on "${kbQname}", focus on ${kbQ2.at}, next question with ${kbQ2.asked} choices`);
+      kbQ1 === 'quiz-next' && kbQ2.at === 'sheet-body' && kbQ2.asked > 1 && kbQsaid.shown && kbQsaid.live === kbQsaid.shown && kbQname === 'region: Quiz' && /^Question 1 of \d+\. What is the yellow structure\? \S/.test(kbQask) && kbS1 === kbS1want && kbS2 === 'sheet-body' && kb1.at === 'multi' && kb1.on === 'true' && kbNames === 'group: Selected structure | img: 3D model of the human body' && kb2.at === 'gl' && kb2.bar && kb3.at === 'sheet-body' && kb4 === 'window' && kbWin === 'About' && kb5 === 'window' && kb6.at === 'about' && !kb6.open && kb6.panel,
+      `search "femur" opened with the keyboard: focus on ${kbS1} (wanted ${kbS1want}) | search "squat": focus on ${kbS2} | Multi + Enter: focus on ${kb1.at} (pressed=${kb1.on}); names "${kbNames}" | Hide + Enter: bar gone ${kb2.bar}, focus on ${kb2.at} | an exercise card + Enter: focus on ${kb3.at} | About + Enter: ${kb4} named "${kbWin}"; after 4 Tabs: ${kb5} | H then Escape: window open ${kb6.open}, focus on ${kb6.at}, panel still open ${kb6.panel} | quiz: Start, spoken "${kbQask}"; a choice + Enter: focus on ${kbQ1}, spoken "${kbQsaid.live}" (shown "${kbQsaid.shown}"); Enter again: the focus is on "${kbQname}", focus on ${kbQ2.at}, next question with ${kbQ2.asked} choices`);
   }
   {
     // A zone the automatic view cannot show names its own camera direction: the sole

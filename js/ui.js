@@ -2245,6 +2245,9 @@ function modal(html) {
   const el = document.createElement('div');
   el.className = 'modal';
   el.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true">${html}</div>`;
+  // A screen reader names the window by its heading ("About", "Snapshot"...).
+  const head = el.querySelector('h2');
+  if (head) { head.id = 'modal-title'; el.firstElementChild.setAttribute('aria-labelledby', 'modal-title'); }
   // Closing gives the keyboard focus back to the button that opened the window
   // (or, if the panel was drawn again meanwhile, to the same button in the new drawing).
   const opener = document.activeElement, key = sheetBody.contains(opener) ? focusKey(opener) : '';

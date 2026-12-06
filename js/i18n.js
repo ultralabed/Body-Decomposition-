@@ -289,7 +289,7 @@ const EN = {
   '黃色的肌肉主要負責哪一個動作？': 'Which movement is the yellow muscle a prime mover for?',
   '（也可以是：{list}）': '(also correct: {list})',
   // screen reader
-  '已選：{name}': 'Selected: {name}', '。': '. ', '沒有選取任何構造': 'Nothing selected',
+  '已選：{name}': 'Selected: {name}', '選取的構造': 'Selected structure', '。': '. ', '沒有選取任何構造': 'Nothing selected',
   // home-exercise sheet
   '居家運動單': 'Home exercise sheet', '加入居家運動單': 'Add to home exercise sheet', '已在居家運動單（點一下移除）': 'On the home sheet (tap to remove)',
   '已加入居家運動單（在「工具」裡）': 'Added to the home exercise sheet (in Tools)', '已從居家運動單移除': 'Removed from the home exercise sheet',
