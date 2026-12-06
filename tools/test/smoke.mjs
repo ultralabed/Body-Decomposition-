@@ -784,6 +784,35 @@ try {
       `Start timer + Enter: focus on "${fk1.text}" (${fk1.act}, panel drawn again: ${fk1.redrawn}) | Pause + Enter: "${fk2.text}" (${fk2.act}) | Resume + Enter: "${fk3.text}" (${fk3.act}) | Stop + Enter: "${fk4.text}" (${fk4.act}) | view button + Enter: ${fk5.act}, in the panel: ${fk5.inPanel}`);
   }
   {
+    // Keyboard, the rest of it: the focus never falls back to the page.
+    // Selection bar: a toggle keeps it; when the bar goes away (Hide) it goes to the 3D picture.
+    // A pressed card that is gone (the panel shows the exercise now): it stays in the panel.
+    // A window: Tab stays inside, Escape closes it and the button that opened it has the focus again.
+    const act = () => p.evaluate(() => { const a = document.activeElement; return a === document.body ? 'BODY' : a.closest('.modal') ? 'window' : a.dataset?.act || a.id || a.tagName; });
+    await p.fill('#q', 'biceps brachii'); await p.waitForTimeout(450); await p.evaluate(() => document.querySelector('#results .res').click()); await p.waitForTimeout(900);
+    await p.evaluate(() => document.querySelector('#sheet-close')?.click()); await p.waitForTimeout(200);
+    await p.focus('#selbar [data-act="multi"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(250);
+    const kb1 = { at: await act(), on: await p.evaluate(() => document.querySelector('#selbar [data-act="multi"]')?.getAttribute('aria-pressed')) };
+    await p.keyboard.press('Enter'); await p.waitForTimeout(250);
+    await p.focus('#selbar [data-act="hide"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+    const kb2 = { at: await act(), bar: await p.evaluate(() => document.querySelector('#selbar').hidden) };
+    await p.evaluate(() => { document.querySelector('[data-act="showall"]').click(); const b = document.querySelector('[data-tab="motions"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(300);
+    await p.evaluate(() => document.querySelector('#sheet-body [data-act="mview"][data-v="exercise"]')?.click()); await p.waitForTimeout(300);
+    await p.focus('#sheet-body [data-act="exercise"][data-id="squat"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(500);
+    const kb3 = { at: await act(), title: await p.evaluate(() => document.querySelector('#sheet-body h3, #sheet-body .h3, #sheet-body b')?.textContent || '') };
+    await p.evaluate(() => { document.querySelector('[data-act="mode-exit"]')?.click(); const b = document.querySelector('[data-tab="tools"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(400);
+    await p.focus('#sheet-body [data-act="about"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+    const kb4 = await act();
+    for (let i = 0; i < 4; i++) await p.keyboard.press('Tab');
+    const kb5 = await act();
+    await p.keyboard.press('h'); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+    const kb6 = { at: await act(), open: await p.evaluate(() => !!document.querySelector('.modal')), panel: await p.evaluate(() => !document.querySelector('#sheet').hidden) };
+    await p.evaluate(() => { document.activeElement?.blur?.(); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(300);
+    check('keyboard: the focus stays put (selection bar, a changed panel, a window opened and closed)',
+      kb1.at === 'multi' && kb1.on === 'true' && kb2.at === 'gl' && kb2.bar && kb3.at === 'sheet-body' && kb4 === 'window' && kb5 === 'window' && kb6.at === 'about' && !kb6.open && kb6.panel,
+      `Multi + Enter: focus on ${kb1.at} (pressed=${kb1.on}) | Hide + Enter: bar gone ${kb2.bar}, focus on ${kb2.at} | an exercise card + Enter: focus on ${kb3.at} | About + Enter: ${kb4}; after 4 Tabs: ${kb5} | H then Escape: window open ${kb6.open}, focus on ${kb6.at}, panel still open ${kb6.panel}`);
+  }
+  {
     // A zone the automatic view cannot show names its own camera direction: the sole
     // is looked at from below, the lower back from behind, the outer hip from the
     // side. A zone without one (the calf) keeps the automatic view.

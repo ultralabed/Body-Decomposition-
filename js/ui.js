@@ -23,6 +23,10 @@ const root = document.documentElement;
 const sheet = $('#sheet'), sheetBody = $('#sheet-body'), sheetTitle = $('#sheet-title');
 const modeExitBtn = $('#mode-exit'), modeBar = $('#modebar'), fxBar = $('#fxbar');
 const selbar = $('#selbar'), tabs = $('#tabs'), peelEl = $('#peel'), toastEl = $('#toast'), langBtn = $('#lang-btn');
+// Where the keyboard focus goes when the control that had it is gone: the panel it
+// was in, or the 3D picture. Neither is a Tab stop; the next Tab goes on from there.
+const glCanvas = $('#gl');
+sheetBody.tabIndex = -1; glCanvas.tabIndex = -1;
 // Desktop: wide, and tall enough for the rail of seven tabs. (Both queries are in css/app.css too.)
 const desktop = window.matchMedia('(min-width: 900px) and (min-height: 521px)');
 // A phone held sideways (wide and short): the panel stands at the left, the tabs stay at the bottom.
@@ -181,7 +185,8 @@ function render() {
   sheetBody.scrollTop = keep;
   if (had) {
     const again = [...sheetBody.querySelectorAll('[data-act]')].find((x) => focusKey(x) === had);
-    again?.focus({ preventScroll: true });
+    // Gone (the panel shows something else now): the focus stays in the panel, at its start.
+    (again || sheetBody).focus({ preventScroll: true });
     try { if (again && caret && caret[0] != null) again.setSelectionRange(caret[0], caret[1]); } catch { /* a slider has no caret */ }
   }
 }
@@ -837,7 +842,10 @@ function setupSearch() {
 function updateSelbar() {
   syncModeExit();
   const parts = core.selectedParts();
-  if (!parts.length || mode === 'quiz') { selbar.hidden = true; return; }
+  // The bar is drawn again on every change: the button that had the keyboard focus gets it
+  // back; when the bar goes away (Hide, Escape) the focus goes to the 3D picture.
+  const had = selbar.contains(document.activeElement) ? document.activeElement.dataset.act : '';
+  if (!parts.length || mode === 'quiz') { selbar.hidden = true; if (had) glCanvas.focus({ preventScroll: true }); return; }
   const s = selectionTitle(parts);
   const btn = (act, ic, label, pressed) => `<button data-act="${act}" title="${label}"${pressed !== undefined ? ` aria-pressed="${pressed}"` : ''}>${icon(ic)}<span>${label}</span></button>`;
   selbar.hidden = false;
@@ -846,6 +854,7 @@ function updateSelbar() {
       ${parts.every(isSoft) ? btn('train', 'motion', t('動作訓練')) : ''}${btn('hide', 'eye-off', t('隱藏'))}${btn('ghost', 'ghost', t('變透明'))}${btn('isolate', 'target', t('只看這個'))}
       ${btn('fade-others', 'contrast', t('其他變淡'))}${btn('focus', 'pin', t('靠近看'))}${btn('multi', 'multi', t('多選'), app.state.multi)}
     </div>`;
+  if (had) (selbar.querySelector(`[data-act="${had}"]`) || selbar.querySelector('button')).focus({ preventScroll: true });
   fitSubtitle();
 }
 // The second-language name beside the title is a bonus: when only a sliver of it
@@ -2205,10 +2214,28 @@ function modal(html) {
   const el = document.createElement('div');
   el.className = 'modal';
   el.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true">${html}</div>`;
+  // Closing gives the keyboard focus back to the button that opened the window
+  // (or, if the panel was drawn again meanwhile, to the same button in the new drawing).
+  const opener = document.activeElement, key = sheetBody.contains(opener) ? focusKey(opener) : '';
+  const close = () => {
+    el.remove();
+    const back = opener?.isConnected ? opener : key ? [...sheetBody.querySelectorAll('[data-act]')].find((x) => focusKey(x) === key) || sheetBody : null;
+    if (back && back !== document.body && !(sheet.hidden && sheet.contains(back))) back.focus({ preventScroll: true });
+  };
+  el.closeWindow = close; // Escape (the page's key handler) closes it
   el.addEventListener('click', (e) => {
     const lb = e.target.closest('[data-act-lang]');
     if (lb) { el.remove(); changeLang(lb.dataset.actLang).then(showHelp); return; }
-    if (e.target === el || e.target.closest('[data-close]')) el.remove();
+    if (e.target === el || e.target.closest('[data-close]')) close();
+  });
+  // Tab goes round inside it and never to the page behind.
+  el.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const stops = [...el.querySelectorAll('button, a[href], input, select, textarea')].filter((x) => !x.disabled && x.offsetParent);
+    if (!stops.length) return;
+    const first = stops[0], last = stops[stops.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
   document.body.appendChild(el);
   el.querySelector('[data-close]')?.focus();
@@ -2570,6 +2597,9 @@ sideways.addEventListener('change', syncLayout);
 window.addEventListener('resize', () => { syncLayout(); fitSubtitle(); });
 
 document.addEventListener('keydown', (e) => {
+  // A window is open: Escape closes it, and the page's own shortcuts stay quiet.
+  const win = $('.modal');
+  if (win) { if (e.key === 'Escape') win.closeWindow(); return; }
   if (e.target.matches('input, textarea')) return;
   const k = e.key.toLowerCase();
   if (k === '/') { e.preventDefault(); $('#q').focus(); }
