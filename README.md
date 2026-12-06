@@ -67,7 +67,16 @@ the model files unless the page comes from a small server like the one above.)
 | Language | Switch between English and Traditional Chinese at any time; add `?lang=en` or `?lang=zh` to the address to force one |
 | More | Names on mouse hover, name labels, snapshots, share links and saved views (both bring back the picture as it was: hidden and faded parts, one side only, "only this region", layer opacity, X-ray, the section plane and the exploded view); pressed during an exercise or a joint movement, Share links to that item; a link opened while the app is already open is applied without a reload, light / dark, auto-rotate, an "Add to home screen" button where the browser supports it (instructions on iPhone), offline use; screen readers hear the name and a one-line summary of what you select |
 
-Keyboard (computer): `/` search (`↓` `↑` walk through the results, `Enter` opens one), `H` hide, `T` fade, `I` isolate, `F` zoom in, `Ctrl+Z` undo, `Esc` clear the selection. The focus never falls back to the top of the page: a pressed button keeps it, a button that is gone leaves it in its panel (or on the 3D picture when the selection bar goes away), a closed window gives it back to the button that opened it, and a search row opened with `Enter` sends it to what opened (the panel, or the name on the selection bar). In a quiz, after an answer the focus is on **Next**, so `Enter` goes on; a screen reader is told each new question with its number, the back of a flash card and the verdict ("Correct!" or the right answer), and a panel that takes the focus is named by its title, as are a window (by its heading), the selection bar and the 3D picture. In a window, `Tab` stays inside and `Esc` closes it.
+Keyboard (computer): `/` search (`↓` `↑` walk through the results, `Enter` opens one), `H` hide, `T` fade, `I` isolate, `F` zoom in, `Ctrl+Z` undo, `Esc` clear the selection.
+
+Without a mouse, the focus never falls back to the top of the page:
+
+- A pressed button keeps the focus. A button that is gone leaves it in its panel, or on the 3D picture when the selection bar goes away.
+- A search row opened with `Enter` sends the focus to what opened: the panel, or the name on the selection bar.
+- A window keeps `Tab` inside, closes with `Esc`, and gives the focus back to the button that opened it.
+- In a quiz, after an answer the focus is on **Next**, so `Enter` goes on. In a day's massage run it stays on **Pause** or **Skip** from zone to zone.
+
+For a screen reader: a quiz speaks each new question with its number, the back of a flash card and the verdict ("Correct!" or the right answer). Panels, windows, the selection bar and the 3D picture have names. None of this has been heard through a real screen reader yet.
 
 ## Folders
 
