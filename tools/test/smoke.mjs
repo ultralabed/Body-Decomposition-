@@ -810,12 +810,28 @@ try {
     const st2 = await seen();
     await p.evaluate(() => { document.querySelector('#sheet-body').scrollTop += 520; }); await p.waitForTimeout(200);
     const st3 = await seen();
+    // Keyboard: going back with Shift+Tab the browser brings a control in at the very top,
+    // where the stuck row lies. The control that takes the focus is scrolled clear of it.
+    await p.evaluate(() => { const all = document.querySelectorAll('#sheet-body .zone.open .zone-body [data-act]'); all[all.length - 1].focus(); });
+    const walked = []; let hid = 0;
+    for (let i = 0; i < 7; i++) {
+      await p.keyboard.press('Shift+Tab'); await p.waitForTimeout(120);
+      const f = await p.evaluate(() => {
+        const a = document.activeElement, row = document.querySelector('.ztimer.on');
+        if (!row || !a?.closest?.('#sheet-body')) return null;
+        const r = row.getBoundingClientRect(), q = a.getBoundingClientRect(), b = document.querySelector('#sheet-body').getBoundingClientRect();
+        return { act: a.dataset.act || a.tagName, inRow: row.contains(a), under: !row.contains(a) && q.bottom > r.top + 1 && q.top < r.bottom - 1, seen: q.top >= b.top - 1 && q.bottom <= b.bottom + 1 };
+      });
+      if (!f) break;
+      walked.push(f.act + (f.under ? ' UNDER THE ROW' : '') + (f.seen ? '' : ' OUT OF SIGHT')); if (f.under || !f.seen) hid++;
+      if (f.inRow) break;
+    }
     await tapS('[data-act="mz-timer"]');
     await p.evaluate(() => { localStorage.removeItem('bd.massDone'); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(300);
     await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(400);
     check("massage gun: on a phone the countdown stays in sight during a day's run",
-      st1.ok && st1.gap === 0 && Math.abs(st1.zoneTop) <= 2 && st2.ok && st2.gap === 0 && st3.ok && st3.zoneTop < -100,
-      `zone opened: ${st1.at}, row ${st1.gap} px above the panel's edge | after Skip: ${st2.at} | scrolled down 520 px (zone top ${st3.zoneTop}): ${st3.at}`);
+      st1.ok && st1.gap === 0 && Math.abs(st1.zoneTop) <= 2 && st2.ok && st2.gap === 0 && st3.ok && st3.zoneTop < -100 && walked.length >= 3 && hid === 0,
+      `zone opened: ${st1.at}, row ${st1.gap} px above the panel's edge | after Skip: ${st2.at} | scrolled down 520 px (zone top ${st3.zoneTop}): ${st3.at} | Shift+Tab back from the zone's last control: ${walked.join(', ')}`);
   }
   {
     // Keyboard: pressing a button in the panel draws the panel again, which replaces

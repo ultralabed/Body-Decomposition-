@@ -29,6 +29,20 @@ const glCanvas = $('#gl');
 sheetBody.tabIndex = -1; glCanvas.tabIndex = -1;
 // With the focus on it, a screen reader names the panel by its title ("Quiz", "Massage"...).
 sheetBody.setAttribute('role', 'region'); sheetBody.setAttribute('aria-labelledby', 'sheet-title');
+// While a massage countdown runs, its row is stuck to the panel's upper or lower edge
+// and can lie over the control the keyboard has just moved to (going back with
+// Shift+Tab, the browser brings a control in at the very top, under the row).
+// Scroll that control clear of the row.
+sheetBody.addEventListener('focusin', (e) => {
+  const row = sheetBody.querySelector('.ztimer.on'), el = e.target;
+  if (!row || el === sheetBody || row.contains(el)) return;
+  const r = row.getBoundingClientRect(), q = el.getBoundingClientRect();
+  if (q.bottom <= r.top || q.top >= r.bottom) return;
+  // Measured from the panel's edge, not from the row: near the end of its zone the row
+  // is pushed part of the way out and comes back as the panel scrolls.
+  const b = sheetBody.getBoundingClientRect(), atTop = r.top - b.top < b.bottom - r.bottom;
+  sheetBody.scrollTop += atTop ? q.top - (b.top + r.height + 8) : q.bottom - (b.bottom - r.height - 8);
+});
 // Desktop: wide, and tall enough for the rail of seven tabs. (Both queries are in css/app.css too.)
 const desktop = window.matchMedia('(min-width: 900px) and (min-height: 521px)');
 // A phone held sideways (wide and short): the panel stands at the left, the tabs stay at the bottom.

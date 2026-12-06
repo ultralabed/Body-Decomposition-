@@ -74,7 +74,7 @@ Without a mouse, the focus never falls back to the top of the page:
 - A pressed button keeps the focus. A button that is gone leaves it in its panel, or on the 3D picture when the selection bar goes away.
 - A search row opened with `Enter` sends the focus to what opened: the panel, or the name on the selection bar.
 - A window keeps `Tab` inside, closes with `Esc`, and gives the focus back to the button that opened it.
-- In a quiz, after an answer the focus is on **Next**, so `Enter` goes on. In a day's massage run it stays on **Pause** or **Skip** from zone to zone.
+- In a quiz, after an answer the focus is on **Next**, so `Enter` goes on. In a day's massage run it stays on **Pause** or **Skip** from zone to zone. While a countdown runs its row is stuck to the panel's edge; a control you reach with `Tab` or `Shift+Tab` is scrolled clear of it.
 
 For a screen reader: a quiz speaks each new question with its number, the back of a flash card and the verdict ("Correct!" or the right answer). Panels, windows, the selection bar and the 3D picture have names. None of this has been heard through a real screen reader yet.
 
