@@ -602,9 +602,10 @@ try {
     await p.evaluate(() => { window.__copied = ''; window.__printed = false; const b = document.querySelector('[data-tab="massage"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(300);
     const tapPlan = async (sel, ms = 300) => { await p.evaluate((q) => document.querySelector('#sheet-body ' + q).click(), sel); await p.waitForTimeout(ms); };
     const readPlan = () => p.evaluate(() => {
-      const box = document.querySelector('#print-sheet'), rows = [...box.querySelectorAll('.ps-plan tbody tr:not(.ps-day)')].map((r) => [...r.cells].map((c) => c.textContent.replace(/\s+/g, ' ').trim()));
+      const box = document.querySelector('#print-sheet'), rows = [...box.querySelectorAll('.ps-plan tbody tr:not(.ps-day):not(.ps-st)')].map((r) => [...r.cells].map((c) => c.textContent.replace(/\s+/g, ' ').trim()));
       return { called: !!window.__printed, title: box.querySelector('h1')?.textContent || '', days: box.querySelectorAll('.ps-plan .ps-day').length, rows: rows.length, boxes: box.querySelectorAll('.ps-box').length,
-        calf: (rows.find((r) => r[0] === 'Calf') || []).join(' | '), far: rows.filter((r) => /ask a helper/.test(r[0])).map((r) => r[0]).join('; '), never: /Never use it here: Bones and joints/.test(box.querySelector('.ps-never')?.textContent || ''), foot: /Positions and paths: http/.test(box.querySelector('.ps-foot')?.textContent || '') };
+        calf: (rows.find((r) => r[0] === 'Calf') || []).join(' | '), far: rows.filter((r) => /ask a helper/.test(r[0])).map((r) => r[0]).join('; '), st: [...box.querySelectorAll('.ps-plan .ps-st')].map((r) => r.textContent.replace(/\s+/g, ' ').trim()),
+        never: /Never use it here: Bones and joints/.test(box.querySelector('.ps-never')?.textContent || ''), foot: /Positions and paths: http/.test(box.querySelector('.ps-foot')?.textContent || '') };
     });
     await tapPlan('[data-act="mwho"][data-v="self"]'); await tapPlan('[data-act="mzview"][data-v="plan"]');
     await tapPlan('[data-act="plan-print"]');
@@ -621,9 +622,11 @@ try {
     check('massage gun: the 5-day plan prints as one table and copies as text',
       planSelf.called && planSelf.title === 'Massage gun: 5-day plan (on your own)' && planSelf.days === 5 && planSelf.rows === 20 && planSelf.boxes === 20 && /^Calf \| 90 seconds \| Ball \| The hollow behind the knee/.test(planSelf.calf)
       && /^Upper back[^;]*ask a helper$/.test(planSelf.far) && planSelf.never && planSelf.foot && planPages >= 1 && planPages <= 2
+      && planSelf.st.length === 5 && /^Stretch afterwards: Plantar \(sole of the foot\) stretch, Calf stretch \(straight knee\), Soleus stretch \(bent knee\), Shin \(tibialis anterior\) stretch$/.test(planSelf.st[0]) && planSelf.st[4].split(', ').length === 7
+      && (planCopy.match(/^ {3}Stretch afterwards: /gm) || []).length === 5 && /\n {3}Stretch afterwards: Standing quadriceps stretch, Kneeling hip flexor stretch, Hamstring stretch, Adductor stretch \(butterfly \/ side lunge\)\n/.test(planCopy)
       && planHelper.called && planHelper.title === 'Massage gun: 5-day plan (with a helper)' && planHelper.far === '' && planHelper.rows === 20
       && planCopy.startsWith('Massage gun: 5-day plan (on your own)') && (planCopy.match(/\[ \]/g) || []).length === 20 && (planCopy.match(/Keep off: /g) || []).length === 20 && /Day 5　Chest and arms　·　about 11 min/.test(planCopy) && /\?lang=en/.test(planCopy) && !planMissing.length,
-      `"${planSelf.title}": ${planSelf.days} days, ${planSelf.rows} zone rows, ${planSelf.boxes} tick boxes, ${planPages} A4 page(s) | calf row: ${planSelf.calf.slice(0, 60)}… | out of reach when alone: ${planSelf.far} | helper: "${planHelper.title}", out-of-reach notes: "${planHelper.far}" | copied text: ${planCopy.length} characters, ${(planCopy.match(/\[ \]/g) || []).length} zones${planMissing.length ? ' | untranslated: ' + planMissing.join(', ') : ''}`);
+      `"${planSelf.title}": ${planSelf.days} days, ${planSelf.rows} zone rows, ${planSelf.boxes} tick boxes, ${planPages} A4 page(s) | calf row: ${planSelf.calf.slice(0, 60)}… | out of reach when alone: ${planSelf.far} | helper: "${planHelper.title}", out-of-reach notes: "${planHelper.far}" | day 1 stretch row: "${planSelf.st[0] || ''}" (${planSelf.st.length} rows) | copied text: ${planCopy.length} characters, ${(planCopy.match(/\[ \]/g) || []).length} zones, ${(planCopy.match(/^ {3}Stretch afterwards: /gm) || []).length} stretch lines${planMissing.length ? ' | untranslated: ' + planMissing.join(', ') : ''}`);
   }
   {
     // A muscle's training view names the massage zones it lies in, the zone of the

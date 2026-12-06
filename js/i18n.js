@@ -347,7 +347,7 @@ const EN = {
   '按完打勾，第幾週：': 'Tick when done, week:', '自己按不到，請人幫忙': 'Out of your own reach: ask a helper',
   '姿勢和路線請看：{url}': 'Positions and paths: {url}', '；': '; ', '，': ', ',
   '帶著走': 'Take it with you', '列印這張計畫': 'Print this plan',
-  '整份計畫印成一張表：每一區按多久、用哪個頭、要避開哪裡，還有四個星期的打勾格。': 'The whole plan as one table: how long for each zone, which head, what to keep off, and tick boxes for four weeks.',
+  '整份計畫印成一張表：每一區按多久、用哪個頭、要避開哪裡、每天按完接著做的伸展，還有四個星期的打勾格。': 'The whole plan as one table: how long for each zone, which head, what to keep off, the stretches to follow each day with, and tick boxes for four weeks.',
   '按摩槍用很快的小敲打讓肌肉放鬆。先看這六步，再到「按哪裡」看每個地方怎麼按。': 'A massage gun relaxes muscle with quick little taps. Read these six steps, then open "Zones" for each part of the body.',
   '別人幫忙按的時候': 'When someone helps you', '自己按的時候': 'When you do it yourself',
   '搭配運動': 'With exercise', '按摩頭怎麼選': 'Which head to use',

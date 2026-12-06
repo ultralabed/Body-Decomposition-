@@ -2120,6 +2120,7 @@ const HEAD_CELL = { ball: '圓球頭@cell', flat: '平頭@cell', soft: '軟頭@c
 function planData() {
   return MASSAGE_DAYS.map((d, i) => ({
     title: `${t('第 {n} 天', { n: i + 1 })}　${L(d.area)}`, minutes: t('約 {n} 分鐘', { n: dayMinutes(d) }),
+    stretches: dayStretches(d).map((x) => L(x.name)),
     zones: d.zones.map((id) => {
       const z = zoneById(id);
       return { name: L(z.name), time: secText(z.sec), head: t(HEAD_CELL[z.head]), avoid: L(z.avoid), far: massWho === 'self' && z.reach === 'no' };
@@ -2134,7 +2135,8 @@ function printPlan() {
     <p class="ps-lead">${PLAN_LEAD.map((x) => t(x)).join(' ')}</p>
     <table class="ps-plan"><thead><tr><th>${t('按摩區')}</th><th>${t('每邊@col')}</th><th>${t('按摩頭@col')}</th><th>${t('避開')}</th></tr></thead>` +
     planData().map((d) => `<tbody><tr class="ps-day"><th colspan="3">${esc(d.title)}　·　${d.minutes}</th><td>${t('按完打勾，第幾週：')}${weeks.map((w) => `<span class="ps-box">${w}</span>`).join('')}</td></tr>` +
-      d.zones.map((z) => `<tr><td>${esc(z.name)}${z.far ? `<small>${t('自己按不到，請人幫忙')}</small>` : ''}</td><td>${z.time}</td><td>${z.head}</td><td>${esc(z.avoid)}</td></tr>`).join('') + '</tbody>').join('') +
+      d.zones.map((z) => `<tr><td>${esc(z.name)}${z.far ? `<small>${t('自己按不到，請人幫忙')}</small>` : ''}</td><td>${z.time}</td><td>${z.head}</td><td>${esc(z.avoid)}</td></tr>`).join('') +
+      `<tr class="ps-st"><td colspan="4"><b>${t('按完接著伸展')}${t('：')}</b>${esc(d.stretches.join(t('、')))}</td></tr></tbody>`).join('') +
     `</table><p class="ps-never"><b>${t('這些地方不要按')}${t('：')}</b>${MASSAGE_HOW.never.map((x) => esc(L(x))).join(t('；'))}${t('。')}</p>
     <p class="ps-foot">${esc(t('姿勢和路線請看：{url}', { url: siteLink() }))}<br>${t('這些是一般的保健建議，不是治療。會痛、會麻，或不確定能不能按，請先問醫師或物理治療師。')}</p>`;
   window.print();
@@ -2144,7 +2146,7 @@ function planText() {
   for (const d of planData()) {
     lines.push(`${d.title}　·　${d.minutes}`);
     for (const z of d.zones) lines.push(`   [ ] ${z.name}${t('：')}${t('每邊 {time}', { time: z.time })}${t('，')}${z.head}${z.far ? `${t('，')}${t('自己按不到，請人幫忙')}` : ''}`, `       ${t('避開')}${t('：')}${z.avoid}`);
-    lines.push('');
+    lines.push(`   ${t('按完接著伸展')}${t('：')}${d.stretches.join(t('、'))}`, '');
   }
   lines.push(`${t('這些地方不要按')}${t('：')}${MASSAGE_HOW.never.map((x) => L(x)).join(t('；'))}${t('。')}`, '');
   if (!window.claude) lines.push(t('姿勢和路線請看：{url}', { url: siteLink() }));
@@ -2208,7 +2210,7 @@ function massageHtml() {
           `<button class="btn wide" data-act="mdone" data-i="${i}" aria-pressed="${ok}">${ok ? t('✓ 第 {n} 天按完了（再點一下取消）', { n: i + 1 }) : t('第 {n} 天按完了', { n: i + 1 })}</button>` + dayStretchHtml(d, i, ok);
       }).join('') + `<p class="fine">${t('打勾的紀錄只存在這台裝置上，每個星期一會重新開始。')}</p>
         <div class="h3">${t('帶著走')}</div>
-        <p class="hint">${t('整份計畫印成一張表：每一區按多久、用哪個頭、要避開哪裡，還有四個星期的打勾格。')}</p>
+        <p class="hint">${t('整份計畫印成一張表：每一區按多久、用哪個頭、要避開哪裡、每天按完接著做的伸展，還有四個星期的打勾格。')}</p>
         <div class="grid2">${window.claude ? '' : `<button class="btn" data-act="plan-print">${icon('help')}${t('列印這張計畫')}</button>`}<button class="btn" data-act="plan-copy">${icon('share')}${t('複製文字')}</button></div>` + fine;
   }
   return who + seg + massageHowHtml() + fine;
