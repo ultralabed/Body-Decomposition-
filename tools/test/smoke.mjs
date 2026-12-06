@@ -789,6 +789,33 @@ try {
       `one zone alone: Skip button "${sk0.skip}" | day run: "${sk1.text}", button "${sk1.skip}" | skipped with Enter: zone ${sk2.open}, "${sk2.text}", notice "${sk2.toast}", focus on ${sk2at} | paused ("${sk2p.text}") then skipped: zone ${sk3.open}, "${sk3.text}" | last zone skipped: notice "${sk4.toast}", day button pressed=${sk4.day}, ticked=${sk4.ticked}${skipMissing.length ? ' | untranslated: ' + skipMissing.join(', ') : ''}`);
   }
   {
+    // On a phone the panel is short: when a day's run opens a zone, the timer row starts
+    // below the panel's lower edge. While it counts the row is sticky, so the big number
+    // is in sight when the zone opens, after Skip, and after scrolling on to the stretches.
+    await p.setViewportSize({ width: 390, height: 780 }); await p.waitForTimeout(500);
+    await p.evaluate(() => { localStorage.removeItem('bd.massDone'); const b = document.querySelector('[data-tab="massage"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(300);
+    const tapS = async (sel, ms = 300) => { await p.evaluate((q) => document.querySelector('#sheet-body ' + q).click(), sel); await p.waitForTimeout(ms); };
+    const seen = () => p.evaluate(() => {
+      const c = document.querySelector('#zone-count')?.getBoundingClientRect(), b = document.querySelector('#sheet-body').getBoundingClientRect(), z = document.querySelector('#sheet-body .zone.open')?.getBoundingClientRect();
+      if (!c || !z) return { ok: false, at: 'no timer row' };
+      const row = document.querySelector('.ztimer.on').getBoundingClientRect();
+      // nothing of the panel's text may show under the stuck row
+      return { ok: c.top >= b.top - 1 && c.bottom <= b.bottom + 1, at: `number y${Math.round(c.top)}..${Math.round(c.bottom)} in panel y${Math.round(b.top)}..${Math.round(b.bottom)}`, gap: Math.round(b.bottom - row.bottom), zoneTop: Math.round(z.top - b.top) };
+    });
+    await tapS('[data-act="mzview"][data-v="plan"]'); await tapS('[data-act="mday-run"][data-i="0"]', 700);
+    const st1 = await seen();
+    await tapS('[data-act="mz-skip"]', 700);
+    const st2 = await seen();
+    await p.evaluate(() => { document.querySelector('#sheet-body').scrollTop += 520; }); await p.waitForTimeout(200);
+    const st3 = await seen();
+    await tapS('[data-act="mz-timer"]');
+    await p.evaluate(() => { localStorage.removeItem('bd.massDone'); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(300);
+    await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(400);
+    check("massage gun: on a phone the countdown stays in sight during a day's run",
+      st1.ok && st1.gap === 0 && Math.abs(st1.zoneTop) <= 2 && st2.ok && st2.gap === 0 && st3.ok && st3.zoneTop < -100,
+      `zone opened: ${st1.at}, row ${st1.gap} px above the panel's edge | after Skip: ${st2.at} | scrolled down 520 px (zone top ${st3.zoneTop}): ${st3.at}`);
+  }
+  {
     // Keyboard: pressing a button in the panel draws the panel again, which replaces
     // every button. The one just pressed must still hold the focus afterwards (found
     // again by what it does), or the next Tab would start from the top of the page.
