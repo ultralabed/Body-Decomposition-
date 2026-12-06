@@ -817,10 +817,20 @@ try {
     const kb5 = await act();
     await p.keyboard.press('h'); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
     const kb6 = { at: await act(), open: await p.evaluate(() => !!document.querySelector('.modal')), panel: await p.evaluate(() => !document.querySelector('#sheet').hidden) };
+    // A quiz: the choice just pressed is switched off, so the focus goes to "Next"; after "Next" it is in the panel.
+    const kept = await p.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+    await p.evaluate(() => { const b = document.querySelector('[data-tab="quiz"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(300);
+    await p.evaluate(() => { for (const k of ['scope', 'area', 'kind']) document.querySelector(`#sheet-body [data-act="quiz-set"][data-k="${k}"]`)?.click(); }); await p.waitForTimeout(300);
+    await p.focus('#sheet-body [data-act="quiz-start"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(600);
+    await p.focus('#sheet-body [data-act="quiz-pick"]:not([disabled])'); await p.keyboard.press('Enter'); await p.waitForTimeout(450);
+    const kbQ1 = await act();
+    await p.keyboard.press('Enter'); await p.waitForTimeout(600);
+    const kbQ2 = { at: await act(), asked: await p.evaluate(() => document.querySelectorAll('#sheet-body [data-act="quiz-pick"]:not([disabled])').length) };
+    await p.evaluate((k) => { document.querySelector('[data-act="mode-exit"]')?.click(); localStorage.clear(); for (const [a, b] of JSON.parse(k)) localStorage.setItem(a, b); }, kept); await p.waitForTimeout(400);
     await p.evaluate(() => { document.activeElement?.blur?.(); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(300);
-    check('keyboard: the focus stays put (search row, selection bar, a changed panel, a window opened and closed)',
-      kbS1 === kbS1want && kbS2 === 'sheet-body' && kb1.at === 'multi' && kb1.on === 'true' && kb2.at === 'gl' && kb2.bar && kb3.at === 'sheet-body' && kb4 === 'window' && kb5 === 'window' && kb6.at === 'about' && !kb6.open && kb6.panel,
-      `search "femur" opened with the keyboard: focus on ${kbS1} (wanted ${kbS1want}) | search "squat": focus on ${kbS2} | Multi + Enter: focus on ${kb1.at} (pressed=${kb1.on}) | Hide + Enter: bar gone ${kb2.bar}, focus on ${kb2.at} | an exercise card + Enter: focus on ${kb3.at} | About + Enter: ${kb4}; after 4 Tabs: ${kb5} | H then Escape: window open ${kb6.open}, focus on ${kb6.at}, panel still open ${kb6.panel}`);
+    check('keyboard: the focus stays put (search row, selection bar, a changed panel, a window opened and closed, a quiz answer)',
+      kbQ1 === 'quiz-next' && kbQ2.at === 'sheet-body' && kbQ2.asked > 1 && kbS1 === kbS1want && kbS2 === 'sheet-body' && kb1.at === 'multi' && kb1.on === 'true' && kb2.at === 'gl' && kb2.bar && kb3.at === 'sheet-body' && kb4 === 'window' && kb5 === 'window' && kb6.at === 'about' && !kb6.open && kb6.panel,
+      `search "femur" opened with the keyboard: focus on ${kbS1} (wanted ${kbS1want}) | search "squat": focus on ${kbS2} | Multi + Enter: focus on ${kb1.at} (pressed=${kb1.on}) | Hide + Enter: bar gone ${kb2.bar}, focus on ${kb2.at} | an exercise card + Enter: focus on ${kb3.at} | About + Enter: ${kb4}; after 4 Tabs: ${kb5} | H then Escape: window open ${kb6.open}, focus on ${kb6.at}, panel still open ${kb6.panel} | quiz: a choice + Enter: focus on ${kbQ1}; Enter again: focus on ${kbQ2.at}, next question with ${kbQ2.asked} choices`);
   }
   {
     // A zone the automatic view cannot show names its own camera direction: the sole

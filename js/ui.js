@@ -184,7 +184,11 @@ function render() {
   sheetBody.innerHTML = ({ layers: layersHtml, regions: regionsHtml, groups: groupsHtml, motions: motionsHtml, massage: massageHtml, quiz: () => quiz.html(), tools: toolsHtml, info: infoHtml })[tab]();
   sheetBody.scrollTop = keep;
   if (had) {
-    const again = [...sheetBody.querySelectorAll('[data-act]')].find((x) => focusKey(x) === had);
+    let again = [...sheetBody.querySelectorAll('[data-act]')].find((x) => focusKey(x) === had);
+    // Switched off (a quiz choice once answered) is as good as gone. In a quiz the way on is
+    // "Next", or the two flash-card buttons: the focus goes there.
+    if (again?.disabled) again = sheetBody.querySelector('[data-act="quiz-next"]');
+    else if (!again && tab === 'quiz') again = sheetBody.querySelector('[data-act="quiz-next"], [data-act="quiz-know"]');
     // Gone (the panel shows something else now): the focus stays in the panel, at its start.
     (again || sheetBody).focus({ preventScroll: true });
     try { if (again && caret && caret[0] != null) again.setSelectionRange(caret[0], caret[1]); } catch { /* a slider has no caret */ }

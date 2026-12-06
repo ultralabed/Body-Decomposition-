@@ -5,12 +5,14 @@
 // tick box) and looks at document.activeElement. On <body> the press
 // "dropped" the focus: the next Tab would start from the top of the page.
 // A window that opens is closed with Enter and checked the same way; a search
-// row is opened with the arrow keys and Enter.
+// row is opened with the arrow keys and Enter; three questions of each kind
+// of quiz are answered (the focus should then be on "Next").
 //
 //   node tools/test/focus.mjs                 # desktop, English
 //   node tools/test/focus.mjs --lang zh       # the same in Chinese
 //   node tools/test/focus.mjs --size 390x780  # another screen (here: a phone with a keyboard)
 //   node tools/test/focus.mjs --max 200       # more than the first 45 controls of a panel
+//   node tools/test/focus.mjs --quiz          # only the quiz part (1 minute)
 //
 // About 3 minutes. Exit code 0 = no press dropped the focus.
 
@@ -26,6 +28,7 @@ const arg = (name, dflt) => { const i = process.argv.indexOf('--' + name); retur
 const LANG = arg('lang', 'en');
 const [WIDTH, HEIGHT] = arg('size', '1280x800').split('x').map(Number);
 const MAX = +arg('max', 45);
+const QUIZ_ONLY = process.argv.includes('--quiz');
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
@@ -71,6 +74,7 @@ const pressAt = async (scope, i) => {
   return { ...info, at };
 };
 
+if (!QUIZ_ONLY) {
 // 1. the selection bar
 for (let i = 0; i < 8; i++) {
   await page.fill('#q', 'biceps brachii'); await page.waitForTimeout(450);
@@ -116,6 +120,34 @@ for (const tab of ['layers', 'regions', 'groups', 'motions', 'massage', 'quiz', 
     await fresh();
   }
   console.log(`${lost > before ? 'FAIL' : 'ok  '}  ${tab}: ${[...seen].join(', ')}`);
+}
+}
+// 5. three questions of every kind of quiz, answered with the keyboard
+for (const kind of ['name', 'find', 'nerve', 'action', 'card', 'landmark', 'spot', 'attach', 'palp', 'root']) {
+  await page.evaluate(() => { const b = document.querySelector('[data-tab="quiz"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await page.waitForTimeout(300);
+  // the widest range (the presses above may have left "only the ones I got wrong", which can be empty)
+  for (const k of ['scope', 'area']) { await page.evaluate((key) => document.querySelector(`#sheet-body [data-act="quiz-set"][data-k="${key}"]`)?.click(), k); await page.waitForTimeout(200); }
+  await page.evaluate((k) => document.querySelector(`#sheet-body [data-act="quiz-set"][data-k="kind"][data-v="${k}"]`)?.click(), kind); await page.waitForTimeout(700);
+  const before = lost, path = [];
+  const press = async (sel, what) => {
+    const ok = await page.evaluate((q) => { const el = [...document.querySelectorAll(q)].find((x) => !x.disabled && x.offsetParent); el?.focus(); return !!el; }, sel);
+    if (!ok) return '';
+    await page.keyboard.press('Enter'); await page.waitForTimeout(450);
+    const at = await where(); total++; path.push(at.replace('panel: ', ''));
+    if (at === 'BODY') fail(`quiz "${kind}": after ${what}`);
+    return at;
+  };
+  await press('#sheet-body [data-act="quiz-start"]', 'Start');
+  for (let n = 0; n < 3; n++) {
+    const at = await press('#sheet-body [data-act="quiz-pick"], #sheet-body [data-act="quiz-opt"], #sheet-body [data-act="quiz-flip"], #sheet-body [data-act="quiz-skip"]', 'an answer');
+    if (!at) { fail(`quiz "${kind}": no question to answer (did the quiz start?)`); break; }
+    // the focus should now be on the way on: press it where it is
+    if (/quiz-next|quiz-know/.test(at)) { await page.keyboard.press('Enter'); await page.waitForTimeout(450); const at2 = await where(); total++; path.push(at2.replace('panel: ', '')); if (at2 === 'BODY') fail(`quiz "${kind}": after Next`); }
+    else if (at !== 'BODY') { fail(`quiz "${kind}": after an answer the focus is on ${at}, not on Next`); await press('#sheet-body [data-act="quiz-next"], #sheet-body [data-act="quiz-know"]', 'Next'); }
+  }
+  console.log(`${lost > before ? 'FAIL' : 'ok  '}  quiz ${kind}: ${path.join(' > ')}`);
+  await fresh();
+  await page.evaluate(() => document.querySelector('#sheet-body [data-act="quiz-exit"]')?.click()); await page.waitForTimeout(200);
 }
 if (errors.length) { lost++; console.log(`FAIL  ${errors.length} script error(s): ${errors[0]}`); }
 await browser.close();
