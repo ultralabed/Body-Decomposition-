@@ -1946,6 +1946,7 @@ let zoneDone = null;  // the zone whose countdown has just finished
 // last one the day is ticked. Opening anything else, or "stop", ends the run.
 let dayRun = null;
 let planStretch = null; // the ticked day whose stretches are listed in the plan
+let pickDone = null;    // { id, n }: the sore place or activity whose run has just finished
 const PREP_SEC = 10;
 let beepCtx = null, wakeLock = null;
 function beep(times) {
@@ -2017,18 +2018,22 @@ function startZoneTimer(id, run = null) {
       } else {
         const run = dayRun;
         let msg = t('{name}：兩邊都按完了', { name: L(z.name) });
-        if (run) {
+        if (run?.day != null) {
           const days = massDone();
           if (!days.includes(run.day)) store.set('massDone', { week: weekStart(), days: [...days, run.day].sort() });
           msg = t('第 {n} 天全部按完了，已經打勾。', { n: run.day + 1 });
-        }
+        } else if (run) msg = t('{name}：{n} 區都按完了。', { name: L(pickById(run.pick).name), n: run.zones.length });
         stopZoneTimer(); zoneDone = id; beep(run ? 3 : 2); toast(msg); announce(msg);
         // A day's run is over: the last zone closes and the panel shows the day's tick with
         // the day's stretches listed under it (on a phone the open zone hid the tick).
-        const plan = run && tab === 'massage' && massView === 'plan';
+        const plan = run?.day != null && tab === 'massage' && massView === 'plan';
         if (plan) { openZone = null; planStretch = run.day; openStretch = null; }
+        // The run of a sore place is over: back to the top, where its zones are listed.
+        const sore = run?.pick && tab === 'massage' && massView === 'sore' && massPick === run.pick;
+        if (sore) { openZone = null; pickDone = { id: run.pick, n: run.zones.length }; }
         render();
         if (plan) sheetBody.querySelector(`[data-act="mdone"][data-i="${run.day}"]`)?.scrollIntoView({ block: 'center' });
+        if (sore) sheetBody.scrollTop = 0;
         return;
       }
     }
@@ -2189,7 +2194,13 @@ function massageHtml() {
   }
   if (massView === 'sore') {
     const p = massPick && pickById(massPick);
+    // The listed zones can be timed one after another, like a day of the plan (no tick at the end).
+    const run = p ? runZones(p) : [], running = !!p && dayRun?.pick === p.id && !!zoneTimer;
+    const runBtn = run.length < 2 ? '' : `<button class="btn wide${running ? '' : ' primary'}" style="margin-bottom:8px" data-act="mpick-run" aria-pressed="${running}">${running ? t('停止這 {n} 區的計時', { n: run.length }) : t('▶ 這 {n} 區一區接一區自動計時', { n: run.length })}</button>` +
+      (pickDone?.id === p.id && !running ? `<p class="hint" style="margin-top:-2px">${t('✓ {n} 區都按完了。', { n: pickDone.n })}</p>` : '') +
+      (run.length < p.zones.length ? `<p class="hint" style="margin-top:-2px">${t('自己按的時候會跳過按不到的區。')}</p>` : '');
     const result = !p ? '' : `<div class="kid" data-lead="${esc(L(p.name))}${t('：')}">${esc(p.tip ? L(p.tip) : t('運動後每一區按 1 到 2 分鐘；運動前想用的話，每一區 30 秒就好。'))}</div>
+      ${runBtn}
       ${p.zones.map((id, i) => zoneCard(zoneById(id), { first: i === 0 })).join('')}
       <div class="note"><b>${t('先不要按')}　</b>${t('刺痛、紅腫發熱、會麻或沒力、跌倒或受傷之後才開始痛、晚上痛到醒過來：這些不是按摩能處理的，請先給醫師或物理治療師看。')}</div>`;
     return who + seg + `<p class="hint">${t('選一個酸的地方，或剛做完的運動，就會列出建議按的部位。第一個先按，後面是附近一起按會更好的地方。')}</p>` + result +
@@ -2483,8 +2494,15 @@ const actions = {
     sheetBody.querySelector('.zone.open')?.scrollIntoView({ block: 'start' });
   },
   'mz-go': (el) => { if (el.dataset.who) massWho = el.dataset.who; massView = 'zones'; openZone = null; openTab('massage'); openMassZone(el.dataset.id); }, // from the home sheet: the wording it was added with, for this visit
+  'mpick-run': () => {
+    const p = massPick && pickById(massPick); if (!p) return;
+    if (dayRun?.pick === p.id && zoneTimer) { stopZoneTimer(); render(); return; }
+    const zones = runZones(p); if (zones.length < 2) return;
+    pickDone = null; openZone = null; openMassZone(zones[0]); startZoneTimer(zones[0], { pick: p.id, zones, at: 0 }); render();
+    sheetBody.querySelector('.zone.open')?.scrollIntoView({ block: 'start' });
+  },
   mpick: (el) => {
-    massPick = massPick === el.dataset.id ? null : el.dataset.id; openZone = null;
+    massPick = massPick === el.dataset.id ? null : el.dataset.id; openZone = null; pickDone = null;
     if (massPick) {
       // Every zone lit, seen from the side of the one to start with. Where that
       // zone names a direction of its own (the sole, from below), from halfway

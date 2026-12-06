@@ -826,6 +826,40 @@ try {
       `nothing ticked: "${ds0.btns}" | day 4 ticked: "${ds1.btns}" | opened: ${ds2.list} | first stretch opened: ${ds3.steps} steps | day 5 ticked and opened: "${ds4.btns}", ${ds4.list.split(' | ').length} stretches, same card twice: ${ds4.twice} | a zone open: "${ds5.btns}" | zone closed: "${ds6.btns}" | day 5 unticked: "${ds7.btns}"${dsMissing.length ? ' | untranslated: ' + dsMissing.join(', ') : ''}`);
   }
   {
+    // The zones listed for a sore place or an activity can be timed one after another,
+    // like a day of the plan: zone by zone, with Skip; nothing is ticked at the end and
+    // the panel goes back to the top of the list. On your own, a zone out of reach is left out.
+    await p.evaluate(() => { localStorage.removeItem('bd.massDone'); const b = document.querySelector('[data-tab="massage"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(300);
+    const tapR = async (sel, ms = 300) => { await p.evaluate((q) => document.querySelector('#sheet-body ' + q).click(), sel); await p.waitForTimeout(ms); };
+    const rNow = () => p.evaluate(() => { const b = document.querySelector('#sheet-body'), run = b.querySelector('[data-act="mpick-run"]'); return {
+      btn: run ? `${run.textContent.trim()}:${run.getAttribute('aria-pressed')}` : '', hints: [...b.querySelectorAll('[data-act="mpick-run"] ~ p.hint')].map((x) => x.textContent.trim()).join(' / '),
+      open: b.querySelector('.zone.open > [data-act="mz"]')?.dataset.id || '', text: document.querySelector('#zone-timer')?.textContent || '', skip: !!b.querySelector('[data-act="mz-skip"]'),
+      toast: document.querySelector('#toast').hidden ? '' : document.querySelector('#toast').textContent, top: Math.round(b.scrollTop), stored: localStorage.getItem('bd.massDone') || '' }; });
+    await tapR('[data-act="mwho"][data-v="self"]'); await tapR('[data-act="mzview"][data-v="sore"]');
+    const pr0 = await rNow();
+    await tapR('[data-act="mpick"][data-id="wrist"]', 700); const pr1 = await rNow();
+    await tapR('[data-act="mpick-run"]', 600); const pr2 = await rNow();
+    await tapR('[data-act="mz-skip"]', 600); const pr3 = await rNow();
+    await tapR('[data-act="mz-skip"]', 600); await tapR('[data-act="mz-skip"]', 600); const pr4 = await rNow();
+    await tapR('[data-act="mpick"][data-id="neck"]', 700); const pr5 = await rNow();
+    await tapR('[data-act="mwho"][data-v="partner"]'); const pr6 = await rNow();
+    // choosing another sore place ends a run
+    await tapR('[data-act="mpick-run"]', 500); const pr7 = await rNow();
+    await tapR('[data-act="mpick"][data-id="foot"]', 700); await p.waitForTimeout(1200); const pr8 = await rNow();
+    const prMissing = await p.evaluate('[...(globalThis.__i18nMissing || [])]');
+    await tapR('[data-act="mwho"][data-v="self"]');
+    // leave no place chosen: a later check presses a place only if it is not pressed yet
+    await p.evaluate(() => { document.querySelector('#sheet-body [data-act="mpick"][aria-pressed="true"]')?.click(); localStorage.removeItem('bd.massDone'); localStorage.removeItem('bd.massWho'); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(400);
+    check('massage gun: the zones of a sore place can be timed one after another',
+      pr0.btn === '' && pr1.btn === '▶ Time these 3 zones one after another:false' && pr1.hints === ''
+      && pr2.btn === 'Stop the timer for these 3 zones:true' && pr2.open === 'forearm-flex' && /^Get into position: starts in (10|9) s \(zone 1 of 3\)$/.test(pr2.text) && pr2.skip
+      && pr3.open === 'forearm-ext' && /\(zone 2 of 3\)$/.test(pr3.text) && /^Next zone: /.test(pr3.toast)
+      && pr4.btn === '▶ Time these 3 zones one after another:false' && pr4.hints === '✓ All 3 zones done.' && pr4.open === '' && pr4.toast === 'Wrist and hand: all 3 zones done.' && pr4.top === 0 && pr4.stored === ''
+      && pr5.btn === '▶ Time these 3 zones one after another:false' && pr5.hints === 'On your own, zones out of your reach are skipped.' && pr6.btn === '▶ Time these 4 zones one after another:false' && pr6.hints === ''
+      && pr7.btn === 'Stop the timer for these 4 zones:true' && pr7.open === 'upper-trap' && pr8.btn === '▶ Time these 3 zones one after another:false' && pr8.open === '' && pr8.text === '' && !prMissing.length,
+      `no place chosen: "${pr0.btn}" | wrist: "${pr1.btn}" | started: "${pr2.btn}", zone ${pr2.open}, "${pr2.text}" | skipped: zone ${pr3.open}, "${pr3.text}" | ended: notice "${pr4.toast}", line "${pr4.hints}", zone open "${pr4.open}", scrolled to ${pr4.top}, ticks stored "${pr4.stored}" | neck on your own: "${pr5.btn}" (${pr5.hints}) | with a helper: "${pr6.btn}" | run started (${pr7.open}), another place chosen: "${pr8.btn}", zone open "${pr8.open}"${prMissing.length ? ' | untranslated: ' + prMissing.join(', ') : ''}`);
+  }
+  {
     // On a phone the panel is short: when a day's run opens a zone, the timer row starts
     // below the panel's lower edge. While it counts the row is sticky, so the big number
     // is in sight when the zone opens, after Skip, and after scrolling on to the stretches.
