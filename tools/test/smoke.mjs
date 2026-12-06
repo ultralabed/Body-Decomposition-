@@ -788,7 +788,17 @@ try {
     // Selection bar: a toggle keeps it; when the bar goes away (Hide) it goes to the 3D picture.
     // A pressed card that is gone (the panel shows the exercise now): it stays in the panel.
     // A window: Tab stays inside, Escape closes it and the button that opened it has the focus again.
+    // A search row opened with the arrow key and Enter: the focus goes to what it opened
+    // (the panel; with no panel, as on a phone, the name on the selection bar).
     const act = () => p.evaluate(() => { const a = document.activeElement; return a === document.body ? 'BODY' : a.closest('.modal') ? 'window' : a.dataset?.act || a.id || a.tagName; });
+    await p.evaluate(() => document.querySelector('#sheet-close')?.click()); await p.waitForTimeout(200);
+    await p.focus('#q'); await p.fill('#q', 'femur'); await p.waitForTimeout(450); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); await p.waitForTimeout(700);
+    const kbS1 = await p.evaluate(() => { const a = document.activeElement; return `${a.closest('#selbar') ? 'selection bar' : a.id || a.tagName}${a.classList.contains('sel-name') ? ': name' : ''}`; });
+    const kbS1want = await p.evaluate(() => (document.querySelector('#sheet').hidden ? 'selection bar: name' : 'sheet-body')); // a computer opens the description, a phone does not
+    await p.evaluate(() => document.querySelector('[data-act="showall"]').click());
+    await p.focus('#q'); await p.fill('#q', 'squat'); await p.waitForTimeout(450); await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); await p.waitForTimeout(700);
+    const kbS2 = await act();
+    await p.evaluate(() => { document.querySelector('[data-act="mode-exit"]')?.click(); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(300);
     await p.fill('#q', 'biceps brachii'); await p.waitForTimeout(450); await p.evaluate(() => document.querySelector('#results .res').click()); await p.waitForTimeout(900);
     await p.evaluate(() => document.querySelector('#sheet-close')?.click()); await p.waitForTimeout(200);
     await p.focus('#selbar [data-act="multi"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(250);
@@ -808,9 +818,9 @@ try {
     await p.keyboard.press('h'); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
     const kb6 = { at: await act(), open: await p.evaluate(() => !!document.querySelector('.modal')), panel: await p.evaluate(() => !document.querySelector('#sheet').hidden) };
     await p.evaluate(() => { document.activeElement?.blur?.(); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(300);
-    check('keyboard: the focus stays put (selection bar, a changed panel, a window opened and closed)',
-      kb1.at === 'multi' && kb1.on === 'true' && kb2.at === 'gl' && kb2.bar && kb3.at === 'sheet-body' && kb4 === 'window' && kb5 === 'window' && kb6.at === 'about' && !kb6.open && kb6.panel,
-      `Multi + Enter: focus on ${kb1.at} (pressed=${kb1.on}) | Hide + Enter: bar gone ${kb2.bar}, focus on ${kb2.at} | an exercise card + Enter: focus on ${kb3.at} | About + Enter: ${kb4}; after 4 Tabs: ${kb5} | H then Escape: window open ${kb6.open}, focus on ${kb6.at}, panel still open ${kb6.panel}`);
+    check('keyboard: the focus stays put (search row, selection bar, a changed panel, a window opened and closed)',
+      kbS1 === kbS1want && kbS2 === 'sheet-body' && kb1.at === 'multi' && kb1.on === 'true' && kb2.at === 'gl' && kb2.bar && kb3.at === 'sheet-body' && kb4 === 'window' && kb5 === 'window' && kb6.at === 'about' && !kb6.open && kb6.panel,
+      `search "femur" opened with the keyboard: focus on ${kbS1} (wanted ${kbS1want}) | search "squat": focus on ${kbS2} | Multi + Enter: focus on ${kb1.at} (pressed=${kb1.on}) | Hide + Enter: bar gone ${kb2.bar}, focus on ${kb2.at} | an exercise card + Enter: focus on ${kb3.at} | About + Enter: ${kb4}; after 4 Tabs: ${kb5} | H then Escape: window open ${kb6.open}, focus on ${kb6.at}, panel still open ${kb6.panel}`);
   }
   {
     // A zone the automatic view cannot show names its own camera direction: the sole

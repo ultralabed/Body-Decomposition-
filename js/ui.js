@@ -834,6 +834,13 @@ function setupSearch() {
     spotlightKey(b.dataset.key);
     toast(t('其他構造已變淡。按左邊的「全部顯示」可以恢復'));
   });
+  // A row was opened: the list is gone, and the keyboard focus with it. It goes to what the
+  // row opened: the panel, else the selection bar (Enter there opens the description), else the 3D picture.
+  results.addEventListener('click', () => {
+    const at = document.activeElement;
+    if (!results.hidden || (at !== document.body && !results.contains(at))) return;
+    (!sheet.hidden ? sheetBody : !selbar.hidden ? selbar.querySelector('.sel-name') : glCanvas).focus({ preventScroll: true });
+  });
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#top')) results.hidden = true; });
 }
 

@@ -67,7 +67,7 @@ the model files unless the page comes from a small server like the one above.)
 | Language | Switch between English and Traditional Chinese at any time; add `?lang=en` or `?lang=zh` to the address to force one |
 | More | Names on mouse hover, name labels, snapshots, share links and saved views (both bring back the picture as it was: hidden and faded parts, one side only, "only this region", layer opacity, X-ray, the section plane and the exploded view); pressed during an exercise or a joint movement, Share links to that item; a link opened while the app is already open is applied without a reload, light / dark, auto-rotate, an "Add to home screen" button where the browser supports it (instructions on iPhone), offline use; screen readers hear the name and a one-line summary of what you select |
 
-Keyboard (computer): `/` search (`↓` `↑` walk through the results, `Enter` opens one), `H` hide, `T` fade, `I` isolate, `F` zoom in, `Ctrl+Z` undo, `Esc` clear the selection. The focus never falls back to the top of the page: a pressed button keeps it, a button that is gone leaves it in its panel (or on the 3D picture when the selection bar goes away), and a closed window gives it back to the button that opened it. In a window, `Tab` stays inside and `Esc` closes it.
+Keyboard (computer): `/` search (`↓` `↑` walk through the results, `Enter` opens one), `H` hide, `T` fade, `I` isolate, `F` zoom in, `Ctrl+Z` undo, `Esc` clear the selection. The focus never falls back to the top of the page: a pressed button keeps it, a button that is gone leaves it in its panel (or on the 3D picture when the selection bar goes away), a closed window gives it back to the button that opened it, and a search row opened with `Enter` sends it to what opened (the panel, or the name on the selection bar). In a window, `Tab` stays inside and `Esc` closes it.
 
 ## Folders
 
@@ -104,7 +104,7 @@ node tools/test/perf.mjs           # draw calls, triangles and frame time for a 
 node tools/test/a11y.mjs           # unnamed buttons, text contrast (both themes) and keyboard reach
 node tools/test/monkey.mjs         # presses random controls (repeatable by seed) and reports script errors; --device landscape for a phone held sideways, --size 932x430 for another size
 node tools/test/framing.mjs        # after a search row lights something: is it in sight, or behind a panel or bar? (desktop, phone, small phone, phone held sideways)
-node tools/test/focus.mjs          # presses every button of the selection bar and the panels with the keyboard: does the focus fall back to the page?
+node tools/test/focus.mjs          # presses every button of the bars and the panels, and opens search rows, with the keyboard: does the focus fall back to the page? (--lang zh, --size WxH, --max N)
 node tools/test/modes.mjs          # enters every mode, interrupts it 34 ways (eleven of them search rows), presses what is left; reports script errors; --device phone or landscape
 ```
 
