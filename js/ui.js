@@ -27,6 +27,8 @@ const selbar = $('#selbar'), tabs = $('#tabs'), peelEl = $('#peel'), toastEl = $
 // was in, or the 3D picture. Neither is a Tab stop; the next Tab goes on from there.
 const glCanvas = $('#gl');
 sheetBody.tabIndex = -1; glCanvas.tabIndex = -1;
+// With the focus on it, a screen reader names the panel by its title ("Quiz", "Massage"...).
+sheetBody.setAttribute('role', 'region'); sheetBody.setAttribute('aria-labelledby', 'sheet-title');
 // Desktop: wide, and tall enough for the rail of seven tabs. (Both queries are in css/app.css too.)
 const desktop = window.matchMedia('(min-width: 900px) and (min-height: 521px)');
 // A phone held sideways (wide and short): the panel stands at the left, the tabs stay at the bottom.
@@ -193,7 +195,13 @@ function render() {
     (again || sheetBody).focus({ preventScroll: true });
     try { if (again && caret && caret[0] != null) again.setSelectionRange(caret[0], caret[1]); } catch { /* a slider has no caret */ }
   }
+  // A quiz verdict ("Correct!", "The answer is ...") is spoken once, when it appears:
+  // the focus is then on "Next", which says nothing about the answer.
+  const verdict = tab === 'quiz' ? sheetBody.querySelector('.feedback')?.textContent.trim() || '' : '';
+  if (verdict && verdict !== saidVerdict) announce(verdict);
+  saidVerdict = verdict;
 }
+let saidVerdict = '';
 const focusKey = (el) => (el.dataset?.act ? Object.entries(el.dataset).map((kv) => kv.join('=')).sort().join('&') : '');
 
 function setMode(m) {
