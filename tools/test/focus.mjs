@@ -57,7 +57,7 @@ const where = () => page.evaluate(() => {
   return `${box}: ${a.dataset?.act || a.dataset?.view || a.dataset?.tab || a.dataset?.peel || a.id || a.tagName}`;
 });
 // Back to a fresh start: no window, no mode, everything shown.
-const fresh = async () => { await page.evaluate(() => { document.querySelector('.modal')?.closeWindow?.(); document.querySelector('.modal')?.remove(); document.querySelector('[data-act="mode-exit"]')?.click(); document.querySelector('[data-act="showall"]')?.click(); }); await page.waitForTimeout(250); };
+const fresh = async () => { await page.evaluate(() => { document.querySelector('.modal')?.closeWindow?.(); document.querySelector('.modal')?.remove(); document.querySelector('#mode-exit')?.click(); document.querySelector('[data-act="showall"]')?.click(); }); await page.waitForTimeout(250); };
 let lost = 0, total = 0;
 const fail = (msg) => { lost++; console.log('LOST  ' + msg); };
 // Focus control number i inside `scope`, press it, say where the focus is.

@@ -195,13 +195,25 @@ function render() {
     (again || sheetBody).focus({ preventScroll: true });
     try { if (again && caret && caret[0] != null) again.setSelectionRange(caret[0], caret[1]); } catch { /* a slider has no caret */ }
   }
-  // A quiz verdict ("Correct!", "The answer is ...") is spoken once, when it appears:
-  // the focus is then on "Next", which says nothing about the answer.
-  const verdict = tab === 'quiz' ? sheetBody.querySelector('.feedback')?.textContent.trim() || '' : '';
-  if (verdict && verdict !== saidVerdict) announce(verdict);
-  saidVerdict = verdict;
+  // A quiz speaks what has just appeared, once: the verdict ("Correct!", "The answer is ..."),
+  // the back of a flash card, or the new question with its number. The focus is then on
+  // "Next" or on the panel, and neither says any of that.
+  const now = tab === 'quiz' ? quizSpeech() : '';
+  if (now && now !== saidQuiz) announce(now);
+  saidQuiz = now;
 }
-let saidVerdict = '';
+let saidQuiz = '';
+function quizSpeech() {
+  // sentences in a row: a full stop between them unless the first already ends in a mark
+  const join = (list) => list.filter(Boolean).reduce((all, x) => (all ? all + (/[?？!！。.]$/.test(all) ? ' ' : t('。')) + x : x), '');
+  const words = (sel) => { const el = sheetBody.querySelector(sel); return el ? join([...el.childNodes].map((n) => n.textContent.trim())) : ''; };
+  const verdict = words('.feedback');
+  if (verdict) return verdict;
+  const back = join([...sheetBody.querySelectorAll('dl.facts dt')].map((dt) => `${dt.textContent}${t('：')}${dt.nextElementSibling?.textContent || ''}`));
+  if (back) return back;
+  const ask = words('.quiz-q');
+  return ask ? join([words('.quiz-bar span'), ask, words('.quiz-q + .note')]) : '';
+}
 const focusKey = (el) => (el.dataset?.act ? Object.entries(el.dataset).map((kv) => kv.join('=')).sort().join('&') : '');
 
 function setMode(m) {

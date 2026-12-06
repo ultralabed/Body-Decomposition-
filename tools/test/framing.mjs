@@ -99,7 +99,7 @@ for (const device of DEVICES) {
     await note(q);
   };
   // Back to a fresh start: no mode, no panel, everything shown.
-  const fresh = async () => { await page.evaluate(() => { document.querySelector('[data-act="mode-exit"]')?.click(); document.querySelector('#sheet-close')?.click(); document.querySelector('[data-act="showall"]')?.click(); }); await page.waitForTimeout(600); };
+  const fresh = async () => { await page.evaluate(() => { document.querySelector('#mode-exit')?.click(); document.querySelector('#sheet-close')?.click(); document.querySelector('[data-act="showall"]')?.click(); }); await page.waitForTimeout(600); };
   for (const q of SEARCHES) { await search(q); await fresh(); }
   await search('erector spinae');
   await page.evaluate(() => document.querySelector('[data-act="reset"]').click()); await note('… then Reset view');
