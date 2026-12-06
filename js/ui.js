@@ -1994,7 +1994,11 @@ function startZoneTimer(id, run = null) {
         const next = { ...dayRun, at: dayRun.at + 1 }, nextId = next.zones[next.at];
         const msg = t('下一區：{name}', { name: L(zoneById(nextId).name) });
         beep(2); toast(msg); announce(msg);
-        openMassZone(nextId); startZoneTimer(nextId, next); render(); return;
+        // Pause or Skip had the keyboard focus: it is on the same button of the new zone afterwards.
+        const held = sheetBody.contains(document.activeElement) ? document.activeElement.dataset.act : '';
+        openMassZone(nextId); startZoneTimer(nextId, next); render();
+        if (held === 'mz-skip' || held === 'mz-pause') sheetBody.querySelector(`[data-act="${held}"]`)?.focus({ preventScroll: true });
+        return;
       } else {
         const run = dayRun;
         let msg = t('{name}：兩邊都按完了', { name: L(z.name) });
@@ -2033,6 +2037,13 @@ function pauseZoneTimer() {
   }
   tm.tick();
 }
+// A day's run: leave this zone now (too sore today, done already) and go on with the
+// next one. On the last zone this ends the day, which is ticked as usual.
+function skipZone() {
+  const tm = zoneTimer; if (!tm || !dayRun) return;
+  tm.paused = null; tm.side = 2; tm.end = Date.now();
+  tm.tick();
+}
 // Back from another app or a dark screen: look at the clock at once.
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && zoneTimer) { if (zoneTimer.paused == null) holdScreen(); zoneTimer.tick(); } });
 // The zones of a day's run: on your own, the ones out of reach are left out.
@@ -2066,7 +2077,7 @@ function zoneBody(z, next) {
       <li><b>${t('按多久')}</b>${t('：')}${zoneTimeText(z)}</li>
     </ol>
     <div class="note"><b>${t('避開')}　</b>${esc(L(z.avoid))}</div>
-    <div class="ztimer${zoneTimer?.id === z.id ? ' on' : ''}"><button class="btn${zoneTimer?.id === z.id ? '' : ' primary'}" data-act="mz-timer" data-id="${z.id}">${zoneTimer?.id === z.id ? t('停止計時') : t('開始計時')}</button>${zoneTimer?.id === z.id ? `<button class="btn${zoneTimer.paused != null ? ' primary' : ''}" data-act="mz-pause" data-id="${z.id}">${zoneTimer.paused != null ? t('繼續計時') : t('暫停')}</button><b id="zone-count" class="${countClass(zoneTimer)}" aria-hidden="true">${zoneTimer.left}</b>` : ''}<span id="zone-timer" role="timer">${timerText(z)}</span></div>
+    <div class="ztimer${zoneTimer?.id === z.id ? ' on' : ''}"><button class="btn${zoneTimer?.id === z.id ? '' : ' primary'}" data-act="mz-timer" data-id="${z.id}">${zoneTimer?.id === z.id ? t('停止計時') : t('開始計時')}</button>${zoneTimer?.id === z.id ? `<button class="btn${zoneTimer.paused != null ? ' primary' : ''}" data-act="mz-pause">${zoneTimer.paused != null ? t('繼續計時') : t('暫停')}</button>${dayRun ? `<button class="btn" data-act="mz-skip">${t('跳過')}</button>` : ''}<b id="zone-count" class="${countClass(zoneTimer)}" aria-hidden="true">${zoneTimer.left}</b>` : ''}<span id="zone-timer" role="timer">${timerText(z)}</span></div>
     <div class="h3">${t('按完接著伸展')}</div>${stretchHtml(sts)}
     <div class="h3">${t('練這裡的動作（點一下看示範）')}</div>${exs.map((ex) => exerciseCard(ex)).join('')}
     ${sheetBtn('mz', z.id).replace('margin:8px 0', 'margin:10px 0 0')}
@@ -2153,7 +2164,7 @@ function massageHtml() {
     const done = massDone(), nextDay = MASSAGE_DAYS.findIndex((_, i) => !done.includes(i));
     const status = nextDay < 0 ? t('這一週五天都按完了，剩下的日子讓身體休息。') : t('這一週按完 {n} / 5 天。接下來：第 {d} 天。', { n: done.length, d: nextDay + 1 });
     return who + seg + `<p class="hint">${t('一週五天、每天一組，五天按完全身，另外兩天休息。寫的時間是一邊的時間，左右兩邊都要按。')}</p>
-      <p class="hint">${t('按「開始第 N 天」會一區接一區自動計時：每一區先給 10 秒擺姿勢，嗶一聲開始，再嗶一聲換邊，嗶兩聲換下一區，全部按完嗶三聲並自動打勾。')}${massWho === 'self' ? t('自己按的時候會跳過按不到的區。') : ''}</p>
+      <p class="hint">${t('按「開始第 N 天」會一區接一區自動計時：每一區先給 10 秒擺姿勢，嗶一聲開始，再嗶一聲換邊，嗶兩聲換下一區，全部按完嗶三聲並自動打勾。')}${massWho === 'self' ? t('自己按的時候會跳過按不到的區。') : ''}${t('計時中可以按「暫停」，或按「跳過」直接換下一區。')}</p>
       <div class="kid" data-lead="${t('進度：')}">${status}</div>` +
       MASSAGE_DAYS.map((d, i) => {
         const ok = done.includes(i);
@@ -2427,7 +2438,9 @@ const actions = {
   mwho: (el) => { massWho = el.dataset.v; store.set('massWho', massWho); render(); },
   mz: (el) => openMassZone(el.dataset.id),
   'mz-timer': (el) => { if (zoneTimer?.id === el.dataset.id) stopZoneTimer(); else startZoneTimer(el.dataset.id); render(); },
-  'mz-pause': (el) => { if (zoneTimer?.id !== el.dataset.id) return; pauseZoneTimer(); render(); announce(timerText(zoneById(el.dataset.id))); },
+  // Pause and Skip carry no zone id (only one countdown runs), so in a day's run the focus stays on them from zone to zone.
+  'mz-pause': () => { if (!zoneTimer) return; pauseZoneTimer(); render(); announce(timerText(zoneById(zoneTimer.id))); },
+  'mz-skip': () => skipZone(),
   'mday-run': (el) => {
     const i = +el.dataset.i, zones = runZones(MASSAGE_DAYS[i]);
     if (dayRun?.day === i && zoneTimer) { stopZoneTimer(); render(); return; }

@@ -761,6 +761,34 @@ try {
       `before: button "${pa0.btn}" | 10 s in: "${pa1.text}", button "${pa1.btn}", big number ${pa1.big} | paused: "${pa2.text}", button "${pa2.btn}", big number ${pa2.big} | a minute later: "${pa3.text}" | resumed: "${pa4.text}", button "${pa4.btn}" | +21 s: "${pa5.text}", notice "${pa5.toast}" | paused on side 2: "${pa6.text}", then another zone opened: open ${pa7.open}, button "${pa7.btn}", "${pa7.stop}" | day run: "${pd0.text}" | paused 45 s: "${pd1.text}", day button pressed=${pd1.day} | resumed +11 s: "${pd2.text}" | stopped: pressed=${pd3.day}${pauseMissing.length ? ' | untranslated: ' + pauseMissing.join(', ') : ''}`);
   }
   {
+    // A day's run can skip a zone (too sore today): the next zone opens at once with its
+    // 10 seconds to get into position; a paused zone can be skipped too; skipping the last
+    // zone ends the day, ticked as usual. One zone timed alone has no Skip button.
+    await p.evaluate(() => { localStorage.removeItem('bd.massDone'); const b = document.querySelector('[data-tab="massage"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(300);
+    const tapK = async (sel, ms = 300) => { await p.evaluate((q) => document.querySelector('#sheet-body ' + q).click(), sel); await p.waitForTimeout(ms); };
+    const kNow = () => p.evaluate(() => ({ text: document.querySelector('#zone-timer')?.textContent || '', skip: document.querySelector('#sheet-body [data-act="mz-skip"]')?.textContent || '', pause: document.querySelector('#sheet-body [data-act="mz-pause"]')?.textContent || '',
+      toast: document.querySelector('#toast').hidden ? '' : document.querySelector('#toast').textContent, open: document.querySelector('#sheet-body .zone.open > [data-act="mz"]')?.dataset.id || '',
+      day: document.querySelector('#sheet-body [data-act="mday-run"][data-i="0"]')?.getAttribute('aria-pressed') || '', ticked: document.querySelector('#sheet-body [data-act="mdone"][data-i="0"]')?.getAttribute('aria-pressed') || '' }));
+    await tapK('[data-act="mwho"][data-v="self"]'); await tapK('[data-act="mzview"][data-v="zones"]');
+    await p.evaluate(() => { if (!document.querySelector('#sheet-body .zone.open > [data-act="mz"][data-id="palm"]')) document.querySelector('#sheet-body [data-act="mz"][data-id="palm"]').click(); }); await p.waitForTimeout(900);
+    await tapK('.zone.open [data-act="mz-timer"]', 150); const sk0 = await kNow(); await tapK('.zone.open [data-act="mz-timer"]', 150);
+    await tapK('[data-act="mzview"][data-v="plan"]'); await tapK('[data-act="mday-run"][data-i="0"]', 150); const sk1 = await kNow();
+    // the first skip with the keyboard: the focus is on Skip again in the new zone
+    await p.focus('#sheet-body [data-act="mz-skip"]'); await p.keyboard.press('Enter'); await p.waitForTimeout(900); const sk2 = await kNow();
+    const sk2at = await p.evaluate(() => document.activeElement?.dataset?.act || document.activeElement?.id || 'BODY');
+    await tapK('[data-act="mz-pause"]', 150); const sk2p = await kNow();
+    await tapK('[data-act="mz-skip"]', 900); const sk3 = await kNow();
+    await tapK('[data-act="mz-skip"]', 600); const sk4 = await kNow();
+    const skipMissing = await p.evaluate('[...(globalThis.__i18nMissing || [])]');
+    await p.evaluate(() => { localStorage.removeItem('bd.massDone'); localStorage.removeItem('bd.massWho'); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(400);
+    check("massage gun: a day's run can skip a zone",
+      sk0.pause === 'Pause' && sk0.skip === '' && sk1.skip === 'Skip' && sk1.open === 'sole' && /\(zone 1 of 3\)$/.test(sk1.text)
+      && sk2.open === 'calf' && /^Get into position: starts in (10|9) s \(zone 2 of 3\)$/.test(sk2.text) && /^Next zone: /.test(sk2.toast) && sk2.day === 'true' && sk2at === 'mz-skip'
+      && /^Paused: /.test(sk2p.text) && sk3.open === 'shin' && /^Get into position: starts in (10|9) s \(zone 3 of 3\)$/.test(sk3.text) && sk3.pause === 'Pause'
+      && sk4.toast === 'Day 1 is finished and ticked.' && sk4.day === 'false' && sk4.ticked === 'true' && sk4.skip === '' && !skipMissing.length,
+      `one zone alone: Skip button "${sk0.skip}" | day run: "${sk1.text}", button "${sk1.skip}" | skipped with Enter: zone ${sk2.open}, "${sk2.text}", notice "${sk2.toast}", focus on ${sk2at} | paused ("${sk2p.text}") then skipped: zone ${sk3.open}, "${sk3.text}" | last zone skipped: notice "${sk4.toast}", day button pressed=${sk4.day}, ticked=${sk4.ticked}${skipMissing.length ? ' | untranslated: ' + skipMissing.join(', ') : ''}`);
+  }
+  {
     // Keyboard: pressing a button in the panel draws the panel again, which replaces
     // every button. The one just pressed must still hold the focus afterwards (found
     // again by what it does), or the next Tab would start from the top of the page.
