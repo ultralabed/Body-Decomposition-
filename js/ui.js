@@ -2007,7 +2007,14 @@ function startZoneTimer(id, run = null) {
           if (!days.includes(run.day)) store.set('massDone', { week: weekStart(), days: [...days, run.day].sort() });
           msg = t('第 {n} 天全部按完了，已經打勾。', { n: run.day + 1 });
         }
-        stopZoneTimer(); zoneDone = id; beep(run ? 3 : 2); toast(msg); announce(msg); render(); return;
+        stopZoneTimer(); zoneDone = id; beep(run ? 3 : 2); toast(msg); announce(msg);
+        // A day's run is over: the last zone closes and the panel shows the day's tick with
+        // the next day's start button under it (on a phone the open zone hid both).
+        const plan = run && tab === 'massage' && massView === 'plan';
+        if (plan) openZone = null;
+        render();
+        if (plan) sheetBody.querySelector(`[data-act="mdone"][data-i="${run.day}"]`)?.scrollIntoView({ block: 'center' });
+        return;
       }
     }
     const text = timerText(z);

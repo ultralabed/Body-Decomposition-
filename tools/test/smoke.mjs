@@ -673,7 +673,9 @@ try {
     const runSide = await runNow(0);
     const toCalf = await zoneIs('calf'); const run2 = await runNow(0);
     const toShin = await zoneIs('shin'); const run3 = await runNow(0);
-    const ended = await textIs('^Both sides done'); await p.waitForTimeout(100); const run4 = await runNow(0);
+    // at the end the last zone closes and the panel shows the day's tick (on a phone the open zone hid it)
+    const ended = await p.waitForFunction(() => document.querySelector('#sheet-body [data-act="mdone"][data-i="0"]')?.getAttribute('aria-pressed') === 'true', null, { timeout: 15000 }).then(() => true).catch(() => false); await p.waitForTimeout(100); const run4 = await runNow(0);
+    const tickSeen = await p.evaluate(() => { const b = document.querySelector('#sheet-body').getBoundingClientRect(), r = document.querySelector('#sheet-body [data-act="mdone"][data-i="0"]').getBoundingClientRect(); return r.top >= b.top && r.bottom <= b.bottom; });
     // day 4 on your own: three zones, not four; "stop" ends it
     await p.evaluate(() => { window.__bdTickMs = 400; });
     await tapRun('[data-act="mday-run"][data-i="3"]', 100); const run5 = await runNow(3);
@@ -687,11 +689,11 @@ try {
     check('massage gun: a day of the plan runs zone by zone and ticks itself',
       run0.pressed === 'false' && /Start day 1: timed zone by zone/.test(run0.label) && run1.pressed === 'true' && run1.label === 'Stop the timer for day 1' && run1.open === 'sole' && /^Get into position: starts in \d+ s \(zone 1 of 3\)$/.test(run1.text) && side1
       && toCalf && /\(zone 2 of 3\)$/.test(run2.text) && run2.lit === 'lateral head of gastrocnemius,medial head of gastrocnemius,soleus' && toShin && /\(zone 3 of 3\)$/.test(run3.text)
-      && ended && run4.pressed === 'false' && run4.ticked === 'true' && run4.toast === 'Day 1 is finished and ticked.' && /"days":\[0\]/.test(run4.stored) && run4.open === 'shin'
+      && ended && run4.pressed === 'false' && run4.ticked === 'true' && run4.toast === 'Day 1 is finished and ticked.' && /"days":\[0\]/.test(run4.stored) && run4.open === '' && tickSeen
       && /^prep:\d+:44px$/.test(run1.big) && /^count:\d+:44px$/.test(runSide.big) && run4.big === '' && run6.big === ''
       && run5.pressed === 'true' && run5.open === 'upper-trap' && /\(zone 1 of 3\)$/.test(run5.text) && run6.pressed === 'false' && !/zone 1 of/.test(run6.text) && run6.ticked === 'false'
       && run7.pressed === 'true' && /\(zone 1 of 4\)$/.test(run7.text) && run8.pressed === 'false' && run8.open === 'lats' && !/zone \d of/.test(run8.text) && !runMissing.length,
-      `before: "${run0.label}" | started: "${run1.label}", zone ${run1.open}, "${run1.text}", big number ${run1.big} | side 1 reached: ${side1} (big number ${runSide.big}; after the end: "${run4.big}") | moved on to calf: ${toCalf} ("${run2.text}", lit: ${run2.lit.split(',').length} muscles) | to shin: ${toShin} ("${run3.text}") | ended: ${ended}, notice "${run4.toast}", day ticked: ${run4.ticked}, stored ${run4.stored} | day 4 alone: "${run5.text}", after stop pressed=${run6.pressed} | day 4 with a helper: "${run7.text}", after opening another zone pressed=${run8.pressed}, open ${run8.open}${runMissing.length ? ' | untranslated: ' + runMissing.join(', ') : ''}`);
+      `before: "${run0.label}" | started: "${run1.label}", zone ${run1.open}, "${run1.text}", big number ${run1.big} | side 1 reached: ${side1} (big number ${runSide.big}; after the end: "${run4.big}") | moved on to calf: ${toCalf} ("${run2.text}", lit: ${run2.lit.split(',').length} muscles) | to shin: ${toShin} ("${run3.text}") | ended: ${ended}, notice "${run4.toast}", day ticked: ${run4.ticked}, zone left open: "${run4.open}", tick in sight: ${tickSeen}, stored ${run4.stored} | day 4 alone: "${run5.text}", after stop pressed=${run6.pressed} | day 4 with a helper: "${run7.text}", after opening another zone pressed=${run8.pressed}, open ${run8.open}${runMissing.length ? ' | untranslated: ' + runMissing.join(', ') : ''}`);
   }
   {
     // The countdown goes by the clock, not by ticks: a phone stops the ticks while its
@@ -785,7 +787,7 @@ try {
       sk0.pause === 'Pause' && sk0.skip === '' && sk1.skip === 'Skip' && sk1.open === 'sole' && /\(zone 1 of 3\)$/.test(sk1.text)
       && sk2.open === 'calf' && /^Get into position: starts in (10|9) s \(zone 2 of 3\)$/.test(sk2.text) && /^Next zone: /.test(sk2.toast) && sk2.day === 'true' && sk2at === 'mz-skip'
       && /^Paused: /.test(sk2p.text) && sk3.open === 'shin' && /^Get into position: starts in (10|9) s \(zone 3 of 3\)$/.test(sk3.text) && sk3.pause === 'Pause'
-      && sk4.toast === 'Day 1 is finished and ticked.' && sk4.day === 'false' && sk4.ticked === 'true' && sk4.skip === '' && !skipMissing.length,
+      && sk4.toast === 'Day 1 is finished and ticked.' && sk4.day === 'false' && sk4.ticked === 'true' && sk4.skip === '' && sk4.open === '' && !skipMissing.length,
       `one zone alone: Skip button "${sk0.skip}" | day run: "${sk1.text}", button "${sk1.skip}" | skipped with Enter: zone ${sk2.open}, "${sk2.text}", notice "${sk2.toast}", focus on ${sk2at} | paused ("${sk2p.text}") then skipped: zone ${sk3.open}, "${sk3.text}" | last zone skipped: notice "${sk4.toast}", day button pressed=${sk4.day}, ticked=${sk4.ticked}${skipMissing.length ? ' | untranslated: ' + skipMissing.join(', ') : ''}`);
   }
   {
