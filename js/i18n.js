@@ -370,6 +370,7 @@ const EN = {
   '這一週五天都按完了，剩下的日子讓身體休息。': 'All five days done this week. Let the body rest on the others.',
   '這一週按完 {n} / 5 天。接下來：第 {d} 天。': '{n} of 5 days done this week. Next: day {d}.',
   '✓ 第 {n} 天按完了（再點一下取消）': '✓ Day {n} done (tap again to undo)', '第 {n} 天按完了': 'Day {n} done',
+  '接著伸展：這一天的 {n} 個伸展': 'Stretch afterwards: the {n} stretches for this day',
   '打勾的紀錄只存在這台裝置上，每個星期一會重新開始。': 'The ticks are kept on this device only and start again every Monday.',
   '搭配按摩槍（點一下看怎麼按）': 'With a massage gun (tap to see how)',
   '用按摩槍按它（點一下看怎麼按）': 'Massage gun zones for it (tap to see how)', '用按摩槍按它': 'With a massage gun',

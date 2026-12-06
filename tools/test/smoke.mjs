@@ -770,7 +770,8 @@ try {
     const tapK = async (sel, ms = 300) => { await p.evaluate((q) => document.querySelector('#sheet-body ' + q).click(), sel); await p.waitForTimeout(ms); };
     const kNow = () => p.evaluate(() => ({ text: document.querySelector('#zone-timer')?.textContent || '', skip: document.querySelector('#sheet-body [data-act="mz-skip"]')?.textContent || '', pause: document.querySelector('#sheet-body [data-act="mz-pause"]')?.textContent || '',
       toast: document.querySelector('#toast').hidden ? '' : document.querySelector('#toast').textContent, open: document.querySelector('#sheet-body .zone.open > [data-act="mz"]')?.dataset.id || '',
-      day: document.querySelector('#sheet-body [data-act="mday-run"][data-i="0"]')?.getAttribute('aria-pressed') || '', ticked: document.querySelector('#sheet-body [data-act="mdone"][data-i="0"]')?.getAttribute('aria-pressed') || '' }));
+      day: document.querySelector('#sheet-body [data-act="mday-run"][data-i="0"]')?.getAttribute('aria-pressed') || '', ticked: document.querySelector('#sheet-body [data-act="mdone"][data-i="0"]')?.getAttribute('aria-pressed') || '',
+      st: document.querySelectorAll('#sheet-body .day-st [data-act="stretch"]').length }));
     await tapK('[data-act="mwho"][data-v="self"]'); await tapK('[data-act="mzview"][data-v="zones"]');
     await p.evaluate(() => { if (!document.querySelector('#sheet-body .zone.open > [data-act="mz"][data-id="palm"]')) document.querySelector('#sheet-body [data-act="mz"][data-id="palm"]').click(); }); await p.waitForTimeout(900);
     await tapK('.zone.open [data-act="mz-timer"]', 150); const sk0 = await kNow(); await tapK('.zone.open [data-act="mz-timer"]', 150);
@@ -787,8 +788,39 @@ try {
       sk0.pause === 'Pause' && sk0.skip === '' && sk1.skip === 'Skip' && sk1.open === 'sole' && /\(zone 1 of 3\)$/.test(sk1.text)
       && sk2.open === 'calf' && /^Get into position: starts in (10|9) s \(zone 2 of 3\)$/.test(sk2.text) && /^Next zone: /.test(sk2.toast) && sk2.day === 'true' && sk2at === 'mz-skip'
       && /^Paused: /.test(sk2p.text) && sk3.open === 'shin' && /^Get into position: starts in (10|9) s \(zone 3 of 3\)$/.test(sk3.text) && sk3.pause === 'Pause'
-      && sk4.toast === 'Day 1 is finished and ticked.' && sk4.day === 'false' && sk4.ticked === 'true' && sk4.skip === '' && sk4.open === '' && !skipMissing.length,
-      `one zone alone: Skip button "${sk0.skip}" | day run: "${sk1.text}", button "${sk1.skip}" | skipped with Enter: zone ${sk2.open}, "${sk2.text}", notice "${sk2.toast}", focus on ${sk2at} | paused ("${sk2p.text}") then skipped: zone ${sk3.open}, "${sk3.text}" | last zone skipped: notice "${sk4.toast}", day button pressed=${sk4.day}, ticked=${sk4.ticked}${skipMissing.length ? ' | untranslated: ' + skipMissing.join(', ') : ''}`);
+      && sk4.toast === 'Day 1 is finished and ticked.' && sk4.day === 'false' && sk4.ticked === 'true' && sk4.skip === '' && sk4.open === '' && sk3.st === 0 && sk4.st === 4 && !skipMissing.length,
+      `one zone alone: Skip button "${sk0.skip}" | day run: "${sk1.text}", button "${sk1.skip}" | skipped with Enter: zone ${sk2.open}, "${sk2.text}", notice "${sk2.toast}", focus on ${sk2at} | paused ("${sk2p.text}") then skipped: zone ${sk3.open}, "${sk3.text}" | last zone skipped: notice "${sk4.toast}", day button pressed=${sk4.day}, ticked=${sk4.ticked}, the day's stretches listed: ${sk4.st}${skipMissing.length ? ' | untranslated: ' + skipMissing.join(', ') : ''}`);
+  }
+  {
+    // A ticked day lists its stretches once, under its tick (during a day's run nobody
+    // reaches the stretches inside each zone). Not while a zone is open: that zone's card
+    // shows its own, and the same stretch card must not be in the panel twice.
+    await p.evaluate(() => { localStorage.removeItem('bd.massDone'); const b = document.querySelector('[data-tab="massage"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(300);
+    const tapD = async (sel, ms = 300) => { await p.evaluate((q) => document.querySelector('#sheet-body ' + q).click(), sel); await p.waitForTimeout(ms); };
+    const dNow = () => p.evaluate(() => ({
+      btns: [...document.querySelectorAll('#sheet-body [data-act="mday-st"]')].map((x) => `${+x.dataset.i + 1}:${x.textContent.trim()}:${x.getAttribute('aria-expanded')}`).join(' / '),
+      list: [...document.querySelectorAll('#sheet-body .day-st [data-act="stretch"] b')].map((x) => x.textContent.trim()).join(' | '),
+      steps: document.querySelectorAll('#sheet-body .day-st ol.steps li').length, twice: (() => { const ids = [...document.querySelectorAll('#sheet-body [data-act="stretch"]')].map((x) => x.dataset.id); return ids.length - new Set(ids).size; })() }));
+    await tapD('[data-act="mzview"][data-v="plan"]');
+    const ds0 = await dNow();
+    await tapD('[data-act="mdone"][data-i="3"]'); const ds1 = await dNow();
+    await tapD('[data-act="mday-st"][data-i="3"]'); const ds2 = await dNow();
+    await tapD('.day-st [data-act="stretch"]', 200);
+    await p.waitForFunction(() => document.querySelectorAll('#sheet-body .day-st ol.steps li').length > 0, null, { timeout: 15000 }).catch(() => {});
+    const ds3 = await dNow();
+    // day 5 shares one stretch with day 4: opening its list closes day 4's, so no card is there twice
+    await tapD('[data-act="mdone"][data-i="4"]'); await tapD('[data-act="mday-st"][data-i="4"]'); const ds4 = await dNow();
+    await tapD('[data-act="mz"][data-id="lats"]', 900); const ds5 = await dNow();
+    await tapD('[data-act="mz"][data-id="lats"]', 500); const ds6 = await dNow();
+    await tapD('[data-act="mdone"][data-i="4"]'); const ds7 = await dNow();
+    const dsMissing = await p.evaluate('[...(globalThis.__i18nMissing || [])]');
+    await p.evaluate(() => { localStorage.removeItem('bd.massDone'); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(400);
+    check('massage gun: a ticked day lists its stretches under the tick',
+      ds0.btns === '' && ds1.btns === '4:Stretch afterwards: the 6 stretches for this day:false' && ds1.list === ''
+      && /:true$/.test(ds2.btns) && ds2.list.split(' | ').length === 6 && /^Upper trapezius stretch \| Levator scapulae stretch/.test(ds2.list) && ds3.steps > 0 && ds3.twice === 0
+      && /^4:[^/]+:false \/ 5:Stretch afterwards: the 7 stretches for this day:true$/.test(ds4.btns) && ds4.list.split(' | ').length === 7 && /Cross-body shoulder stretch/.test(ds4.list) && ds4.twice === 0
+      && ds5.btns === '' && ds5.list === '' && ds5.twice === 0 && /5:[^/]+:true$/.test(ds6.btns) && ds7.btns === '4:Stretch afterwards: the 6 stretches for this day:false' && !dsMissing.length,
+      `nothing ticked: "${ds0.btns}" | day 4 ticked: "${ds1.btns}" | opened: ${ds2.list} | first stretch opened: ${ds3.steps} steps | day 5 ticked and opened: "${ds4.btns}", ${ds4.list.split(' | ').length} stretches, same card twice: ${ds4.twice} | a zone open: "${ds5.btns}" | zone closed: "${ds6.btns}" | day 5 unticked: "${ds7.btns}"${dsMissing.length ? ' | untranslated: ' + dsMissing.join(', ') : ''}`);
   }
   {
     // On a phone the panel is short: when a day's run opens a zone, the timer row starts

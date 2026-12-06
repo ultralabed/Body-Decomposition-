@@ -1945,6 +1945,7 @@ let zoneDone = null;  // the zone whose countdown has just finished
 // into position, its two sides, then the next zone opens by itself; after the
 // last one the day is ticked. Opening anything else, or "stop", ends the run.
 let dayRun = null;
+let planStretch = null; // the ticked day whose stretches are listed in the plan
 const PREP_SEC = 10;
 let beepCtx = null, wakeLock = null;
 function beep(times) {
@@ -2023,9 +2024,9 @@ function startZoneTimer(id, run = null) {
         }
         stopZoneTimer(); zoneDone = id; beep(run ? 3 : 2); toast(msg); announce(msg);
         // A day's run is over: the last zone closes and the panel shows the day's tick with
-        // the next day's start button under it (on a phone the open zone hid both).
+        // the day's stretches listed under it (on a phone the open zone hid the tick).
         const plan = run && tab === 'massage' && massView === 'plan';
-        if (plan) openZone = null;
+        if (plan) { openZone = null; planStretch = run.day; openStretch = null; }
         render();
         if (plan) sheetBody.querySelector(`[data-act="mdone"][data-i="${run.day}"]`)?.scrollIntoView({ block: 'center' });
         return;
@@ -2165,6 +2166,17 @@ function massageHowHtml() {
     <div class="h3">${t('有這些情況，先問醫師再用')}</div>
     <ul class="steps">${li(H.ask)}</ul>`;
 }
+// During a day's run nobody reaches the stretches listed in each zone, and afterwards
+// they are folded away in the zone cards. A ticked day lists them once, under its tick.
+// Not while a zone is open: its card shows its own stretches, and a stretch card must
+// not be in the panel twice (one id, one open card).
+const dayStretches = (d) => [...new Set(d.zones.flatMap((id) => zoneById(id).st))].map((id) => STRETCHES.find((x) => x.id === id)).filter(Boolean);
+function dayStretchHtml(d, i, ok) {
+  if (!ok || openZone) return '';
+  const sts = dayStretches(d), open = planStretch === i;
+  return `<button class="btn wide" style="margin-top:6px" data-act="mday-st" data-i="${i}" aria-expanded="${open}">${t('接著伸展：這一天的 {n} 個伸展', { n: sts.length })}</button>` +
+    (open ? `<div class="day-st" style="margin-top:8px">${stretchHtml(sts)}</div>` : '');
+}
 function massageHtml() {
   const who = `<div class="who"><span id="who-l">${t('誰來按')}</span><div class="seg" role="group" aria-labelledby="who-l">${[['self', t('自己按')], ['partner', t('別人幫忙按')]].map(([v, label]) => `<button data-act="mwho" data-v="${v}" aria-pressed="${massWho === v}">${label}</button>`).join('')}</div></div>`;
   const seg = `<div class="seg" style="margin-bottom:10px">${[['how', t('怎麼用')], ['zones', t('按哪裡')], ['sore', t('哪裡酸')], ['plan', t('五天計畫')]].map(([v, label]) => `<button data-act="mzview" data-v="${v}" aria-pressed="${massView === v}">${label}</button>`).join('')}</div>`;
@@ -2193,7 +2205,7 @@ function massageHtml() {
         return `<div class="h3">${ok ? '✓ ' : ''}${t('第 {n} 天', { n: i + 1 })}　${esc(L(d.area))}　·　${t('約 {n} 分鐘', { n: dayMinutes(d) })}</div>
           <button class="btn wide${running ? '' : ' primary'}" style="margin-bottom:8px" data-act="mday-run" data-i="${i}" aria-pressed="${running}">${running ? t('停止第 {n} 天的計時', { n: i + 1 }) : t('▶ 開始第 {n} 天：一區接一區自動計時', { n: i + 1 })}</button>` +
           d.zones.map((id, j) => zoneCard(zoneById(id), { next: d.zones[j + 1] ? zoneById(d.zones[j + 1]) : null })).join('') +
-          `<button class="btn wide" data-act="mdone" data-i="${i}" aria-pressed="${ok}">${ok ? t('✓ 第 {n} 天按完了（再點一下取消）', { n: i + 1 }) : t('第 {n} 天按完了', { n: i + 1 })}</button>`;
+          `<button class="btn wide" data-act="mdone" data-i="${i}" aria-pressed="${ok}">${ok ? t('✓ 第 {n} 天按完了（再點一下取消）', { n: i + 1 }) : t('第 {n} 天按完了', { n: i + 1 })}</button>` + dayStretchHtml(d, i, ok);
       }).join('') + `<p class="fine">${t('打勾的紀錄只存在這台裝置上，每個星期一會重新開始。')}</p>
         <div class="h3">${t('帶著走')}</div>
         <p class="hint">${t('整份計畫印成一張表：每一區按多久、用哪個頭、要避開哪裡，還有四個星期的打勾格。')}</p>
@@ -2487,8 +2499,10 @@ const actions = {
   mdone: (el) => {
     const i = +el.dataset.i, days = massDone();
     store.set('massDone', { week: weekStart(), days: days.includes(i) ? days.filter((x) => x !== i) : [...days, i].sort() });
+    if (planStretch === i) planStretch = null;
     render();
   },
+  'mday-st': (el) => { const i = +el.dataset.i; planStretch = planStretch === i ? null : i; openStretch = null; openVideo = null; render(); },
   cond: (el) => showCondition(el.dataset.id, true),
   nerve: (el) => {
     const n = nerveById(el.dataset.id), parts = nerveParts(n.id);
