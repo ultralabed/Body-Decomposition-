@@ -2207,7 +2207,8 @@ function massageHtml() {
   if (massView === 'sore') {
     const p = massPick && pickById(massPick);
     // The listed zones can be timed one after another, like a day of the plan (no tick at the end).
-    const run = p ? runZones(p) : [], running = !!p && dayRun?.pick === p.id && !!zoneTimer;
+    // While it runs, the count is the run's own: switching "who" midway does not change the zones being timed.
+    const running = !!p && dayRun?.pick === p.id && !!zoneTimer, run = running ? dayRun.zones : p ? runZones(p) : [];
     const runBtn = run.length < 2 ? '' : `<button class="btn wide${running ? '' : ' primary'}" style="margin-bottom:8px" data-act="mpick-run" aria-pressed="${running}">${running ? t('停止這 {n} 區的計時', { n: run.length }) : t('▶ 這 {n} 區一區接一區自動計時', { n: run.length })}</button>` +
       (run.length < p.zones.length ? `<p class="hint" style="margin-top:-2px">${t('自己按的時候會跳過按不到的區。')}</p>` : '') +
       // after a run: a line that says so and the stretches of the zones just treated
