@@ -626,7 +626,25 @@ function looserWords(q) {
   const zh = q.replace(/的/g, '').replace(/(肌肉|疼痛|酸痛|痠痛|痛|訓練|運動|拉傷|扭傷|受傷|緊繃|很緊|抽筋)$/, '').replace(/([^股脛腓肱橈尺髖髕跟距骰舟鎖])骨$/, '$1');
   // 「腰好痛」「我的手腕痛」「肩膀痛痛的」: without 「我的」, 「好／很」 and the pain at the end
   const zhSaid = q.replace(/^我的?|[的了]/g, '').replace(/(痛痛|疼痛|酸痛|痠痛|痛|疼)+$/, '').replace(/(好|很|超|有點|一直|非常|真的)$/, '');
-  return [...new Set([noPlural, noFill, noFill.split(/\s+/).map(single).join(' '), q.replace(/的/g, '').replace(/肌肉$/, '肌'), zh, zhSaid])].filter((v) => v && v !== q);
+  return [...new Set([noPlural, noFill, noFill.split(/\s+/).map(single).join(' '), q.replace(/的/g, '').replace(/肌肉$/, '肌'), zh, zhSaid, bodyWord(q)])].filter((v) => v && v !== q);
+}
+// Last try: the body part named somewhere in a sentence ("my wrist hurts when typing",
+// 「打字的時候手腕痛」) — an everyday name of a body area, zone or sore place, never an activity;
+// in Chinese the longest first, and a one-character one (「腰」) only at the end.
+function bodyWord(q) {
+  const sport = new Set(MASSAGE_PICKS.find((g) => g.id === 'after').items.map((x) => x.id));
+  const sportWords = new Set(Object.entries(PICK_ALIASES).filter(([id]) => sport.has(id)).flatMap(([, l]) => l));
+  const all = [...new Set([...Object.values(REGION_ALIASES), ...Object.values(ZONE_ALIASES), ...Object.entries(PICK_ALIASES).filter(([id]) => !sport.has(id)).map(([, l]) => l)].flat())].filter((a) => !sportWords.has(a));
+  // the activity's own words out first: 「練腿」 and "leg day" are not the leg, "when sitting" stays context
+  for (const a of [...sportWords].filter((x) => x.length > 1).sort((x, y) => y.length - x.length)) q = q.split(a).join(' ');
+  q = q.replace(/\s+/g, ' ').trim();
+  if (/[\x00-\x7f]/.test(q)) {
+    const ws = q.split(/\s+/);
+    for (let i = 0; i + 1 < ws.length; i++) if (all.includes(ws[i] + ' ' + ws[i + 1])) return ws[i] + ' ' + ws[i + 1];
+    return ws.find((w) => all.includes(w)) || '';
+  }
+  const t = q.replace(/(痛痛|疼痛|酸痛|痠痛|痛|疼|酸|痠)+$/, '').replace(/(好|很|超|有點|一直|非常|真的)$/, '');
+  return all.filter((a) => !/[\x00-\x7f]/.test(a)).sort((a, b) => b.length - a.length).find((a) => (a.length > 1 ? t.includes(a) : t.endsWith(a))) || '';
 }
 // What people look for that this model does not have: said plainly instead of
 // only "nothing found".
@@ -812,6 +830,7 @@ function setupSearch() {
     const loose = (w) => {
       let got = find(w), used = w;
       if (!got.length) for (const v of looserWords(w)) { got = find(v); if (got.length) { used = v; break; } }
+      if (RISK_WORD.test(w)) return got; // 「手術後肩膀痛」: the shoulder, but no massage row under it
       let zones = massageRows(w, null);
       if (!zones.length && used !== w) zones = massageRows(used, null);
       // nothing else found at all: the zones of the looser words; with a pain word,
@@ -833,8 +852,10 @@ function setupSearch() {
       let top = [], rest = ask.rests[0];
       for (const r of ask.rests) { top = massageRows(r, ask); if (top.length) { rest = r; break; } }
       if (!top.length) top = massagePartRows(ask.rests[ask.rests.length - 1], ask);
-      let others = loose(rest);
-      if (!top.length && !others.length && ask.rests[1]) others = loose(ask.rests[1]);
+      // 「懷孕腰酸」: a warning in a sore-place question leaves only the "Sore?" view (its note says to see a doctor first)
+      const risky = !top.length && RISK_WORD.test(q0);
+      let others = risky ? [] : loose(rest);
+      if (!risky && !top.length && !others.length && ask.rests[1]) others = loose(ask.rests[1]);
       scored = [...whole.filter(([s]) => s < 1), ...top.sort((x, y) => x[0] - y[0]), ...whole.filter(([s]) => s >= 1), ...others]
         .filter(([, e]) => { const h = rowOf(e); if (seen.has(h)) return false; seen.add(h); return true; });
       if (!scored.length) scored = [[0, { row: panelRow({ tab: 'massage', view: ask.sore ? 'sore' : 'zones' }), en: '' }]];
