@@ -114,7 +114,7 @@ node tools/test/a11y.mjs           # unnamed buttons, text contrast (both themes
 node tools/test/monkey.mjs         # presses random controls (repeatable by seed) and reports script errors; --device landscape for a phone held sideways, --size 932x430 for another size
 node tools/test/framing.mjs        # after a search row lights something: is it in sight, or behind a panel or bar? (desktop, phone, small phone, phone held sideways)
 node tools/test/focus.mjs          # presses every button of the bars and the panels, and opens search rows, with the keyboard: does the focus fall back to the page? Also answers three questions of each kind of quiz (--lang zh, --size WxH, --max N, --quiz)
-node tools/test/modes.mjs          # enters every mode, interrupts it 34 ways (eleven of them search rows), presses what is left; reports script errors; --device phone or landscape
+node tools/test/modes.mjs          # enters every mode, interrupts it 34 ways (eleven of them search rows), presses what is left; reports script errors, and names the modes where an interrupt could not be done, with what was on screen; --device phone or landscape, --leave a,b / --only name to run a slice
 ```
 
 Work notes, the to-do list and the rules for contributors are in [ROADMAP.md](ROADMAP.md).

@@ -111,7 +111,7 @@ node tools/test/a11y.mjs           # 無障礙檢查：沒有名稱的按鈕、�
 node tools/test/monkey.mjs         # 亂按測試：隨機按畫面上的按鈕（用種子可以重現），回報程式錯誤；加 --device landscape 測橫拿的手機，--size 932x430 換別的大小
 node tools/test/framing.mjs        # 鏡頭測試：搜尋後亮起來的構造看得到嗎，還是被面板或選取條擋住？（桌機、手機、小手機、橫拿的手機）
 node tools/test/focus.mjs          # 焦點測試：用鍵盤把各個工具列和每個面板的按鈕按一遍、打開搜尋結果，焦點有沒有掉回頁面？也會把每種測驗各答三題（--lang zh、--size WxH、--max N、--quiz）
-node tools/test/modes.mjs          # 進入每一種模式，用 34 種方式打斷（其中 11 種是搜尋結果列），再按剩下的按鈕，回報程式錯誤；可加 --device phone 或 landscape（橫拿）
+node tools/test/modes.mjs          # 進入每一種模式，用 34 種方式打斷（其中 11 種是搜尋結果列），再按剩下的按鈕，回報程式錯誤；某種打斷做不到時，會寫出是哪些模式、當時畫面是什麼樣子；可加 --device phone 或 landscape（橫拿），--leave a,b 或 --only 名稱 只跑一部分
 ```
 
 工作筆記、待辦清單和協作規則在 [ROADMAP.md](ROADMAP.md)。
