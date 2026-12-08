@@ -503,7 +503,7 @@ const ZONE_ALIASES = {
   calf: ['小腿', '小腿肚', 'calves', 'calf'],
   shin: ['小腿前側', '脛前', 'shin', 'shins'],
   quads: ['大腿', '股四頭', '股四頭肌', 'quads', 'quad', 'quadriceps', 'thigh', 'thighs'],
-  hams: ['大腿', '腿後', '腿後肌', '膕旁肌', '大腿後肌', 'hamstrings', 'hamstring', 'hams', 'thigh', 'thighs'],
+  hams: ['大腿', '腿後', '大腿後面', '腿後肌', '膕旁肌', '大腿後肌', 'hamstrings', 'hamstring', 'hams', 'thigh', 'thighs'],
   adductors: ['大腿', '鼠蹊', '內收肌', 'adductors', 'adductor', 'groin', 'thigh', 'thighs'],
   glutes: ['屁股', '臀', '臀肌', 'glutes', 'glute', 'butt', 'buttock', 'bum'],
   'outer-hip': ['髖', '髖部', '大腿外側', '髂脛束', 'hip', 'hips', 'outer thigh', 'it band', 'itb', 'tfl'],
@@ -528,16 +528,16 @@ const PICK_ALIASES = {
   elbow: ['手肘', '前臂', '手臂', 'elbow', 'forearm', 'forearms', 'arm', 'arms'],
   wrist: ['手腕', '手', '手掌', 'wrist', 'wrists', 'hand', 'hands'],
   hip: ['屁股', '臀', '臀部', '髖', '髖部', 'hip', 'hips', 'buttocks', 'butt', 'glutes', 'glute'],
-  'thigh-front': ['大腿', '膝蓋', '膝', '股四頭', '股四頭肌', 'thigh', 'thighs', 'quads', 'quad', 'knee', 'knees'],
-  'thigh-back': ['大腿', '腿後', '膕旁肌', 'thigh', 'thighs', 'hamstrings', 'hamstring'],
+  'thigh-front': ['大腿', '大腿前面', '膝蓋', '膝', '股四頭', '股四頭肌', 'thigh', 'thighs', 'quads', 'quad', 'knee', 'knees'],
+  'thigh-back': ['大腿', '腿後', '大腿後面', '膕旁肌', 'thigh', 'thighs', 'hamstrings', 'hamstring'],
   'thigh-inner': ['大腿', '鼠蹊', '內收肌', 'thigh', 'thighs', 'groin', 'adductors'],
-  calf: ['小腿肚', '腿', 'calf', 'calves', 'shin', 'shins', 'leg', 'legs'],
+  calf: ['小腿肚', '小腿後面', '腿', 'calf', 'calves', 'shin', 'shins', 'leg', 'legs'],
   foot: ['腳', '腳掌', '足底', '腳底板', 'foot', 'feet', 'heel', 'arch'],
   'chest-arm': ['胸肌', '上臂', '手臂', '二頭肌', '三頭肌', 'pecs', 'upper arm', 'arm', 'arms', 'biceps', 'triceps'],
   run: ['跑步', '慢跑', '路跑', '馬拉松', '健走', '走路', '爬山', '登山', 'running', 'run', 'jogging', 'marathon', 'walking', 'hiking', 'hike'],
   cycle: ['騎車', '單車', '自行車', '腳踏車', '飛輪', 'cycling', 'bike', 'biking', 'spinning'],
-  racket: ['羽球', '羽毛球', '網球', '桌球', '乒乓球', '匹克球', 'badminton', 'tennis', 'table tennis', 'ping pong', 'pickleball', 'squash'],
-  jump: ['籃球', '排球', 'basketball', 'volleyball'],
+  racket: ['打球', '羽球', '羽毛球', '網球', '桌球', '乒乓球', '匹克球', 'badminton', 'tennis', 'table tennis', 'ping pong', 'pickleball', 'squash'],
+  jump: ['打球', '籃球', '排球', 'basketball', 'volleyball'],
   swim: ['游泳', 'swimming', 'swim'],
   'gym-upper': ['重訓', '健身', '健身房', '上半身', 'weights', 'weight training', 'gym', 'lifting', 'upper body'],
   'gym-lower': ['重訓', '健身', '健身房', '下半身', '練腿', 'weights', 'weight training', 'gym', 'lifting', 'lower body', 'leg day'],
@@ -547,8 +547,11 @@ const PICK_ALIASES = {
 // "sore", "tight")? Gives the other words, or null. "Pain" is left out on
 // purpose: pain is a reason to look at the structure, not to reach for the gun.
 const MASSAGE_WORD = /按摩槍|筋膜槍|按摩|massage gun|massager|massaging|massage|percussion|theragun/g;
-const SORE_WORD = /酸痛|痠痛|[很好超]?[酸痠]+|緊繃|[很好超]緊|緊緊的?|僵硬|\b(sore|soreness|tight|tightness|stiff|stiffness|achy|aching|aches?|knots?)\b/g; // not "pain": a pain is for a doctor first ("knee pain" finds no massage row)
+const SORE_WORD = /酸痛|痠痛|[很好超]?[酸痠]+|[很好超]?緊(?:繃|緊的?)?|僵硬|\b(sore|soreness|tight|tightness|stiff|stiffness|achy|aching|aches?|knots?)\b/g; // not "pain": a pain is for a doctor first ("knee pain" finds no massage row)
 const ASK_FILLER = new Set(['my', 'the', 'a', 'an', 'for', 'how', 'to', 'after', 'in', 'of', 'on', 'is', 'are', 'with', 'use', 'using', 'gun', 'i', 'have', 'got', 'feel', 'feels', 'very', 'really', 'so', 'muscle', 'muscles', 'and']);
+// 「跑完步」「爬山後」「打完球」, "after running": the activity without the "after".
+const noAfter = (w) => w.replace(/\b(after|before|post|pre)\b\s*/g, '').replace(/^剛/, '').replace(/([^\x00-\x7f])完(?=[^\x00-\x7f])/, '$1')
+  .replace(/(.)(之後|以後|後|完|之前|以前)$/, '$1').trim();
 function massageAsk(q) {
   const massage = q.search(MASSAGE_WORD) >= 0, sore = q.search(SORE_WORD) >= 0;
   if (!massage && !sore) return null;
@@ -556,8 +559,8 @@ function massageAsk(q) {
     .split(/\s+/).map((w) => w.replace(/(.)肌肉$/, '$1')).filter((w) => w && !ASK_FILLER.has(w)).join(' ')
     .replace(/([^\x00-\x7f])\s+(?=[^\x00-\x7f])/g, '$1');
   if (!rest) return null;
-  // 「跑步後酸痛」: also without the "after" at the end.
-  const short = rest.replace(/(.)(之後|以後|後|完)$/, '$1');
+  // 「跑步後酸痛」「跑完步腿酸」: also without the "after".
+  const short = noAfter(rest) || rest;
   return { rests: short === rest ? [rest] : [rest, short], massage, sore };
 }
 // A muscle's own name finds the zone it lies in ("massage piriformis" → buttocks),
@@ -773,8 +776,10 @@ function setupSearch() {
     const loose = (w) => {
       let got = find(w), used = w;
       if (!got.length) for (const v of looserWords(w)) { got = find(v); if (got.length) { used = v; break; } }
-      const zones = massageRows(w, null);
-      return [...got, ...(zones.length || used === w ? zones : massageRows(used, null)).sort((x, y) => x[0] - y[0])];
+      let zones = massageRows(w, null);
+      if (!zones.length && used !== w) zones = massageRows(used, null);
+      if (!zones.length && noAfter(w) && noAfter(w) !== w) zones = massageRows(noAfter(w), null); // 「跑完步」, "after running"
+      return [...got, ...zones.sort((x, y) => x[0] - y[0])];
     };
     const rowOf = (e) => e.row || (e.lm ? lmRow(e) : e.mg ? mgRow(e) : e.rg ? rgRow(e) : resRow(e));
     const ask = massageAsk(q0);
