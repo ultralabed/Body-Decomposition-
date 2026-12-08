@@ -1966,6 +1966,18 @@ let planStretch = null; // the ticked day whose stretches are listed in the plan
 let pickDone = null;    // { id, n }: the sore place or activity whose run has just finished
 const PREP_SEC = 10;
 let beepCtx = null, wakeLock = null;
+// Spoken cues (off unless chosen): with a gun in one hand the screen is out of sight, and
+// a beep says that something changed but not what. The phone's own voice says it.
+let massVoice = store.get('massVoice', false) === true;
+function say(text) {
+  if (!massVoice || !text) return;
+  try {
+    const s = window.speechSynthesis; if (!s) return;
+    s.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = getLang() === 'en' ? 'en-US' : 'zh-TW';
+    s.speak(u);
+  } catch { /* no voice */ }
+}
 function beep(times) {
   try {
     for (let i = 0; i < times; i++) {
@@ -2007,8 +2019,10 @@ function holdScreen() {
 function startZoneTimer(id, run = null) {
   const z = zoneById(id);
   stopZoneTimer(); zoneDone = null; dayRun = run;
-  // Sound has to be unlocked by the press itself.
+  // Sound has to be unlocked by the press itself (the voice too: the first zone of a run says where to be).
   try { beepCtx ||= new (window.AudioContext || window.webkitAudioContext)(); beepCtx.resume?.(); } catch { /* no sound */ }
+  // (one zone timed alone starts on side 1 at once; a run first gives 10 seconds to get into position)
+  if (!run || run.at === 0) say(run ? t('擺好姿勢：{name}', { name: L(z.name) }) : t('開始：{name}', { name: L(z.name) }));
   holdScreen();
   // It counts by the clock, not by ticks: a browser stops the ticks while the screen
   // is off or another app is in front, and the time on the muscle has passed all the
@@ -2020,13 +2034,13 @@ function startZoneTimer(id, run = null) {
     if (!tm || openZone !== tm.id || (tab && tab !== 'massage')) { stopZoneTimer(); if (tab === 'massage') render(); return; }
     if (tm.paused == null) tm.left = Math.max(0, Math.ceil((tm.end - Date.now()) / unit));
     if (tm.paused == null && tm.left <= 0) {
-      if (tm.side === 0) { phase(1, run?.sec || z.sec); beep(1); const msg = t('開始：{name}', { name: L(z.name) }); toast(msg); announce(msg); }
-      else if (tm.side === 1) { phase(2, run?.sec || z.sec); beep(1); toast(t('換另一邊')); announce(t('換另一邊')); }
+      if (tm.side === 0) { phase(1, run?.sec || z.sec); beep(1); const msg = t('開始：{name}', { name: L(z.name) }); toast(msg); announce(msg); say(msg); }
+      else if (tm.side === 1) { phase(2, run?.sec || z.sec); beep(1); toast(t('換另一邊')); announce(t('換另一邊')); say(t('換另一邊')); }
       else if (dayRun && dayRun.at + 1 < dayRun.zones.length) {
         // The day goes on: the next zone opens (its muscles light up) and gets its own countdown.
         const next = { ...dayRun, at: dayRun.at + 1 }, nextId = next.zones[next.at];
         const msg = t('下一區：{name}', { name: L(zoneById(nextId).name) });
-        beep(2); toast(msg); announce(msg);
+        beep(2); toast(msg); announce(msg); say(msg);
         // Pause or Skip had the keyboard focus: it is on the same button of the new zone afterwards.
         const held = sheetBody.contains(document.activeElement) ? document.activeElement.dataset.act : '';
         openMassZone(nextId); startZoneTimer(nextId, next); render();
@@ -2040,7 +2054,7 @@ function startZoneTimer(id, run = null) {
           if (!days.includes(run.day)) store.set('massDone', { week: weekStart(), days: [...days, run.day].sort() });
           msg = t('第 {n} 天全部按完了，已經打勾。', { n: run.day + 1 });
         } else if (run) msg = t('{name}：{n} 區都按完了。', { name: L(pickById(run.pick).name), n: run.zones.length });
-        stopZoneTimer(); zoneDone = id; beep(run ? 3 : 2); toast(msg); announce(msg);
+        stopZoneTimer(); zoneDone = id; beep(run ? 3 : 2); toast(msg); announce(msg); say(msg);
         // A day's run is over: the last zone closes and the panel shows the day's tick with
         // the day's stretches listed under it (on a phone the open zone hid the tick).
         const plan = run?.day != null && tab === 'massage' && massView === 'plan';
@@ -2218,8 +2232,10 @@ function massageHtml() {
   const who = `<div class="who"><span id="who-l">${t('誰來按')}</span><div class="seg" role="group" aria-labelledby="who-l">${[['self', t('自己按')], ['partner', t('別人幫忙按')]].map(([v, label]) => `<button data-act="mwho" data-v="${v}" aria-pressed="${massWho === v}">${label}</button>`).join('')}</div></div>`;
   const seg = `<div class="seg" style="margin-bottom:10px">${[['how', t('怎麼用')], ['zones', t('按哪裡')], ['sore', t('哪裡酸')], ['plan', t('五天計畫')]].map(([v, label]) => `<button data-act="mzview" data-v="${v}" aria-pressed="${massView === v}">${label}</button>`).join('')}</div>`;
   const fine = `<p class="fine">${t('這些是一般的保健建議，不是治療。會痛、會麻，或不確定能不能按，請先問醫師或物理治療師。')}</p>`;
+  // Spoken cues, for the three views that time zones.
+  const voice = `<div class="opt" style="margin:-2px 0 10px"><div class="txt"><b>${t('語音提示')}</b><small>${t('計時的時候說出「開始」「換另一邊」「下一區」（用手機內建的語音）')}</small></div><button class="switch" role="switch" aria-checked="${massVoice}" aria-label="${esc(t('語音提示'))}" data-act="mvoice"></button></div>`;
   if (massView === 'zones') {
-    return who + seg + `<p class="hint">${t('全身分成 20 區。點一區，那裡的肌肉會亮起來，並告訴你姿勢、怎麼走、按多久、要避開哪裡。')}</p>` +
+    return who + seg + voice + `<p class="hint">${t('全身分成 20 區。點一區，那裡的肌肉會亮起來，並告訴你姿勢、怎麼走、按多久、要避開哪裡。')}</p>` +
       MASSAGE_DAYS.map((d) => `<div class="h3">${esc(L(d.area))}</div>` + d.zones.map((id) => zoneCard(zoneById(id))).join('')).join('') + fine;
   }
   if (massView === 'sore') {
@@ -2244,13 +2260,13 @@ function massageHtml() {
       ${pickSheetBtn(p)}
       ${shareItemBtn('mp', p.id).replace('margin:0 0 8px', 'margin:6px 0 10px')}
       <div class="note"><b>${t('先不要按')}　</b>${t('刺痛、紅腫發熱、會麻或沒力、跌倒或受傷之後才開始痛、晚上痛到醒過來：這些不是按摩能處理的，請先給醫師或物理治療師看。')}</div>`;
-    return who + seg + `<p class="hint">${t('選一個酸的地方，或剛做完的運動，就會列出建議按的部位。第一個先按，後面是附近一起按會更好的地方。')}</p>` + result +
+    return who + seg + voice + `<p class="hint">${t('選一個酸的地方，或剛做完的運動，就會列出建議按的部位。第一個先按，後面是附近一起按會更好的地方。')}</p>` + result +
       MASSAGE_PICKS.map((g) => `<div class="h3">${esc(L(g.cat))}</div><div class="chips">${g.items.map((x) => `<button class="chip" data-act="mpick" data-id="${x.id}" aria-pressed="${massPick === x.id}">${esc(L(x.name))}</button>`).join('')}</div>`).join('') + fine;
   }
   if (massView === 'plan') {
     const done = massDone(), nextDay = MASSAGE_DAYS.findIndex((_, i) => !done.includes(i));
     const status = nextDay < 0 ? t('這一週五天都按完了，剩下的日子讓身體休息。') : t('這一週按完 {n} / 5 天。接下來：第 {d} 天。', { n: done.length, d: nextDay + 1 });
-    return who + seg + `<p class="hint">${t('一週五天、每天一組，五天按完全身，另外兩天休息。寫的時間是一邊的時間，左右兩邊都要按。')}</p>
+    return who + seg + voice + `<p class="hint">${t('一週五天、每天一組，五天按完全身，另外兩天休息。寫的時間是一邊的時間，左右兩邊都要按。')}</p>
       <p class="hint">${t('按「開始第 N 天」會一區接一區自動計時：每一區先給 10 秒擺姿勢，嗶一聲開始，再嗶一聲換邊，嗶兩聲換下一區，全部按完嗶三聲並自動打勾。')}${massWho === 'self' ? t('自己按的時候會跳過按不到的區。') : ''}${t('計時中可以按「暫停」，或按「跳過」直接換下一區。')}</p>
       <div class="kid" data-lead="${t('進度：')}">${status}</div>` +
       // The next day can be several screens down on a phone: a button takes you to it.
@@ -2531,6 +2547,7 @@ const actions = {
   gview: (el) => { groupView = el.dataset.v; render(); sheetBody.scrollTop = 0; },
   mzview: (el) => { massView = el.dataset.v; openZone = null; render(); sheetBody.scrollTop = 0; },
   mwho: (el) => { massWho = el.dataset.v; store.set('massWho', massWho); render(); },
+  mvoice: () => { massVoice = !massVoice; store.set('massVoice', massVoice); render(); if (massVoice) say(t('語音提示打開了')); },
   mz: (el) => openMassZone(el.dataset.id),
   'mz-timer': (el) => { if (zoneTimer?.id === el.dataset.id) stopZoneTimer(); else startZoneTimer(el.dataset.id); render(); },
   // Pause and Skip carry no zone id (only one countdown runs), so in a day's run the focus stays on them from zone to zone.
