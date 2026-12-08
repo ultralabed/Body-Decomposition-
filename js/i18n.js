@@ -362,7 +362,7 @@ const EN = {
   '{n} 秒': '{n} seconds', '{n} 分鐘': '{n} min', '每邊 {time}': '{time} a side',
   '避開': 'Keep off', '按完接著伸展': 'Stretch afterwards', '練這裡的動作（點一下看示範）': 'Exercises for this area (tap to see them)',
   '下一區：{name}': 'Next zone: {name}', '自己按不到': 'Out of your own reach', '自己比較難按到': 'Hard to reach yourself', '先按這裡': 'Start here',
-  '選一個酸的地方，或剛做完的運動，就會列出建議按的部位。第一個先按，後面是附近一起按會更好的地方。': 'Pick where it is sore, or what you have just done, to see the zones to treat. Start with the first; the rest are neighbours worth doing too.',
+  '選一個酸的地方，或一種運動（剛做完或準備要做），就會列出建議按的部位。第一個先按，後面是附近一起按會更好的地方。': 'Pick where it is sore, or an activity (just done or about to start), to see the zones to treat. Start with the first; the rest are neighbours worth doing too.',
   '運動後每一區按 1 到 2 分鐘；運動前想用的話，每一區 30 秒就好。': 'After exercise, 1 to 2 minutes per zone; before exercise, 30 seconds per zone is enough.',
   '先不要按': 'Leave it alone',
   '刺痛、紅腫發熱、會麻或沒力、跌倒或受傷之後才開始痛、晚上痛到醒過來：這些不是按摩能處理的，請先給醫師或物理治療師看。': 'Sharp pain, redness, swelling or heat, numbness or weakness, pain that began with a fall or injury, pain that wakes you at night: massage is not the answer to these. See a doctor or physiotherapist first.',

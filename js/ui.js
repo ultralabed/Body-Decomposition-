@@ -2263,7 +2263,7 @@ function massageHtml() {
       ${pickSheetBtn(p)}
       ${shareItemBtn('mp', p.id).replace('margin:0 0 8px', 'margin:6px 0 10px')}
       <div class="note"><b>${t('先不要按')}　</b>${t('刺痛、紅腫發熱、會麻或沒力、跌倒或受傷之後才開始痛、晚上痛到醒過來：這些不是按摩能處理的，請先給醫師或物理治療師看。')}</div>`;
-    return who + seg + voice + `<p class="hint">${t('選一個酸的地方，或剛做完的運動，就會列出建議按的部位。第一個先按，後面是附近一起按會更好的地方。')}</p>` + result +
+    return who + seg + voice + `<p class="hint">${t('選一個酸的地方，或一種運動（剛做完或準備要做），就會列出建議按的部位。第一個先按，後面是附近一起按會更好的地方。')}</p>` + result +
       MASSAGE_PICKS.map((g) => `<div class="h3">${esc(L(g.cat))}</div><div class="chips">${g.items.map((x) => `<button class="chip" data-act="mpick" data-id="${x.id}" aria-pressed="${massPick === x.id}">${esc(L(x.name))}</button>`).join('')}</div>`).join('') + fine;
   }
   if (massView === 'plan') {
