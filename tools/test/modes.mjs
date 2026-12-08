@@ -103,6 +103,7 @@ const LEAVE = {
   'massage zone': async () => (await tab('massage')) && (await click('#sheet-body [data-act="mzview"][data-v="zones"]')) && (await click('#sheet-body [data-act="mz"]', 4)),
   'massage: day run': async () => (await tab('massage')) && (await click('#sheet-body [data-act="mzview"][data-v="plan"]')) && (await click('#sheet-body [data-act="mday-run"]', 2)),
   'search: massage row': async () => { await page.fill('#q', 'massage calf'); await wait(350); return click('#results .res[data-mz]'); },
+  'search: sore-place row': async () => { await page.fill('#q', 'sore neck'); await wait(350); return click('#results .res[data-mpick]'); },
   'massage: sore area': async () => (await tab('massage')) && (await click('#sheet-body [data-act="mzview"][data-v="sore"]')) && (await click('#sheet-body [data-act="mpick"][aria-pressed="false"]', 3)),
   'search: example word': async () => { await page.fill('#q', ''); await page.evaluate(() => document.querySelector('#q').focus()); await wait(250); return click('#results [data-try]', 2); },
   'exit button': () => click('#mode-exit'), 'close the panel': () => click('#sheet-close'), 'language': () => click('#lang-btn'),
