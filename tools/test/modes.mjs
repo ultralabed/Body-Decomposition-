@@ -113,7 +113,7 @@ const LEAVE = {
   'spread the parts out': async () => (await tab('tools')) && (await slide('explode', 50)),
   'X-ray on': async () => (await tab('tools')) && (await click('#sheet-body [data-act="xray"][aria-checked="false"]')),
 };
-const noLeave = {}; // interrupts that could not be done, with how often
+const noLeave = {}; // interrupts that could not be done: the modes they could not be done in
 
 // Buttons that only make sense while their mode is on.
 const MODE_ONLY = ['motion-side', 'motion-play', 'motion-t', 'motion-focus', 'motion-exit', 'ex-side', 'ex-exit', 'ex-focus', 'quiz-opt', 'quiz-next', 'quiz-skip', 'quiz-pick', 'quiz-flip', 'quiz-know', 'quiz-exit', 'tour-step', 'tour-end'];
@@ -157,7 +157,11 @@ for (const [mode, enter] of Object.entries(MODES)) {
     }
     await wait(250);
     const entered = errors.slice();
-    if (!(await doLeave())) noLeave[leave] = (noLeave[leave] || 0) + 1;
+    if (!(await doLeave())) {
+      // Say what was on screen, so a failure that only shows up after a long slice can be read without rerunning it.
+      const what = await page.evaluate(() => `panel "${document.querySelector('#sheet').hidden ? '(closed)' : document.querySelector('#sheet-title')?.textContent}", window ${document.querySelector('.modal') ? 'open' : 'none'}, mode bar ${document.querySelector('#modebar')?.hidden === false ? 'on' : 'off'}, saved views in storage: ${(() => { try { return (JSON.parse(localStorage.getItem('bd.views') || '[]') || []).length; } catch { return '?'; } })()}`);
+      (noLeave[leave] ||= []).push(`${mode} (${what})`);
+    }
     // No mode is on (no exit button, no mode bar) but the open panel still shows a mode's own buttons: a stale panel.
     const stale = await page.evaluate((acts) => {
       const hid = (id) => { const el = document.querySelector(id); return !el || el.hidden; };
@@ -182,6 +186,6 @@ const alive = await page.evaluate(() => !!(window.__bd && window.__bd.app.parts.
 await browser.close();
 server.close();
 if (skipped.length) console.log(`could not enter: ${skipped.join(', ')}`);
-for (const [k, n] of Object.entries(noLeave)) console.log(`interrupt "${k}" could not be done ${n} time(s)`);
+for (const [k, ms] of Object.entries(noLeave)) console.log(`interrupt "${k}" could not be done ${ms.length} time(s): in ${ms.join(', ')}`);
 console.log(`${combos} combinations (${device}, ${lang}${effect ? ', ' + effect + ' on' : ''}), ${bad} with errors, ${seen.size} different error(s)${alive ? '' : ', app gone'}`);
 process.exit(bad || skipped.length || !alive ? 1 : 0);
