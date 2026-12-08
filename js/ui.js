@@ -564,19 +564,32 @@ function massageAsk(q) {
   const short = noAfter(rest) || rest;
   return { rests: short === rest ? [rest] : [rest, short], massage, sore };
 }
-// 「久坐腰酸」「跑完步腿酸」: two things in one go, written without a space. The
-// everyday words found inside it, longest first, when nothing else is left over
-// (but "after", 「了」 and a few time words); the body part first, then the activity.
-const PART_FILLER = /[後完了的都]|昨天|今天|剛剛|最近|一直|有點|整個|整天/g;
+// 「久坐腰酸」「打電腦肩膀酸」, "tight hips from sitting": a sentence with a body part and
+// maybe an activity in it. The everyday words found inside it (longest first; a one-character
+// body part such as 「腳」 only at the end, so 「手機」 is not the hand) list the body part's
+// rows first, then the activity's; the other words (「打」「開車」, "from") are only context.
+// No guess at all when the sentence names an injury, an operation, swelling, numbness or a
+// pregnancy: those are on the "keep off" list, and the "Sore?" view says so.
+const RISK_WORD = /手術|開刀|骨折|受傷|扭傷|拉傷|發炎|紅腫|腫|麻|懷孕|孕|癌|血栓|surgery|operation|fracture|broken|injur|sprain|strain|swollen|numb|tingl|pregnan|cancer|clot/;
 function massagePartRows(w, ask) {
-  if (!w || /[\x00-\x7f]/.test(w)) return [];
+  if (!w || RISK_WORD.test(w)) return [];
   const sport = new Set(MASSAGE_PICKS.find((g) => g.id === 'after').items.map((x) => x.id));
-  const words = [...new Set([...Object.values(PICK_ALIASES), ...Object.values(ZONE_ALIASES)].flat())]
-    .filter((a) => !/[\x00-\x7f]/.test(a)).sort((a, b) => b.length - a.length);
-  const parts = []; let left = w;
-  for (const a of words) if (left.includes(a)) { parts.push(a); left = left.split(a).join(' '); }
-  if (parts.length < 2 || left.replace(PART_FILLER, '').trim()) return [];
+  const all = [...new Set([...Object.values(PICK_ALIASES), ...Object.values(ZONE_ALIASES)].flat())];
   const isSport = (a) => Object.entries(PICK_ALIASES).some(([id, list]) => sport.has(id) && list.includes(a));
+  const parts = [];
+  if (/[\x00-\x7f]/.test(w)) {
+    // English: two-word names first ("lower back", "desk job"), then single words
+    const ws = w.split(/\s+/), used = new Set();
+    for (let i = 0; i + 1 < ws.length; i++) { const two = ws[i] + ' ' + ws[i + 1]; if (!used.has(i) && all.includes(two)) { parts.push(two); used.add(i).add(i + 1); } }
+    ws.forEach((x, i) => { if (!used.has(i) && all.includes(x)) parts.push(x); });
+  } else {
+    let left = w;
+    for (const a of all.filter((x) => !/[\x00-\x7f]/.test(x)).sort((x, y) => y.length - x.length)) {
+      if (a.length === 1 ? !left.endsWith(a) : !left.includes(a)) continue;
+      parts.push(a); left = a.length === 1 ? left.slice(0, -1) + ' ' : left.split(a).join(' ');
+    }
+  }
+  if (!parts.some((a) => !isSport(a)) || (parts.length < 2 && w.replace(/\s/g, '') === parts[0])) return [];
   return parts.sort((a, b) => isSport(a) - isSport(b) || w.indexOf(a) - w.indexOf(b))
     .flatMap((a, k) => massageRows(a, ask).map(([sc, e]) => [k * 10 + sc, e]));
 }
