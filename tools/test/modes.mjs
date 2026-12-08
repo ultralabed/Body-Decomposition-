@@ -107,7 +107,8 @@ const LEAVE = {
   'search: example word': async () => { await page.fill('#q', ''); await page.evaluate(() => document.querySelector('#q').focus()); await wait(250); return click('#results [data-try]', 2); },
   'exit button': () => click('#mode-exit'), 'close the panel': () => click('#sheet-close'), 'language': () => click('#lang-btn'),
   // Things that change the picture while the mode is on.
-  'load a saved view': async () => (await tab('tools')) && (await click('#sheet-body [data-act="load-view"]')),
+  // The random presses after an interrupt can delete the saved view (its ✕ in Tools): then save one first.
+  'load a saved view': async () => (await tab('tools')) && ((await page.evaluate(() => !!document.querySelector('#sheet-body [data-act="load-view"]'))) || (await click('#sheet-body [data-act="save-view"]'))) && (await click('#sheet-body [data-act="load-view"]')),
   'left side only': async () => (await tab('layers')) && (await click('#sheet-body [data-act="side"][data-v="L"]')),
   'switch the bones off': async () => (await tab('layers')) && (await click('#sheet-body [data-act="group-toggle"][data-id="bone"]')),
   'spread the parts out': async () => (await tab('tools')) && (await slide('explode', 50)),
