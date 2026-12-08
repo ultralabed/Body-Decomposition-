@@ -500,14 +500,14 @@ function nameScore(q, zh, en, alias = []) {
 // 「按摩小腿」, "massage quads", 「脖子酸」, "sore neck" or 「游泳」 find them.
 const ZONE_ALIASES = {
   sole: ['腳', '腳掌', '足底', '腳底板', 'foot', 'feet', 'sole', 'arch', 'plantar'],
-  calf: ['小腿', '小腿肚', '小腿後面', 'calves', 'calf'],
-  shin: ['小腿前側', '脛前', 'shin', 'shins'],
-  quads: ['大腿', '大腿前面', '股四頭', '股四頭肌', 'quads', 'quad', 'quadriceps', 'thigh', 'thighs'],
-  hams: ['大腿', '腿後', '大腿後面', '腿後肌', '膕旁肌', '大腿後肌', 'hamstrings', 'hamstring', 'hams', 'thigh', 'thighs'],
-  adductors: ['大腿', '鼠蹊', '內收肌', 'adductors', 'adductor', 'groin', 'thigh', 'thighs'],
+  calf: ['小腿', '腿', '小腿肚', '小腿後面', 'calves', 'calf'],
+  shin: ['小腿前側', '腿', '脛前', 'shin', 'shins'],
+  quads: ['大腿', '腿', '大腿前面', '股四頭', '股四頭肌', 'quads', 'quad', 'quadriceps', 'thigh', 'thighs'],
+  hams: ['大腿', '腿', '腿後', '大腿後面', '腿後肌', '膕旁肌', '大腿後肌', 'hamstrings', 'hamstring', 'hams', 'thigh', 'thighs'],
+  adductors: ['大腿', '腿', '鼠蹊', '內收肌', 'adductors', 'adductor', 'groin', 'thigh', 'thighs'],
   glutes: ['屁股', '臀', '臀肌', 'glutes', 'glute', 'butt', 'buttock', 'bum'],
   'outer-hip': ['髖', '髖部', '大腿外側', '髂脛束', 'hip', 'hips', 'outer thigh', 'it band', 'itb', 'tfl'],
-  'low-back': ['腰', '腰部', '後腰', '下背', '豎脊肌', 'lower back', 'low back', 'back', 'erector spinae'],
+  'low-back': ['腰', '背', '腰部', '後腰', '下背', '豎脊肌', 'lower back', 'low back', 'back', 'erector spinae'],
   'upper-trap': ['脖子', '頸', '頸部', '肩頸', '斜方肌', 'neck', 'traps', 'trap', 'trapezius', 'upper traps'],
   'mid-back': ['上背', '背', '背部', '菱形肌', '膏肓', '肩胛', 'upper back', 'back', 'rhomboids', 'shoulder blade', 'shoulder blades'],
   lats: ['背闊肌', '側背', '背', '背部', 'lats', 'lat', 'latissimus', 'back'],
@@ -516,21 +516,21 @@ const ZONE_ALIASES = {
   delts: ['肩膀', '肩', '三角肌', 'shoulder', 'shoulders', 'delts', 'delt', 'deltoid', 'deltoids'],
   biceps: ['手臂', '上臂', '二頭', '二頭肌', 'arm', 'arms', 'upper arm', 'biceps', 'bicep'],
   triceps: ['手臂', '上臂', '三頭', '三頭肌', 'arm', 'arms', 'upper arm', 'triceps', 'tricep'],
-  'forearm-flex': ['前臂', '小手臂', 'forearm', 'forearms'],
-  'forearm-ext': ['前臂', '小手臂', 'forearm', 'forearms'],
+  'forearm-flex': ['前臂', '手', '小手臂', 'forearm', 'forearms'],
+  'forearm-ext': ['前臂', '手', '小手臂', 'forearm', 'forearms'],
   palm: ['手', '手心', 'hand', 'hands'],
 };
 const PICK_ALIASES = {
   neck: ['脖子', '頸', '頸部', 'neck'],
   shoulder: ['肩', 'shoulders'],
   'upper-back': ['上背', '背', '背部', '肩胛', '肩胛骨', '膏肓', 'upper back', 'back', 'shoulder blade', 'shoulder blades'],
-  'low-back': ['腰', '腰部', '後腰', '下背', 'low back', 'back'],
+  'low-back': ['腰', '背', '腰部', '後腰', '下背', 'low back', 'back'],
   elbow: ['手肘', '前臂', '手臂', 'elbow', 'forearm', 'forearms', 'arm', 'arms'],
   wrist: ['手腕', '手', '手掌', 'wrist', 'wrists', 'hand', 'hands'],
   hip: ['屁股', '臀', '臀部', '髖', '髖部', 'hip', 'hips', 'buttocks', 'butt', 'glutes', 'glute'],
-  'thigh-front': ['大腿', '大腿前面', '膝蓋', '膝', '股四頭', '股四頭肌', 'thigh', 'thighs', 'quads', 'quad', 'knee', 'knees'],
-  'thigh-back': ['大腿', '腿後', '大腿後面', '膕旁肌', 'thigh', 'thighs', 'hamstrings', 'hamstring'],
-  'thigh-inner': ['大腿', '鼠蹊', '內收肌', 'thigh', 'thighs', 'groin', 'adductors'],
+  'thigh-front': ['大腿', '腿', '大腿前面', '膝蓋', '膝', '股四頭', '股四頭肌', 'thigh', 'thighs', 'quads', 'quad', 'knee', 'knees'],
+  'thigh-back': ['大腿', '腿', '腿後', '大腿後面', '膕旁肌', 'thigh', 'thighs', 'hamstrings', 'hamstring'],
+  'thigh-inner': ['大腿', '腿', '鼠蹊', '內收肌', 'thigh', 'thighs', 'groin', 'adductors'],
   calf: ['小腿肚', '小腿後面', '腿', 'calf', 'calves', 'shin', 'shins', 'leg', 'legs'],
   foot: ['腳', '腳掌', '足底', '腳底板', 'foot', 'feet', 'heel', 'arch'],
   'chest-arm': ['胸肌', '上臂', '手臂', '二頭肌', '三頭肌', 'pecs', 'upper arm', 'arm', 'arms', 'biceps', 'triceps'],
@@ -661,22 +661,25 @@ const pickRow = (x, sport) => `<button class="res" data-mpick="${x.id}"><i class
 // first; without one, a body part or a sport lists them after everything else.
 function massageRows(q, ask) {
   const out = [];
+  // One Chinese character finds only a name or nickname that is it or starts with it:
+  // 「腳」 is inside 「騎腳踏車」, 「胸」 starts 「胸最長肌」 (a back muscle), 「背」 is inside 「手背」.
+  const one = /^[^\x00-\x7f]$/.test(q);
   const keyFits = (k) => {
     const e = searchIndex.find((x) => x.key === k); if (!e || SHARED_WORD.test(q)) return false;
     const s = nameScore(q, e.zh, e.en, e.alias);
-    return s === 0 || s === 1 || (s === 2 && q.length >= 3);
+    return one ? s === 0 : s === 0 || s === 1 || (s === 2 && q.length >= 3);
   };
   MASSAGE_ZONES.forEach((z, i) => {
     let s = nameScore(q, searchNorm(z.name[0]), searchNorm(z.name[1]), ZONE_ALIASES[z.id]);
     if (s < 0 && ask && z.keys.some(keyFits)) s = 2.5;
-    if (s < 0 || (!ask && s > 1)) return;
+    if (s < 0 || (!ask && s > 1) || (one && s > 1 && s !== 2.5)) return;
     out.push([(ask ? -2 + (ask.sore ? 0.5 : 0) : 4.1) + s * 0.1 + i * 0.001, { row: zoneRow(z), en: '' }]);
   });
   for (const g of MASSAGE_PICKS) g.items.forEach((x, i) => {
     const sport = g.id === 'after';
     const s = nameScore(q, searchNorm(x.name[0]), searchNorm(x.name[1]), PICK_ALIASES[x.id]);
     // Without a massage word a body part lists its zones (above), not this list too; a sport has nothing else to show.
-    if (s < 0 || s > 2 || (!ask && (!sport || s > 1))) return;
+    if (s < 0 || s > 2 || (one && s > 1) || (!ask && (!sport || s > 1))) return;
     out.push([(ask ? -2 + (ask.sore ? 0 : 0.5) : 4.3) + s * 0.1 + i * 0.001, { row: pickRow(x, sport), en: '' }]);
   });
   return out;
