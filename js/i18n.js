@@ -142,6 +142,7 @@ const EN = {
   '畫面存好了，在下面的清單裡': 'View saved. It is in the list below.',
   // help and about
   '怎麼玩': 'How to use',
+  '七個分頁（手機在最下面，電腦在左邊）：圖層、部位、肌群、動作、按摩、測驗、工具。不知道從哪裡開始，就在最上面的搜尋框打一個詞，例如「膝蓋」或「肩頸酸」。': 'Seven tabs (at the bottom on a phone, on the left on a computer): Layers, Regions, Groups, Motion, Massage, Quiz, Tools. Not sure where to start? Type a word in the search box at the top, such as "knee" or "sore neck".',
   '一根手指': 'One finger', '在模型上滑：轉動模型': 'Drag on the model to rotate it',
   '兩根手指': 'Two fingers', '張開或捏合：放大縮小；一起移動：搬動模型': 'Pinch to zoom; drag together to move the model',
   '點一下': 'Tap', '選一塊肌肉或骨頭，它會變亮藍色': 'Select a muscle or bone; it turns bright blue',

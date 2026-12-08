@@ -2331,6 +2331,7 @@ function showHelp() {
       <b>${t('滑鼠')}</b><span>${t('左鍵轉、右鍵搬、滾輪放大縮小')}</span>
     </div>
     <p class="hint">${t('選到東西後，下面會出現工具：隱藏、變透明、只看這個、其他變淡。左邊的箭頭可以復原上一步。')}</p>
+    <p class="hint">${t('七個分頁（手機在最下面，電腦在左邊）：圖層、部位、肌群、動作、按摩、測驗、工具。不知道從哪裡開始，就在最上面的搜尋框打一個詞，例如「膝蓋」或「肩頸酸」。')}</p>
     <div class="grid2"><button class="btn" data-act-lang="${getLang() === 'en' ? 'zh' : 'en'}">${getLang() === 'en' ? '繁體中文' : 'English'}</button><button class="btn primary" data-close>${t('開始')}</button></div>`);
 }
 function showAbout() {
@@ -2372,7 +2373,9 @@ function modal(html) {
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
   document.body.appendChild(el);
-  el.querySelector('[data-close]')?.focus();
+  // The focus goes to the window's own button without scrolling: on a small phone the
+  // window is taller than the screen and would open scrolled down, its title out of sight.
+  el.querySelector('[data-close]')?.focus({ preventScroll: true });
 }
 
 let rotateHook = null;
