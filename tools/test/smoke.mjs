@@ -1377,6 +1377,25 @@ try {
       && label === 'Share a link to this zone' && /[#&]mz=calf&who=partner&lang=en/.test(url) && second.zone === 'glutes' && second.who === 'self' && second.lit.includes('gluteus maximus') && !lp.errors.length && unknown.zone === 'glutes',
       `#mz=calf&who=partner → tab open: ${first.tab}, zone ${first.zone}, wording ${first.who} ("${first.pose.slice(0, 40)}…"), saved choice untouched: ${first.saved === null} | its button "${label}" copies …${url.split('#')[1] || ''} | a second link in the same tab → ${second.zone}, ${second.who} | unknown zone: stays on ${unknown.zone}${lp.errors.length ? ' | ERRORS ' + lp.errors.slice(0, 2).join(' | ') : ''}`);
   }
+  // A sore place or an activity has a link too: it opens the "Sore?" view with that place
+  // chosen and its zones lit, in the sender's wording; a second link in the same tab works.
+  {
+    const pickNow = () => lp.evaluate(() => ({ tab: document.querySelector('[data-tab="massage"]').getAttribute('aria-pressed'), view: document.querySelector('#sheet-body [data-act="mzview"][aria-pressed="true"]')?.dataset.v || '',
+      pick: document.querySelector('#sheet-body [data-act="mpick"][aria-pressed="true"]')?.dataset.id || '', who: document.querySelector('#sheet-body [data-act="mwho"][aria-pressed="true"]')?.dataset.v || '',
+      zones: document.querySelectorAll('#sheet-body .zone > [data-act="mz"]').length, run: document.querySelector('#sheet-body [data-act="mpick-run"]')?.textContent.trim() || '', lit: new Set(__bd.selectedParts().map((x) => x.key)).size, saved: localStorage.getItem('bd.massWho') }));
+    await lp.evaluate(() => { location.hash = '#mp=neck&who=partner&lang=en'; }); await lp.waitForTimeout(1500);
+    const pk1 = await pickNow();
+    const pkLabel = await lp.evaluate(() => document.querySelector('#sheet-body [data-act="share-item"][data-type="mp"]')?.textContent.trim() || '');
+    await lp.evaluate(() => { window.__url = ''; document.querySelector('#sheet-body [data-act="share-item"][data-type="mp"]')?.click(); }); await lp.waitForTimeout(300);
+    const pkUrl = await lp.evaluate(() => window.__url || '');
+    await lp.evaluate(() => { location.hash = '#mp=run&who=self&lang=en'; }); await lp.waitForTimeout(1500);
+    const pk2 = await pickNow();
+    await lp.evaluate(() => { location.hash = '#mp=no-such-place&lang=en'; }); await lp.waitForTimeout(800);
+    const pk3 = await pickNow();
+    check('a sore place has its own share link', pk1.tab === 'true' && pk1.view === 'sore' && pk1.pick === 'neck' && pk1.who === 'partner' && pk1.zones === 4 && pk1.run === '▶ Time these 4 zones one after another' && pk1.lit > 5 && pk1.saved === null
+      && pkLabel === 'Share a link to this list' && /[#&]mp=neck&who=partner&lang=en/.test(pkUrl) && pk2.pick === 'run' && pk2.who === 'self' && pk2.zones === 7 && pk3.pick === 'run' && !lp.errors.length,
+      `#mp=neck&who=partner → tab open: ${pk1.tab}, view ${pk1.view}, place ${pk1.pick}, wording ${pk1.who}, ${pk1.zones} zones, "${pk1.run}", ${pk1.lit} structures lit, saved choice untouched: ${pk1.saved === null} | its button "${pkLabel}" copies …${pkUrl.split('#')[1] || ''} | a second link → ${pk2.pick} (${pk2.who}, ${pk2.zones} zones) | unknown place: stays on ${pk3.pick}${lp.errors.length ? ' | ERRORS ' + lp.errors.slice(0, 2).join(' | ') : ''}`);
+  }
   await lp.close();
 
   // ---------- phone, Chinese: layout checks
