@@ -1,7 +1,7 @@
 {
   "name": "Body Decomposition｜3D 肌肉骨骼分層圖",
   "short_name": "Body 3D",
-  "description": "可以旋轉、剝層、點選的 3D 人體肌肉骨骼圖",
+  "description": "可以旋轉、剝層、點選的 3D 人體肌肉骨骼圖，附測驗和按摩槍指引",
   "lang": "zh-Hant",
   "start_url": "./index.html",
   "scope": "./",
