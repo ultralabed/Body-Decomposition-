@@ -793,7 +793,7 @@ export const CONDITIONS = [
   C('ankle-sprain', ['腳踝扭傷', 'Ankle sprain'], ['踝扭傷', '踝關節扭傷', '腳踝翻船', '翻船', '扭到腳', '腳扭到', 'sprained ankle', 'lateral ankle sprain', 'twisted ankle', 'rolled ankle'],
     ['腳往內翻扭到，外踝前下方腫痛。外側有三條韌帶；最常受傷的是前距腓韌帶，其次是跟腓韌帶。', 'The foot rolls inward and the outer ankle swells and hurts. Of the three ligaments on the outer side, the anterior talofibular is injured most often, then the calcaneofibular.'],
     ['anterior talofibular ligament', 'calcaneofibular ligament', 'posterior talofibular ligament']),
-  C('plantar-fasciitis', ['足底筋膜炎', 'Plantar fasciitis'], ['plantar fasciopathy', 'plantar heel pain', '足底筋膜發炎'],
+  C('plantar-fasciitis', ['足底筋膜炎', 'Plantar fasciitis'], ['plantar fasciopathy', 'plantar heel pain', 'heel pain', '足底筋膜發炎', '腳底痛', '腳跟痛', '腳後跟痛'],
     ['腳跟底部痛，早上下床的頭幾步最痛。足底筋膜從跟骨往前連到腳趾根部。', 'Pain under the heel, worst with the first steps in the morning. The plantar fascia runs from the calcaneus forward to the base of the toes.'],
     ['plantar aponeurosis', 'calcaneus']),
   C('flat-foot', ['扁平足', 'Flat foot'], ['足弓塌陷', '平足', 'flatfoot', 'flat feet', 'pes planus', 'fallen arches', 'fallen arch'],

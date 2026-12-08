@@ -395,7 +395,7 @@ const SEARCH_ALIASES = {
   'iliotibial tract': ['it band', 'itb', 'iliotibial band', 'it 束'],
   'flexor retinaculum of wrist': ['carpal tunnel', 'transverse carpal ligament', '腕隧道', '腕管'],
   'calcaneal tendon': ['achilles', 'achilles tendon'],
-  'plantar aponeurosis': ['plantar fascia', '足底筋膜'],
+  'plantar aponeurosis': ['plantar fascia', '足底筋膜', '腳底'],
   'plantar calcaneonavicular ligament': ['spring ligament'],
   'ulnar collateral ligament of elbow': ['ucl'],
   'radial collateral ligament of elbow': ['rcl'],
@@ -562,6 +562,22 @@ function massageAsk(q) {
   // 「跑步後酸痛」「跑完步腿酸」: also without the "after".
   const short = noAfter(rest) || rest;
   return { rests: short === rest ? [rest] : [rest, short], massage, sore };
+}
+// 「久坐腰酸」「跑完步腿酸」: two things in one go, written without a space. The
+// everyday words found inside it, longest first, when nothing else is left over
+// (but "after", 「了」 and a few time words); the body part first, then the activity.
+const PART_FILLER = /[後完了的都]|昨天|今天|剛剛|最近|一直|有點|整個|整天/g;
+function massagePartRows(w, ask) {
+  if (!w || /[\x00-\x7f]/.test(w)) return [];
+  const sport = new Set(MASSAGE_PICKS.find((g) => g.id === 'after').items.map((x) => x.id));
+  const words = [...new Set([...Object.values(PICK_ALIASES), ...Object.values(ZONE_ALIASES)].flat())]
+    .filter((a) => !/[\x00-\x7f]/.test(a)).sort((a, b) => b.length - a.length);
+  const parts = []; let left = w;
+  for (const a of words) if (left.includes(a)) { parts.push(a); left = left.split(a).join(' '); }
+  if (parts.length < 2 || left.replace(PART_FILLER, '').trim()) return [];
+  const isSport = (a) => Object.entries(PICK_ALIASES).some(([id, list]) => sport.has(id) && list.includes(a));
+  return parts.sort((a, b) => isSport(a) - isSport(b) || w.indexOf(a) - w.indexOf(b))
+    .flatMap((a, k) => massageRows(a, ask).map(([sc, e]) => [k * 10 + sc, e]));
 }
 // A muscle's own name finds the zone it lies in ("massage piriformis" → buttocks),
 // but not through a word that many names share.
@@ -790,6 +806,7 @@ function setupSearch() {
       const whole = find(q0), seen = new Set();
       let top = [], rest = ask.rests[0];
       for (const r of ask.rests) { top = massageRows(r, ask); if (top.length) { rest = r; break; } }
+      if (!top.length) top = massagePartRows(ask.rests[ask.rests.length - 1], ask);
       let others = loose(rest);
       if (!top.length && !others.length && ask.rests[1]) others = loose(ask.rests[1]);
       scored = [...whole.filter(([s]) => s < 1), ...top.sort((x, y) => x[0] - y[0]), ...whole.filter(([s]) => s >= 1), ...others]
