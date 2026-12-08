@@ -1,0 +1,68 @@
+// Search sweep: types every everyday word of the massage zones and sore places
+// (ZONE_ALIASES, PICK_ALIASES in js/ui.js) alone and with a sore, tight, pain or
+// massage word — about 1,100 searches in Chinese and English — and writes the
+// first five result rows of each to a JSON file. Run it before and after a change
+// to the search and compare: every difference is printed, so a change that helps
+// one phrase and hurts another is seen before it is committed.
+//
+//   node tools/test/search-sweep.mjs --out before.json
+//   (change the search)
+//   node tools/test/search-sweep.mjs --out after.json --compare before.json
+//
+// About 1 minute. Rows are shown as zone:<id>, pick:<id>, cond:<id>, panel:<view>,
+// or the first letters of the row. Exit code 0 unless a page error happened.
+// Two rows that match equally well can swap places between runs (seen for 「足底」).
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const arg = (name) => { const i = process.argv.indexOf('--' + name); return i > 0 ? process.argv[i + 1] : ''; };
+const out = arg('out') || 'search-sweep.json', compare = arg('compare');
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };
+const server = http.createServer((req, res) => {
+  const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  const file = path.join(root, url.endsWith('/') ? url + 'index.html' : url);
+  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const port = server.address().port;
+
+const src = fs.readFileSync(path.join(root, 'js', 'ui.js'), 'utf8');
+const grab = (name) => { const m = src.match(new RegExp(`const ${name} = \\{([\\s\\S]*?)\\n\\};`)); return m ? [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]) : []; };
+const words = [...new Set([...grab('ZONE_ALIASES'), ...grab('PICK_ALIASES')])].filter((w) => !/^[a-z-]+$/.test(w) || (w.length > 3 && !w.includes('-')));
+const zh = words.filter((w) => /[^\x00-\x7f]/.test(w)), en = words.filter((w) => !/[^\x00-\x7f]/.test(w));
+
+const browser = await chromium.launch();
+const res = {}, errs = [];
+for (const lang of ['zh', 'en']) {
+  const p = await browser.newPage({ viewport: { width: 1100, height: 800 } });
+  p.on('pageerror', (e) => errs.push(String(e)));
+  await p.addInitScript(() => { try { localStorage.setItem('bd.seenHelp', 'true'); } catch { /* */ } });
+  await p.goto(`http://127.0.0.1:${port}/index.html?lang=${lang}`);
+  await p.waitForFunction(() => window.__bd?.app.ready, null, { timeout: 120000 });
+  const qs = lang === 'zh' ? zh.flatMap((w) => [w, w + '酸', w + '緊', '按摩' + w, w + '痛']) : en.flatMap((w) => [w, 'sore ' + w, 'tight ' + w, 'massage ' + w, w + ' pain']);
+  for (const q of qs) {
+    res[`${lang} ${q}`] = await p.evaluate(async (q) => {
+      const box = document.querySelector('#q'); box.value = q; box.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 30));
+      return [...document.querySelectorAll('#results .res')].slice(0, 5).map((r) => (r.dataset.mz ? 'zone:' + r.dataset.mz : r.dataset.mpick ? 'pick:' + r.dataset.mpick : r.dataset.cond ? 'cond:' + r.dataset.cond : r.dataset.panel ? 'panel:' + r.dataset.view : r.textContent.trim().slice(0, 14))).join(' | ') || '(nothing)';
+    }, q);
+  }
+  await p.close();
+}
+await browser.close(); server.close();
+fs.writeFileSync(out, JSON.stringify(res, null, 1));
+console.log(`${Object.keys(res).length} searches written to ${out}; page errors: ${errs.length}${errs.length ? ' — ' + errs[0] : ''}`);
+console.log(`finding nothing: ${Object.keys(res).filter((k) => res[k] === '(nothing)').length}`);
+if (compare) {
+  const old = JSON.parse(fs.readFileSync(compare, 'utf8'));
+  const diff = Object.keys(res).filter((k) => old[k] !== res[k]);
+  for (const k of diff) console.log(`${k}\n   before: ${old[k] ?? '(not searched)'}\n   now:    ${res[k]}`);
+  console.log(`${diff.length} of ${Object.keys(res).length} differ from ${compare}`);
+}
+process.exit(errs.length ? 1 : 0);
