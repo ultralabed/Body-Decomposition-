@@ -910,6 +910,19 @@ try {
       `switch at first: ${v0.sw}, said with it off: ${saidOff.length} | switched on: ${v1.sw} (stored ${v1.stored}), said "${v1.said.join()}" | a zone timed: ${saidOn.join(' / ')} | day 1 run: ${saidRun.join(' / ')} | a bracketed name: "${saidBracket}" | with a voice list the browser refuses: "${saidOddVoices}" | switch in Basics: ${howHasIt}${vMissing.length ? ' | untranslated: ' + vMissing.join(', ') : ''}`);
   }
   {
+    // The massage view chosen last comes back on the next visit (a new tab, same storage).
+    await p.evaluate(() => { const b = document.querySelector('[data-tab="massage"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(300);
+    await p.evaluate(() => document.querySelector('#sheet-body [data-act="mzview"][data-v="plan"]').click()); await p.waitForTimeout(200);
+    const np = await p.context().newPage();
+    await np.goto(`${base}?lang=en`); await np.waitForFunction('window.__bd && window.__bd.app.ready', null, { timeout: 120000 });
+    await np.evaluate(() => document.querySelector('[data-tab="massage"]').click()); await np.waitForTimeout(300);
+    const nextVisit = await np.evaluate(() => document.querySelector('#sheet-body [data-act="mzview"][aria-pressed="true"]')?.dataset.v || '');
+    await np.close();
+    await p.evaluate(() => document.querySelector('#sheet-body [data-act="mzview"][data-v="how"]').click()); await p.waitForTimeout(200);
+    const backToHow = await p.evaluate(() => localStorage.getItem('bd.massView'));
+    check('massage gun: the view chosen last comes back on the next visit', nextVisit === 'plan' && backToHow === '"how"', `5-day plan chosen, next visit opens on: ${nextVisit}; Basics chosen again, stored: ${backToHow}`);
+  }
+  {
     // A ticked day lists its stretches once, under its tick (during a day's run nobody
     // reaches the stretches inside each zone). Not while a zone is open: that zone's card
     // shows its own, and the same stretch card must not be in the panel twice.

@@ -1940,7 +1940,10 @@ function isLight() {
 
 // Four views: the basics, the zones, "where is it sore" and a 5-day plan.
 // Each zone is written twice: for doing it yourself and for a helper.
-let massView = 'how', massWho = store.get('massWho', 'self') === 'partner' ? 'partner' : 'self';
+// The massage view chosen last comes back on the next visit (someone doing the 5-day plan
+// opens the tab on the plan, not on the basics again).
+const MASS_VIEWS = ['how', 'zones', 'sore', 'plan'];
+let massView = MASS_VIEWS.includes(store.get('massView', 'how')) ? store.get('massView', 'how') : 'how', massWho = store.get('massWho', 'self') === 'partner' ? 'partner' : 'self';
 let openZone = null; // the zone whose card is open: its muscles are lit
 let massPick = null; // picked row of "where is it sore" / "what have you just done"
 const zoneById = (id) => MASSAGE_ZONES.find((z) => z.id === id);
@@ -2562,7 +2565,7 @@ const actions = {
     toast(t(msg, { name: L(it.name), n: new Set(parts.map((p) => p.key)).size }));
   },
   gview: (el) => { groupView = el.dataset.v; render(); sheetBody.scrollTop = 0; },
-  mzview: (el) => { massView = el.dataset.v; openZone = null; render(); sheetBody.scrollTop = 0; },
+  mzview: (el) => { massView = el.dataset.v; store.set('massView', massView); openZone = null; render(); sheetBody.scrollTop = 0; },
   mwho: (el) => { massWho = el.dataset.v; store.set('massWho', massWho); render(); },
   mvoice: () => { massVoice = !massVoice; store.set('massVoice', massVoice); render(); if (massVoice) say(t('語音提示打開了')); },
   mz: (el) => openMassZone(el.dataset.id),
