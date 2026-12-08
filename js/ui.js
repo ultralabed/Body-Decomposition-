@@ -2431,6 +2431,7 @@ langBtn.addEventListener('click', () => changeLang(getLang() === 'en' ? 'zh' : '
 
 // "What's new" in Tools: each row takes you to the feature.
 const NEW_THINGS = [
+  ['mvoice', '按摩槍語音提示', '計時的時候用手機的聲音說「開始」「換另一邊」「下一區」，不用看螢幕'],
   ['massrun', '按摩槍自動計時', '一區接一區自動倒數，可以暫停、跳過；清單能傳給幫你按的人'],
   ['searchall', '搜尋找得到更多東西', '訓練動作、伸展、身體部位、肌群、神經根、常見問題（網球肘、五十肩）都可以搜：點搜尋框看範例'],
   ['massage', '按摩槍怎麼用', '20 個按摩區、哪裡酸按哪裡、五天按完全身；自己按和別人幫忙按都有'],
@@ -2457,6 +2458,9 @@ const actions = {
       massView = 'how'; openZone = null; openTab('massage');
     } else if (id === 'massrun') {
       massView = 'plan'; openZone = null; openTab('massage');
+    } else if (id === 'mvoice') {
+      massView = 'plan'; openZone = null; openTab('massage');
+      sheetBody.querySelector('[data-act="mvoice"]')?.focus({ preventScroll: true });
     } else if (id === 'cond') {
       groupView = 'cond'; openTab('groups');
     } else if (id === 'rootcard') {

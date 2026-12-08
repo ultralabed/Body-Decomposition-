@@ -285,6 +285,10 @@ try {
   await p.click('[data-act="new-toggle"]'); await p.waitForTimeout(200);
   const newRows = await p.evaluate(() => document.querySelectorAll('[data-act="new-go"]').length);
   const newFirst = await p.evaluate(() => document.querySelector('[data-act="new-go"]')?.dataset.id || '');
+  await p.click('[data-act="new-go"][data-id="mvoice"]'); await p.waitForTimeout(400);
+  const newVoice = await p.evaluate(() => ({ act: document.activeElement?.dataset?.act || '', view: document.querySelector('#sheet-body [data-act="mzview"][aria-pressed="true"]')?.dataset.v || '' }));
+  await p.click('[data-tab="tools"]'); await p.waitForTimeout(300);
+  if (await p.evaluate(() => !document.querySelector('[data-act="new-go"][data-id="massrun"]'))) { await p.click('[data-act="new-toggle"]'); await p.waitForTimeout(200); }
   await p.click('[data-act="new-go"][data-id="massrun"]'); await p.waitForTimeout(400);
   const newPlan = await p.evaluate(() => ({ tab: document.querySelector('[data-tab="massage"]').getAttribute('aria-pressed'), view: document.querySelector('#sheet-body [data-act="mzview"][aria-pressed="true"]')?.dataset.v || '', run: !!document.querySelector('#sheet-body [data-act="mday-run"]') }));
   await p.evaluate(() => document.querySelector('#sheet-body [data-act="mzview"][data-v="how"]')?.click()); // as a fresh start: later checks open the tab on "Basics"
@@ -292,7 +296,7 @@ try {
   if (await p.evaluate(() => !document.querySelector('[data-act="new-go"][data-id="palp"]'))) { await p.click('[data-act="new-toggle"]'); await p.waitForTimeout(200); }
   await p.click('[data-act="new-go"][data-id="palp"]'); await p.waitForTimeout(500);
   const newKind = await p.evaluate(() => document.querySelector('[data-k="kind"][aria-pressed="true"]')?.textContent || '');
-  check("Tools: What's new opens a feature", newShort === 2 && newRows >= 5 && /Feel and guess/.test(newKind) && newFirst === 'massrun' && newPlan.tab === 'true' && newPlan.view === 'plan' && newPlan.run, `${newRows} rows, the first "${newFirst}" opens the massage tab: ${newPlan.tab}, view ${newPlan.view}, day buttons: ${newPlan.run}; quiz kind now "${newKind}"`);
+  check("Tools: What's new opens a feature", newShort === 2 && newRows >= 5 && /Feel and guess/.test(newKind) && newFirst === 'mvoice' && newVoice.act === 'mvoice' && newVoice.view === 'plan' && newPlan.tab === 'true' && newPlan.view === 'plan' && newPlan.run, `${newRows} rows, the first "${newFirst}" (focus on ${newVoice.act} in the ${newVoice.view} view), then the timer row" opens the massage tab: ${newPlan.tab}, view ${newPlan.view}, day buttons: ${newPlan.run}; quiz kind now "${newKind}"`);
   // quiz: feel and guess (masked how-to-feel sentence, pick the muscle)
   if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
   if ((await p.getAttribute('[data-tab="quiz"]', 'aria-pressed')) !== 'true') { await p.click('[data-tab="quiz"]'); await p.waitForTimeout(200); }
