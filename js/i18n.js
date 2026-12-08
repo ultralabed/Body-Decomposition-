@@ -372,6 +372,8 @@ const EN = {
   '這一週按完 {n} / 5 天。接下來：第 {d} 天。': '{n} of 5 days done this week. Next: day {d}.',
   '✓ 第 {n} 天按完了（再點一下取消）': '✓ Day {n} done (tap again to undo)', '第 {n} 天按完了': 'Day {n} done',
   '接著伸展：這一天的 {n} 個伸展': 'Stretch afterwards: the {n} stretches for this day',
+  '▶ 運動前快速版：每邊 30 秒，約 {n} 分鐘': '▶ Before exercise: 30 seconds a side, about {n} min', '（運動前，第 {i} 區，共 {n} 區）': ' (before exercise, zone {i} of {n})',
+  '✓ {n} 區都按完了，接著做動態熱身。': '✓ All {n} zones done. Now your dynamic warm-up.',
   '▶ 這 {n} 區一區接一區自動計時': '▶ Time these {n} zones one after another', '停止這 {n} 區的計時': 'Stop the timer for these {n} zones',
   '{name}：{n} 區都按完了。': '{name}: all {n} zones done.', '✓ {n} 區都按完了。': '✓ All {n} zones done.',
   '打勾的紀錄只存在這台裝置上，每個星期一會重新開始。': 'The ticks are kept on this device only and start again every Monday.',

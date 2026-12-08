@@ -1978,7 +1978,7 @@ const timerText = (z) => {
   const now = tm.paused != null
     ? (tm.side ? t('已暫停：第 {side} 邊還剩 {n} 秒', { side: tm.side, n: tm.left }) : t('已暫停：擺姿勢還剩 {n} 秒', { n: tm.left }))
     : (tm.side ? t('第 {side} 邊：剩 {n} 秒', { side: tm.side, n: tm.left }) : t('擺好姿勢，{n} 秒後開始', { n: tm.left }));
-  return now + (dayRun ? t('（第 {i} 區，共 {n} 區）', { i: dayRun.at + 1, n: dayRun.zones.length }) : '');
+  return now + (dayRun ? t(dayRun.sec ? '（運動前，第 {i} 區，共 {n} 區）' : '（第 {i} 區，共 {n} 區）', { i: dayRun.at + 1, n: dayRun.zones.length }) : '');
 };
 // The big number is grey while nothing is being massaged: getting into position, or paused.
 const countClass = (tm) => (tm.side && tm.paused == null ? '' : 'prep');
@@ -2009,8 +2009,8 @@ function startZoneTimer(id, run = null) {
     if (!tm || openZone !== tm.id || (tab && tab !== 'massage')) { stopZoneTimer(); if (tab === 'massage') render(); return; }
     if (tm.paused == null) tm.left = Math.max(0, Math.ceil((tm.end - Date.now()) / unit));
     if (tm.paused == null && tm.left <= 0) {
-      if (tm.side === 0) { phase(1, z.sec); beep(1); const msg = t('開始：{name}', { name: L(z.name) }); toast(msg); announce(msg); }
-      else if (tm.side === 1) { phase(2, z.sec); beep(1); toast(t('換另一邊')); announce(t('換另一邊')); }
+      if (tm.side === 0) { phase(1, run?.sec || z.sec); beep(1); const msg = t('開始：{name}', { name: L(z.name) }); toast(msg); announce(msg); }
+      else if (tm.side === 1) { phase(2, run?.sec || z.sec); beep(1); toast(t('換另一邊')); announce(t('換另一邊')); }
       else if (dayRun && dayRun.at + 1 < dayRun.zones.length) {
         // The day goes on: the next zone opens (its muscles light up) and gets its own countdown.
         const next = { ...dayRun, at: dayRun.at + 1 }, nextId = next.zones[next.at];
@@ -2037,7 +2037,7 @@ function startZoneTimer(id, run = null) {
         // The run of a sore place is over: back to the top, where its zones are listed, all of
         // them lit again as when the place was chosen, with the stretches for the zones just treated.
         const sore = run?.pick && tab === 'massage' && massView === 'sore' && massPick === run.pick;
-        if (sore) { openZone = null; openStretch = null; pickDone = { id: run.pick, n: run.zones.length, zones: run.zones }; lightPick(run.pick); }
+        if (sore) { openZone = null; openStretch = null; pickDone = { id: run.pick, n: run.zones.length, zones: run.zones, before: !!run.sec }; lightPick(run.pick); }
         render();
         if (plan) sheetBody.querySelector(`[data-act="mdone"][data-i="${run.day}"]`)?.scrollIntoView({ block: 'center' });
         if (sore) sheetBody.scrollTop = 0;
@@ -2215,12 +2215,17 @@ function massageHtml() {
     // The listed zones can be timed one after another, like a day of the plan (no tick at the end).
     // While it runs, the count is the run's own: switching "who" midway does not change the zones being timed.
     const running = !!p && dayRun?.pick === p.id && !!zoneTimer, run = running ? dayRun.zones : p ? runZones(p) : [];
+    // An activity is also what you would treat just before it: about 30 seconds a side (the basics), then the warm-up.
+    const activity = !!p && MASSAGE_PICKS.find((g) => g.id === 'after')?.items.some((x) => x.id === p.id);
     const runBtn = run.length < 2 ? '' : `<button class="btn wide${running ? '' : ' primary'}" style="margin-bottom:8px" data-act="mpick-run" aria-pressed="${running}">${running ? t('停止這 {n} 區的計時', { n: run.length }) : t('▶ 這 {n} 區一區接一區自動計時', { n: run.length })}</button>` +
+      (activity && !running ? `<button class="btn wide" style="margin-bottom:8px" data-act="mpick-run" data-before="1">${t('▶ 運動前快速版：每邊 30 秒，約 {n} 分鐘', { n: Math.round(run.length * (10 + 60) / 60) })}</button>` : '') +
       (run.length < p.zones.length ? `<p class="hint" style="margin-top:-2px">${t('自己按的時候會跳過按不到的區。')}</p>` : '') +
       // after a run: a line that says so and the stretches of the zones just treated
       // (not while a zone is open: its card shows its own, and no stretch card may be there twice)
-      (pickDone?.id === p.id && !running ? `<p class="hint" style="margin-top:-2px">${t('✓ {n} 區都按完了。', { n: pickDone.n })}</p>` +
-        (openZone ? '' : `<div class="h3" style="margin-top:6px">${t('按完接著伸展')}</div><div class="day-st" style="margin-bottom:12px">${stretchHtml(dayStretches(pickDone))}</div>`) : '');
+      // (after the short run before exercise: no stretches, the warm-up comes next, as the basics say)
+      (pickDone?.id === p.id && !running ? (pickDone.before ? `<p class="hint" style="margin-top:-2px">${t('✓ {n} 區都按完了，接著做動態熱身。', { n: pickDone.n })}</p>`
+        : `<p class="hint" style="margin-top:-2px">${t('✓ {n} 區都按完了。', { n: pickDone.n })}</p>` +
+        (openZone ? '' : `<div class="h3" style="margin-top:6px">${t('按完接著伸展')}</div><div class="day-st" style="margin-bottom:12px">${stretchHtml(dayStretches(pickDone))}</div>`)) : '');
     const result = !p ? '' : `<div class="kid" data-lead="${esc(L(p.name))}${t('：')}">${esc(p.tip ? L(p.tip) : t('運動後每一區按 1 到 2 分鐘；運動前想用的話，每一區 30 秒就好。'))}</div>
       ${runBtn}
       ${p.zones.map((id, i) => zoneCard(zoneById(id), { first: i === 0 })).join('')}
@@ -2522,11 +2527,11 @@ const actions = {
     sheetBody.querySelector('.zone.open')?.scrollIntoView({ block: 'start' });
   },
   'mz-go': (el) => { if (el.dataset.who) massWho = el.dataset.who; massView = 'zones'; openZone = null; openTab('massage'); openMassZone(el.dataset.id); }, // from the home sheet: the wording it was added with, for this visit
-  'mpick-run': () => {
+  'mpick-run': (el) => {
     const p = massPick && pickById(massPick); if (!p) return;
     if (dayRun?.pick === p.id && zoneTimer) { stopZoneTimer(); render(); return; }
     const zones = runZones(p); if (zones.length < 2) return;
-    pickDone = null; openZone = null; openMassZone(zones[0]); startZoneTimer(zones[0], { pick: p.id, zones, at: 0 }); render();
+    pickDone = null; openZone = null; openMassZone(zones[0]); startZoneTimer(zones[0], { pick: p.id, zones, at: 0, ...(el?.dataset?.before ? { sec: 30 } : {}) }); render();
     sheetBody.querySelector('.zone.open')?.scrollIntoView({ block: 'start' });
   },
   mpick: (el) => {

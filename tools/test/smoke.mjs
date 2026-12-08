@@ -801,6 +801,35 @@ try {
       `one zone alone: Skip button "${sk0.skip}" | day run: "${sk1.text}", button "${sk1.skip}" | skipped with Enter: zone ${sk2.open}, "${sk2.text}", notice "${sk2.toast}", focus on ${sk2at} | paused ("${sk2p.text}") then skipped: zone ${sk3.open}, "${sk3.text}" | last zone skipped: notice "${sk4.toast}", day button pressed=${sk4.day}, ticked=${sk4.ticked}, the day's stretches listed: ${sk4.st}${skipMissing.length ? ' | untranslated: ' + skipMissing.join(', ') : ''}`);
   }
   {
+    // An activity (running…) also has a short run for just before it: 30 seconds a side
+    // instead of the zone's own time, and at the end the warm-up, not the stretches.
+    // A sore place has no such button.
+    await p.evaluate(() => { const b = document.querySelector('[data-tab="massage"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(300);
+    const tapB = async (sel, ms = 300) => { await p.evaluate((q) => document.querySelector('#sheet-body ' + q).click(), sel); await p.waitForTimeout(ms); };
+    const bNow = () => p.evaluate(() => { const b = document.querySelector('#sheet-body'); return {
+      before: b.querySelector('[data-act="mpick-run"][data-before]')?.textContent.trim() || '', main: b.querySelector('[data-act="mpick-run"]:not([data-before])')?.textContent.trim() || '',
+      text: document.querySelector('#zone-timer')?.textContent || '', open: b.querySelector('.zone.open > [data-act="mz"]')?.dataset.id || '',
+      hints: [...b.querySelectorAll('[data-act="mpick-run"] ~ p.hint')].map((x) => x.textContent.trim()).join(' / '), list: b.querySelectorAll('.day-st [data-act="stretch"]').length }; });
+    await tapB('[data-act="mwho"][data-v="self"]'); await tapB('[data-act="mzview"][data-v="sore"]');
+    await tapB('[data-act="mpick"][data-id="neck"]', 600); const bf0 = await bNow();
+    await tapB('[data-act="mpick"][data-id="run"]', 600); const bf1 = await bNow();
+    await p.evaluate(() => { window.__bdTickMs = 100; });
+    await tapB('[data-act="mpick-run"][data-before]', 0);
+    const bf2side = await p.waitForFunction(() => /^Side 1: /.test(document.querySelector('#zone-timer')?.textContent || ''), null, { timeout: 15000 }).then(() => true).catch(() => false);
+    const bf2 = await bNow();
+    await p.evaluate(() => { window.__bdTickMs = 1000; });
+    for (let k = 0; k < 7; k++) { if (!(await p.evaluate(() => !!document.querySelector('#sheet-body [data-act="mz-skip"]')))) break; await tapB('[data-act="mz-skip"]', 250); }
+    const bf3 = await bNow();
+    const bfMissing = await p.evaluate('[...(globalThis.__i18nMissing || [])]');
+    await p.evaluate(() => { delete window.__bdTickMs; document.querySelector('#sheet-body [data-act="mpick"][aria-pressed="true"]')?.click(); localStorage.removeItem('bd.massWho'); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(400);
+    const left = +((bf2.text.match(/^Side 1: (\d+) s left/) || [])[1] || 0);
+    check('massage gun: an activity has a short run for before exercise',
+      bf0.before === '' && bf1.before === '▶ Before exercise: 30 seconds a side, about 8 min' && bf1.main === '▶ Time these 7 zones one after another'
+      && bf2side && bf2.open === 'calf' && left > 0 && left <= 30 && /\(before exercise, zone 1 of 7\)$/.test(bf2.text) && bf2.before === ''
+      && bf3.open === '' && bf3.hints === '✓ All 7 zones done. Now your dynamic warm-up.' && bf3.list === 0 && !bfMissing.length,
+      `neck (a sore place): "${bf0.before}" | running (an activity): "${bf1.before}" beside "${bf1.main}" | started: zone ${bf2.open}, "${bf2.text}" (the calf's own time is 90 s) | skipped to the end: "${bf3.hints}", stretches listed: ${bf3.list}${bfMissing.length ? ' | untranslated: ' + bfMissing.join(', ') : ''}`);
+  }
+  {
     // A ticked day lists its stretches once, under its tick (during a day's run nobody
     // reaches the stretches inside each zone). Not while a zone is open: that zone's card
     // shows its own, and the same stretch card must not be in the panel twice.
