@@ -1986,6 +1986,10 @@ function pickVoice(voices, en) {
   const mandarin = voices.filter((v) => /^(zh|cmn)\b/.test(tag(v)) && !/(yue|hk|mo)\b/.test(tag(v)));
   return mandarin.find((v) => /\b(tw|hant)\b/.test(tag(v))) || mandarin.find((v) => /\b(cn|hans)\b/.test(tag(v)) || tag(v) === 'zh' || tag(v) === 'cmn') || mandarin[0] || null;
 }
+// Whether the device has a voice for the language: null while the browser has not listed its voices.
+function hasVoice() {
+  try { const v = window.speechSynthesis?.getVoices?.() || []; return v.length ? !!pickVoice(v, getLang() === 'en') : null; } catch { return null; }
+}
 function say(text) {
   if (!massVoice || !text) return;
   try {
@@ -2572,7 +2576,14 @@ const actions = {
   gview: (el) => { groupView = el.dataset.v; render(); sheetBody.scrollTop = 0; },
   mzview: (el) => { massView = el.dataset.v; store.set('massView', massView); openZone = null; render(); sheetBody.scrollTop = 0; },
   mwho: (el) => { massWho = el.dataset.v; store.set('massWho', massWho); render(); },
-  mvoice: () => { massVoice = !massVoice; store.set('massVoice', massVoice); render(); if (massVoice) say(t('語音提示打開了')); },
+  mvoice: () => {
+    massVoice = !massVoice; store.set('massVoice', massVoice); render();
+    if (!massVoice) return;
+    // Switched on and nothing to be heard: say why, so nobody waits for a voice that never comes.
+    const why = !window.speechSynthesis ? t('這個瀏覽器不能說話，計時的時候只會嗶聲。')
+      : hasVoice() === false ? t('這台裝置沒有國語的語音，可能聽不到提示。可以到手機設定的「文字轉語音」加裝；嗶聲照常會響。') : '';
+    if (why) { toast(why, 7000); announce(why); } else say(t('語音提示打開了'));
+  },
   mz: (el) => openMassZone(el.dataset.id),
   'mz-timer': (el) => { if (zoneTimer?.id === el.dataset.id) stopZoneTimer(); else startZoneTimer(el.dataset.id); render(); },
   // Pause and Skip carry no zone id (only one countdown runs), so in a day's run the focus stays on them from zone to zone.

@@ -376,6 +376,8 @@ const EN = {
   '按摩槍語音提示': 'Massage gun: spoken cues', '計時的時候用手機的聲音說「開始」「換另一邊」「下一區」，不用看螢幕': 'The phone says when to start, change sides and move on',
   '語音提示': 'Spoken cues', '計時的時候說出「開始」「換另一邊」「下一區」（用手機內建的語音）': 'While a countdown runs, says "Start", "Now the other side" and "Next zone" (in the phone\'s own voice)',
   '擺好姿勢：{name}': 'Get into position: {name}', '語音提示打開了': 'Spoken cues are on',
+  '這個瀏覽器不能說話，計時的時候只會嗶聲。': 'This browser cannot speak: the countdown will only beep.',
+  '這台裝置沒有國語的語音，可能聽不到提示。可以到手機設定的「文字轉語音」加裝；嗶聲照常會響。': "This device has no English voice, so the cues may not be heard. One can be added in the phone's text-to-speech settings; the beeps still sound.",
   '▶ 選一種運動來計時（運動前每邊 30 秒）': '▶ Time it: choose an activity (30 seconds a side before exercise)',
   '▶ 運動前快速版：每邊 30 秒，約 {n} 分鐘': '▶ Before exercise: 30 seconds a side, about {n} min', '（運動前，第 {i} 區，共 {n} 區）': ' (before exercise, zone {i} of {n})',
   '✓ {n} 區都按完了，接著做動態熱身。': '✓ All {n} zones done. Now your dynamic warm-up.',
