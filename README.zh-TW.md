@@ -115,7 +115,7 @@ node tools/test/modes.mjs          # 進入每一種模式，用 34 種方式打
 node tools/test/fresh.mjs          # 離線快取測試：網站更新後，再來的人是不是馬上看到新版？沒有網路時還打得開嗎？（用一份暫時的網站複本，約 1 分鐘）
 ```
 
-工作筆記、待辦清單和協作規則在 [ROADMAP.md](ROADMAP.md)。
+工作筆記、待辦清單和協作規則在 [ROADMAP.md](ROADMAP.md)；比較舊的測試紀錄搬到了 [docs/checks-history.md](docs/checks-history.md)。
 
 ## 修改文字說明
 

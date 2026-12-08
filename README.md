@@ -118,7 +118,7 @@ node tools/test/modes.mjs          # enters every mode, interrupts it 34 ways (e
 node tools/test/fresh.mjs          # offline cache: after an update, does a returning visitor get the new version at once, and does the app open with the network off? (serves a temporary copy of the site, about 1 minute)
 ```
 
-Work notes, the to-do list and the rules for contributors are in [ROADMAP.md](ROADMAP.md).
+Work notes, the to-do list and the rules for contributors are in [ROADMAP.md](ROADMAP.md); its older test-run entries are in [docs/checks-history.md](docs/checks-history.md).
 
 ## Editing the descriptions
 
