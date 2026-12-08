@@ -373,6 +373,7 @@ const EN = {
   '這一週按完 {n} / 5 天。接下來：第 {d} 天。': '{n} of 5 days done this week. Next: day {d}.',
   '✓ 第 {n} 天按完了（再點一下取消）': '✓ Day {n} done (tap again to undo)', '第 {n} 天按完了': 'Day {n} done',
   '接著伸展：這一天的 {n} 個伸展': 'Stretch afterwards: the {n} stretches for this day',
+  '請加上哪裡抽筋，例如「小腿抽筋」。': 'Say where the cramp is, for example "calf cramp".',
   '搜尋看得懂平常的說法': 'Search knows everyday words',
   '「脖子緊」「跑完步」「久坐腰酸」「肩頸痛」：直接打在最上面的搜尋框': 'Try "tight neck", "after running" or "buttock pain" in the search box',
   '按摩槍語音提示': 'Massage gun: spoken cues', '計時的時候用手機的聲音說「開始」「換另一邊」「下一區」，不用看螢幕': 'The phone says when to start, change sides and move on',
