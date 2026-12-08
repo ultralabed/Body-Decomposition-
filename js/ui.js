@@ -547,7 +547,7 @@ const PICK_ALIASES = {
 // "sore", "tight")? Gives the other words, or null. "Pain" is left out on
 // purpose: pain is a reason to look at the structure, not to reach for the gun.
 const MASSAGE_WORD = /按摩槍|筋膜槍|按摩|massage gun|massager|massaging|massage|percussion|theragun/g;
-const SORE_WORD = /酸痛|痠痛|[很好超]?[酸痠]+|緊繃|[很好超]緊|緊緊的?|僵硬|\b(sore|soreness|tight|tightness|stiff|stiffness|achy|aching|knots?)\b/g;
+const SORE_WORD = /酸痛|痠痛|[很好超]?[酸痠]+|緊繃|[很好超]緊|緊緊的?|僵硬|\b(sore|soreness|tight|tightness|stiff|stiffness|achy|aching|aches?|knots?)\b/g; // not "pain": a pain is for a doctor first ("knee pain" finds no massage row)
 const ASK_FILLER = new Set(['my', 'the', 'a', 'an', 'for', 'how', 'to', 'after', 'in', 'of', 'on', 'is', 'are', 'with', 'use', 'using', 'gun', 'i', 'have', 'got', 'feel', 'feels', 'very', 'really', 'so', 'muscle', 'muscles', 'and']);
 function massageAsk(q) {
   const massage = q.search(MASSAGE_WORD) >= 0, sore = q.search(SORE_WORD) >= 0;

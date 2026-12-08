@@ -587,6 +587,7 @@ try {
     const noMassage = (rows) => rows.length > 0 && !rows.some((r) => /^(zone|pick):/.test(r));
     const mCalf = await kinds('massage calf'), mNeck = await kinds('sore neck'), mStiff = await kinds('stiff neck'), mSwim = await kinds('swimming'), mPlain = await kinds('calf');
     const mScal = await kinds('massage scalene'), mPiri = await kinds('massage piriformis'), mPain = await kinds('knee pain'), mHead = await kinds('massage head'), mNone = await kinds('massage xyzzy');
+    const mAche = await kinds('neck ache'), mAches = await kinds('back aches'), mHeadache = await kinds('headache');
     await p.fill('#q', 'massage calf'); await p.waitForTimeout(350); await p.click('#results .res[data-mz="calf"]'); await p.waitForTimeout(1000);
     const zoneOpen = await p.evaluate(() => ({ tab: document.querySelector('[data-tab="massage"]').getAttribute('aria-pressed'), open: document.querySelector('#sheet-body .zone.open > [data-act="mz"]')?.dataset.id || '', lit: __bd.selectedParts().some((x) => x.key === 'soleus'), box: document.querySelector('#q').value }));
     await p.fill('#q', 'sore neck'); await p.waitForTimeout(350); await p.click('#results .res[data-mpick="neck"]'); await p.waitForTimeout(1000);
@@ -598,9 +599,9 @@ try {
     await p.click('[data-act="showall"]'); await p.waitForTimeout(400);
     check('search finds massage zones, sore places and sports',
       mCalf[0] === 'zone:calf' && mNeck[0] === 'pick:neck' && mNeck[1] === 'zone:upper-trap' && mStiff[0] === 'cond:stiff-neck' && mStiff[1] === 'pick:neck' && mSwim.join() === 'pick:swim'
-      && mPlain[0] === 'other' && mPlain[mPlain.length - 1] === 'zone:calf' && noMassage(mScal) && mPiri[0] === 'zone:glutes' && noMassage(mPain) && noMassage(mHead) && mNone.join() === 'panel:zones'
+      && mPlain[0] === 'other' && mPlain[mPlain.length - 1] === 'zone:calf' && noMassage(mScal) && mPiri[0] === 'zone:glutes' && noMassage(mPain) && noMassage(mHead) && mNone.join() === 'panel:zones' && mAche[0] === 'pick:neck' && mAches.includes('pick:upper-back') && !mHeadache.some((r) => /^(zone|pick):/.test(r))
       && zoneOpen.tab === 'true' && zoneOpen.open === 'calf' && zoneOpen.lit && zoneOpen.box === '' && pickOpen.pressed === 'neck' && /^upper-trap,/.test(pickOpen.zones) && pickOpen.lit && recentZone,
-      `massage calf → ${mCalf[0]} | sore neck → ${mNeck.slice(0, 2).join(', ')} | stiff neck → ${mStiff.slice(0, 2).join(', ')} | swimming → ${mSwim.join()} | calf → ${mPlain.join(', ')} | massage scalene: no massage row ${noMassage(mScal)} | massage piriformis → ${mPiri[0]} | knee pain: no massage row ${noMassage(mPain)} | massage head: no massage row ${noMassage(mHead)} | massage xyzzy → ${mNone.join()} | row opens zone "${zoneOpen.open}" (lit: ${zoneOpen.lit}); row picks "${pickOpen.pressed}" → ${pickOpen.zones}; zone in the recent list: ${recentZone}`);
+      `massage calf → ${mCalf[0]} | sore neck → ${mNeck.slice(0, 2).join(', ')} | neck ache → ${mAche[0]} | back aches → ${mAches.slice(0, 3).join(', ')} | headache → ${mHeadache.slice(0, 2).join(', ') || '(nothing)'} | stiff neck → ${mStiff.slice(0, 2).join(', ')} | swimming → ${mSwim.join()} | calf → ${mPlain.join(', ')} | massage scalene: no massage row ${noMassage(mScal)} | massage piriformis → ${mPiri[0]} | knee pain: no massage row ${noMassage(mPain)} | massage head: no massage row ${noMassage(mHead)} | massage xyzzy → ${mNone.join()} | row opens zone "${zoneOpen.open}" (lit: ${zoneOpen.lit}); row picks "${pickOpen.pressed}" → ${pickOpen.zones}; zone in the recent list: ${recentZone}`);
   }
   {
     // The 5-day plan on paper: one table with a row per zone and four tick boxes per
