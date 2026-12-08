@@ -616,7 +616,7 @@ const PANEL_WORDS = [
 ];
 // Other ways to read a search that found nothing, most careful first: without
 // the plural, without filler words ("muscle", "pain", 「訓練」), then both.
-const FILLER = new Set(['the', 'my', 'a', 'an', 'of', 'in', 'for', 'and', 'muscle', 'muscles', 'bone', 'bones', 'pain', 'painful', 'ache', 'injury', 'injuries', 'tear', 'torn', 'tight', 'sore', 'strain', 'sprain', 'cramp', 'cramps', 'cramping',
+const FILLER = new Set(['the', 'my', 'a', 'an', 'of', 'in', 'for', 'and', 'muscle', 'muscles', 'bone', 'bones', 'pain', 'painful', 'ache', 'injury', 'injuries', 'tear', 'torn', 'tight', 'sore', 'strain', 'sprain', 'cramp', 'cramps', 'cramping', 'hurt', 'hurts', 'hurting', 'is', 'are', 'am', 'feels',
   'exercise', 'exercises', 'workout', 'workouts', 'training', 'anatomy', 'area', 'region']);
 function looserWords(q) {
   const single = (w) => (w.length <= 3 ? w : /(ch|sh|x|ss)es$/.test(w) ? w.slice(0, -2) : /[^s]s$/.test(w) ? w.slice(0, -1) : w);
@@ -624,7 +624,9 @@ function looserWords(q) {
   const noPlural = words.map(single).join(' ');
   const noFill = words.filter((w) => !FILLER.has(w)).join(' ');
   const zh = q.replace(/的/g, '').replace(/(肌肉|疼痛|酸痛|痠痛|痛|訓練|運動|拉傷|扭傷|受傷|緊繃|很緊|抽筋)$/, '').replace(/([^股脛腓肱橈尺髖髕跟距骰舟鎖])骨$/, '$1');
-  return [...new Set([noPlural, noFill, noFill.split(/\s+/).map(single).join(' '), q.replace(/的/g, '').replace(/肌肉$/, '肌'), zh])].filter((v) => v && v !== q);
+  // 「腰好痛」「我的手腕痛」「肩膀痛痛的」: without 「我的」, 「好／很」 and the pain at the end
+  const zhSaid = q.replace(/^我的?|[的了]/g, '').replace(/(痛痛|疼痛|酸痛|痠痛|痛|疼)+$/, '').replace(/(好|很|超|有點|一直|非常|真的)$/, '');
+  return [...new Set([noPlural, noFill, noFill.split(/\s+/).map(single).join(' '), q.replace(/的/g, '').replace(/肌肉$/, '肌'), zh, zhSaid])].filter((v) => v && v !== q);
 }
 // What people look for that this model does not have: said plainly instead of
 // only "nothing found".
