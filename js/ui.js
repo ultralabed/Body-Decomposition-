@@ -1974,7 +1974,10 @@ function say(text) {
   try {
     const s = window.speechSynthesis; if (!s) return;
     s.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.lang = getLang() === 'en' ? 'en-US' : 'zh-TW';
+    // A name's bracketed part is said as a pause and an aside ("Upper back, between the shoulder blades"),
+    // not left to each voice to read the brackets its own way.
+    const en = getLang() === 'en', spoken = text.replace(/\s*[（(]\s*/g, en ? ', ' : '，').replace(/\s*[）)]/g, '');
+    const u = new SpeechSynthesisUtterance(spoken); u.lang = en ? 'en-US' : 'zh-TW';
     s.speak(u);
   } catch { /* no voice */ }
 }

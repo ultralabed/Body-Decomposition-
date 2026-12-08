@@ -886,6 +886,11 @@ try {
     await p.waitForFunction(() => document.querySelector('#sheet-body [data-act="mdone"][data-i="0"]')?.getAttribute('aria-pressed') === 'true', null, { timeout: 20000 }).catch(() => {});
     const saidRun = await p.evaluate(() => window.__said.map((x) => x.split('|')[0]));
     await p.evaluate(() => localStorage.removeItem('bd.massDone'));
+    // a name with a bracketed part is said with a pause instead of the brackets
+    await p.evaluate(() => { window.__said = []; }); await tapV('[data-act="mzview"][data-v="zones"]');
+    await p.evaluate(() => { if (!document.querySelector('#sheet-body .zone.open > [data-act="mz"][data-id="mid-back"]')) document.querySelector('#sheet-body [data-act="mz"][data-id="mid-back"]').click(); }); await p.waitForTimeout(600);
+    await tapV('.zone.open [data-act="mz-timer"]', 200); await tapV('.zone.open [data-act="mz-timer"]', 100);
+    const saidBracket = await p.evaluate(() => window.__said[0] || '');
     const howHasIt = await p.evaluate(() => { document.querySelector('#sheet-body [data-act="mzview"][data-v="how"]').click(); return !!document.querySelector('#sheet-body [data-act="mvoice"]'); });
     await p.evaluate(() => { delete window.__bdTickMs; localStorage.removeItem('bd.massVoice'); delete window.speechSynthesis; }); await p.waitForTimeout(100);
     await p.evaluate(() => { document.querySelector('#sheet-body [data-act="mzview"][data-v="zones"]').click(); document.querySelector('#sheet-body [data-act="mvoice"][aria-checked="true"]')?.click(); document.querySelector('#sheet-body [data-act="mzview"][data-v="how"]').click(); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(300);
@@ -893,8 +898,8 @@ try {
     check('massage gun: spoken cues, off unless chosen',
       v0.sw === 'false' && saidOff.length === 0 && v1.sw === 'true' && v1.stored === 'true' && v1.said.join() === 'Spoken cues are on|en-US'
       && saidOn.join(' / ') === 'Start: Palm|en-US / Now the other side|en-US / Palm: both sides done|en-US' && !howHasIt && !vMissing.length
-      && saidRun.join(' / ') === 'Get into position: Sole of the foot / Start: Sole of the foot / Now the other side / Next zone: Calf / Start: Calf / Now the other side / Next zone: Front and outside of the shin / Start: Front and outside of the shin / Now the other side / Day 1 is finished and ticked.',
-      `switch at first: ${v0.sw}, said with it off: ${saidOff.length} | switched on: ${v1.sw} (stored ${v1.stored}), said "${v1.said.join()}" | a zone timed: ${saidOn.join(' / ')} | day 1 run: ${saidRun.join(' / ')} | switch in Basics: ${howHasIt}${vMissing.length ? ' | untranslated: ' + vMissing.join(', ') : ''}`);
+      && saidBracket === 'Start: Upper back, between the shoulder blades|en-US' && saidRun.join(' / ') === 'Get into position: Sole of the foot / Start: Sole of the foot / Now the other side / Next zone: Calf / Start: Calf / Now the other side / Next zone: Front and outside of the shin / Start: Front and outside of the shin / Now the other side / Day 1 is finished and ticked.',
+      `switch at first: ${v0.sw}, said with it off: ${saidOff.length} | switched on: ${v1.sw} (stored ${v1.stored}), said "${v1.said.join()}" | a zone timed: ${saidOn.join(' / ')} | day 1 run: ${saidRun.join(' / ')} | a bracketed name: "${saidBracket}" | switch in Basics: ${howHasIt}${vMissing.length ? ' | untranslated: ' + vMissing.join(', ') : ''}`);
   }
   {
     // A ticked day lists its stretches once, under its tick (during a day's run nobody
