@@ -2487,6 +2487,7 @@ langBtn.addEventListener('click', () => changeLang(getLang() === 'en' ? 'zh' : '
 
 // "What's new" in Tools: each row takes you to the feature.
 const NEW_THINGS = [
+  ['sorewords', '搜尋看得懂平常的說法', '「脖子緊」「跑完步」「久坐腰酸」「肩頸痛」：直接打在最上面的搜尋框'],
   ['mvoice', '按摩槍語音提示', '計時的時候用手機的聲音說「開始」「換另一邊」「下一區」，不用看螢幕'],
   ['massrun', '按摩槍自動計時', '一區接一區自動倒數，可以暫停、跳過；清單能傳給幫你按的人'],
   ['searchall', '搜尋找得到更多東西', '訓練動作、伸展、身體部位、肌群、神經根、常見問題（網球肘、五十肩）都可以搜：點搜尋框看範例'],
@@ -2529,6 +2530,8 @@ const actions = {
       setTimeout(() => [...sheetBody.querySelectorAll('dl.facts dt')].pop()?.scrollIntoView({ block: 'center' }), 50);
     } else if (id === 'searchall') {
       closeSheet(); const q = $('#q'); q.value = ''; q.focus(); // the empty box shows the example words
+    } else if (id === 'sorewords') {
+      closeSheet(); const q = $('#q'); q.value = getLang() === 'en' ? 'tight neck' : '脖子緊'; q.focus(); q.dispatchEvent(new Event('input'));
     } else if (id === 'search') {
       closeSheet(); const q = $('#q'); q.value = getLang() === 'en' ? 'ASIS' : '髂前上棘'; q.focus(); q.dispatchEvent(new Event('input'));
     }
