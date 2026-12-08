@@ -874,6 +874,26 @@ try {
       `no place chosen: "${pr0.btn}" | wrist: "${pr1.btn}" | started: "${pr2.btn}", zone ${pr2.open}, "${pr2.text}" | skipped: zone ${pr3.open}, "${pr3.text}" | ended: notice "${pr4.toast}", line "${pr4.hints}", zone open "${pr4.open}", scrolled to ${pr4.top}, ticks stored "${pr4.stored}", ${pr4.lit} structures lit (${pr1.lit} when chosen, ${pr3.lit} during a zone), stretches: ${pr4.list} (with a zone open: "${pr4z.list}") | neck on your own: "${pr5.btn}" (${pr5.hints}) | switched to a helper during its run: "${pr5w.btn}", "${pr5w.text}" | with a helper: "${pr6.btn}" | run started (${pr7.open}), another place chosen: "${pr8.btn}", zone open "${pr8.open}"${prMissing.length ? ' | untranslated: ' + prMissing.join(', ') : ''}`);
   }
   {
+    // On a phone the next day of the plan is several screens down: with days 1 and 2 ticked,
+    // a button under the progress line takes you to day 3's heading and its start button.
+    await p.setViewportSize({ width: 390, height: 780 }); await p.waitForTimeout(500);
+    await p.evaluate(() => { localStorage.removeItem('bd.massDone'); const b = document.querySelector('[data-tab="massage"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(300);
+    const tapG = async (sel, ms = 300) => { await p.evaluate((q) => document.querySelector('#sheet-body ' + q).click(), sel); await p.waitForTimeout(ms); };
+    await tapG('[data-act="mzview"][data-v="plan"]');
+    const go0 = await p.evaluate(() => document.querySelector('#sheet-body [data-act="mday-go"]')?.textContent.trim() || '');
+    await tapG('[data-act="mdone"][data-i="0"]'); await tapG('[data-act="mdone"][data-i="1"]');
+    await p.evaluate(() => { document.querySelector('#sheet-body').scrollTop = 0; });
+    const go1 = await p.evaluate(() => { const b = document.querySelector('#sheet-body [data-act="mday-run"][data-i="2"]').getBoundingClientRect(), r = document.querySelector('#sheet-body').getBoundingClientRect(); return { label: document.querySelector('#sheet-body [data-act="mday-go"]')?.textContent.trim() || '', below: Math.round(b.top - r.bottom) }; });
+    await tapG('[data-act="mday-go"]', 400);
+    const go2 = await p.evaluate(() => { const run = document.querySelector('#sheet-body [data-act="mday-run"][data-i="2"]'), b = run.getBoundingClientRect(), h = run.previousElementSibling.getBoundingClientRect(), r = document.querySelector('#sheet-body').getBoundingClientRect();
+      return { seen: b.top >= r.top && b.bottom <= r.bottom, head: Math.round(h.top - r.top), focus: document.activeElement === run, title: run.previousElementSibling.textContent.trim() }; });
+    await p.evaluate(() => { localStorage.removeItem('bd.massDone'); document.querySelector('#sheet-body [data-act="mzview"][data-v="how"]').click(); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(300);
+    await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(400);
+    check('massage gun: the plan has a button to the next day',
+      go0 === '' && go1.label === '↓ Go to day 3' && go1.below > 300 && go2.seen && go2.head >= -2 && go2.head < 40 && go2.focus && /^Day 3/.test(go2.title),
+      `nothing ticked: "${go0}" | days 1 and 2 ticked: "${go1.label}", day 3's start button ${go1.below} px below the panel | pressed: heading "${go2.title.slice(0, 30)}" ${go2.head} px from the panel's top, start button in sight: ${go2.seen}, focused: ${go2.focus}`);
+  }
+  {
     // On a phone the panel is short: when a day's run opens a zone, the timer row starts
     // below the panel's lower edge. While it counts the row is sticky, so the big number
     // is in sight when the zone opens, after Skip, and after scrolling on to the stretches.

@@ -368,6 +368,7 @@ const EN = {
   '一週五天、每天一組，五天按完全身，另外兩天休息。寫的時間是一邊的時間，左右兩邊都要按。': 'Five days a week, one set a day, and the whole body is covered; rest on the other two. Times are for one side: do both.',
   '進度：': 'Progress:', '第 {n} 天': 'Day {n}', '約 {n} 分鐘': 'about {n} min',
   '這一週五天都按完了，剩下的日子讓身體休息。': 'All five days done this week. Let the body rest on the others.',
+  '↓ 跳到第 {d} 天': '↓ Go to day {d}',
   '這一週按完 {n} / 5 天。接下來：第 {d} 天。': '{n} of 5 days done this week. Next: day {d}.',
   '✓ 第 {n} 天按完了（再點一下取消）': '✓ Day {n} done (tap again to undo)', '第 {n} 天按完了': 'Day {n} done',
   '接著伸展：這一天的 {n} 個伸展': 'Stretch afterwards: the {n} stretches for this day',

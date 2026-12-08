@@ -2235,6 +2235,8 @@ function massageHtml() {
     return who + seg + `<p class="hint">${t('一週五天、每天一組，五天按完全身，另外兩天休息。寫的時間是一邊的時間，左右兩邊都要按。')}</p>
       <p class="hint">${t('按「開始第 N 天」會一區接一區自動計時：每一區先給 10 秒擺姿勢，嗶一聲開始，再嗶一聲換邊，嗶兩聲換下一區，全部按完嗶三聲並自動打勾。')}${massWho === 'self' ? t('自己按的時候會跳過按不到的區。') : ''}${t('計時中可以按「暫停」，或按「跳過」直接換下一區。')}</p>
       <div class="kid" data-lead="${t('進度：')}">${status}</div>` +
+      // The next day can be several screens down on a phone: a button takes you to it.
+      (nextDay > 0 ? `<button class="btn wide" style="margin-bottom:8px" data-act="mday-go" data-i="${nextDay}">${t('↓ 跳到第 {d} 天', { d: nextDay + 1 })}</button>` : '') +
       MASSAGE_DAYS.map((d, i) => {
         const ok = done.includes(i);
         const running = dayRun?.day === i && !!zoneTimer;
@@ -2537,6 +2539,11 @@ const actions = {
     store.set('massDone', { week: weekStart(), days: days.includes(i) ? days.filter((x) => x !== i) : [...days, i].sort() });
     if (planStretch === i) planStretch = null;
     render();
+  },
+  'mday-go': (el) => {
+    const run = sheetBody.querySelector(`[data-act="mday-run"][data-i="${el.dataset.i}"]`); if (!run) return;
+    (run.previousElementSibling || run).scrollIntoView({ block: 'start' }); // the day's heading at the top, its start button under it
+    run.focus({ preventScroll: true });
   },
   'mday-st': (el) => { const i = +el.dataset.i; planStretch = planStretch === i ? null : i; openStretch = null; openVideo = null; render(); },
   cond: (el) => showCondition(el.dataset.id, true),
