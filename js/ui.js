@@ -439,15 +439,15 @@ const SEARCH_ALIASES = {
 const REGION_ALIASES = {
   head: ['頭', '臉', 'face', 'skull', '頭骨', '顱骨'],
   neck: ['脖子', '頸', '頸椎', '頸部', '肩頸', '後頸'],
-  shoulder: ['肩', '肩部'],
+  shoulder: ['肩', '肩部', '肩膀後面', '後三角', 'shoulders', 'rear delt', 'rear delts'],
   elbow: ['肘', 'upper arm', '上臂', '手臂', 'arm'],
   hand: ['wrist', 'hand', 'fingers', 'palm', '手腕', '手掌', '手', '手指', '虎口', '前臂', 'forearm', '手心', '小手臂'],
   chest: ['胸', 'thorax'],
   abdomen: ['肚子', '腹', 'belly', 'tummy', 'stomach area'],
   back: ['背', '腰', '下背', '腰部', '後腰', '背部', '上背', '側背', '膏肓', 'lower back', 'low back', 'upper back', 'spine', '脊椎', 'vertebrae', 'spinal column'],
-  hip: ['hip', 'pelvis', '骨盆', '髖', '髖關節'],
-  knee: ['膝', '膝關節', 'thigh', '大腿', '大腿前面', '大腿後面', '大腿外側', '大腿內側', '大腿後肌'],
-  ankle: ['ankle', 'foot', 'toes', 'arch', '腳踝', '腳', '腳掌', '腳趾', '足弓', '足部', '小腿', '小腿後面', '腳底板'],
+  hip: ['hip', 'pelvis', '骨盆', '髖', '髖關節', 'buttock', 'buttocks', 'butt', 'glutes'],
+  knee: ['膝', '膝關節', 'thigh', '大腿', '大腿前面', '大腿後面', '大腿外側', '大腿內側', '大腿後肌', 'outer thigh', 'inner thigh'],
+  ankle: ['ankle', 'foot', 'feet', 'sole', 'toes', 'arch', '腳踝', '腳', '腳掌', '腳趾', '足弓', '足部', '小腿', '小腿後面', '腳底板'],
 };
 // Everyday names for the muscle groups of the Groups tab (keyed by the group's
 // English name), so "quads", "calf" or 「腹肌」 find the whole group.
@@ -548,6 +548,7 @@ const PICK_ALIASES = {
 // purpose: pain is a reason to look at the structure, not to reach for the gun.
 const MASSAGE_WORD = /按摩槍|筋膜槍|按摩|massage gun|massager|massaging|massage|percussion|theragun/g;
 const SORE_WORD = /酸痛|痠痛|[很好超]?[酸痠]+|[很好超]?緊(?:繃|緊的?)?|僵硬|\b(sore|soreness|tight|tightness|stiff|stiffness|achy|aching|aches?|knots?)\b/g; // not "pain": a pain is for a doctor first ("knee pain" finds no massage row)
+const PAIN_WORD = /痛|\b(pain|painful|hurts?|hurting|injur(y|ed|ies))\b/;
 const ASK_FILLER = new Set(['my', 'the', 'a', 'an', 'for', 'how', 'to', 'after', 'in', 'of', 'on', 'is', 'are', 'with', 'use', 'using', 'gun', 'i', 'have', 'got', 'feel', 'feels', 'very', 'really', 'so', 'muscle', 'muscles', 'and']);
 // 「跑完步」「爬山後」「打完球」, "after running": the activity without the "after".
 const noAfter = (w) => w.replace(/\b(after|before|post|pre)\b\s*/g, '').replace(/^剛/, '').replace(/([^\x00-\x7f])完(?=[^\x00-\x7f])/, '$1')
@@ -794,6 +795,12 @@ function setupSearch() {
       if (!got.length) for (const v of looserWords(w)) { got = find(v); if (got.length) { used = v; break; } }
       let zones = massageRows(w, null);
       if (!zones.length && used !== w) zones = massageRows(used, null);
+      // nothing else found at all: the zones of the looser words; with a pain word,
+      // not the "after this sport" rows: that would be advice for a pain
+      if (!got.length && !zones.length) for (const v of looserWords(w)) {
+        zones = massageRows(v, null).filter(([, e]) => !(PAIN_WORD.test(w) && e.row.includes('data-mpick')));
+        if (zones.length) break;
+      }
       if (!zones.length && noAfter(w) && noAfter(w) !== w) zones = massageRows(noAfter(w), null); // 「跑完步」, "after running"
       return [...got, ...zones.sort((x, y) => x[0] - y[0])];
     };
