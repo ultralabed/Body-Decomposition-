@@ -99,7 +99,7 @@ data/src/en/*.json    英文說明原始檔
 models/*.glb          壓縮後的 3D 模型（骨骼、肌肉、其他；extra = 韌帶、關節軟骨、神經）
 vendor/               three.js
 tools/                把 BodyParts3D 和 Z-Anatomy 原始檔轉成 models/*.glb 的程式
-sw.js                 離線快取
+sw.js                 離線快取（網頁、程式和文字先向網路拿，再來的人會看到最新版；沒有網路時用存下來的）
 ```
 
 ## 測試

@@ -102,7 +102,7 @@ data/src/en/*.json    source files for the English descriptions
 models/*.glb          compressed 3D models (skeleton, muscles, everything else; extra = ligaments, joint cartilage and nerves)
 vendor/               three.js
 tools/                scripts that turn the BodyParts3D and Z-Anatomy source files into models/*.glb
-sw.js                 offline cache
+sw.js                 offline cache (page, code and text from the network first, so a returning visitor gets the latest; the cached copy when offline)
 ```
 
 ## Testing
