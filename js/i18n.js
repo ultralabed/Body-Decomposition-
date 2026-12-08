@@ -392,5 +392,7 @@ const EN = {
   '分享這份清單的連結': 'Share a link to this list', '連結已複製，對方打開就會看到這幾個按摩區': 'Link copied. Send it and it opens on these zones.',
   '（別人幫忙）': ' (with a helper)', '（自己按）': ' (on your own)', '一週幾天：': 'Days a week: ',
   '按摩槍怎麼用': 'How to use a massage gun',
+  '按摩槍自動計時': 'Massage gun: timed zone by zone',
+  '五天計畫的一天，或一個酸痛部位的幾區：一區接一區自動倒數，可以暫停、跳過；清單可以分享給幫你按的人': 'A day of the 5-day plan, or the zones for one ache, counted down one after another, with Pause and Skip; the list can be sent to the person who does it for you',
   '20 個按摩區、哪裡酸按哪裡、五天按完全身；自己按和別人幫忙按都有': '20 zones, what to treat for each ache, and a 5-day whole-body plan; for doing it yourself or with a helper',
 };
