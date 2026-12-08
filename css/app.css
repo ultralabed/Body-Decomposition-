@@ -519,8 +519,8 @@ button.chip[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
   #print-sheet h1.ps-h1 { font-size: 15pt; }
   #print-sheet .ps-lead, #print-sheet .ps-never { font-size: 9pt; line-height: 1.35; margin: 3pt 0; }
   #print-sheet .ps-plan th:first-child { width: 23%; }
-  #print-sheet .ps-plan { width: 100%; border-collapse: collapse; font-size: 8.5pt; line-height: 1.25; margin: 5pt 0; }
-  #print-sheet .ps-plan th, #print-sheet .ps-plan td { border: 0.5pt solid #777; padding: 1.5pt 4pt; text-align: left; vertical-align: top; }
+  #print-sheet .ps-plan { width: 100%; border-collapse: collapse; font-size: 8.5pt; line-height: 1.2; margin: 5pt 0; }
+  #print-sheet .ps-plan th, #print-sheet .ps-plan td { border: 0.5pt solid #777; padding: 1pt 4pt; text-align: left; vertical-align: top; }
   #print-sheet .ps-plan thead th { border-bottom-width: 1.2pt; }
   #print-sheet .ps-plan .ps-day th, #print-sheet .ps-plan .ps-day td { border-top: 1.2pt solid #000; font-weight: 700; white-space: nowrap; }
   #print-sheet .ps-plan td:nth-child(2), #print-sheet .ps-plan td:nth-child(3) { white-space: nowrap; }
