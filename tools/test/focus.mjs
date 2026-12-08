@@ -106,7 +106,15 @@ for (const q of ['femur', 'tennis elbow', 'squat', 'massage calf', 'c5']) {
 }
 // 4. every tab's panel
 for (const tab of ['layers', 'regions', 'groups', 'motions', 'massage', 'quiz', 'tools', 'info']) {
-  const open = async () => { await page.evaluate((tb) => { const b = document.querySelector(`[data-tab="${tb}"]`); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); }, tab); await page.waitForTimeout(300); };
+  // The Info panel has no tab: it is a structure's card, opened from the selection bar.
+  // (Before 2026-12-08 this walked whatever panel was left open, often the massage plan.)
+  const openInfo = async () => {
+    if (await page.evaluate(() => !document.querySelector('#sheet').hidden && !document.querySelector('#tabs [aria-pressed="true"]') && window.__bd.selectedParts().length > 0)) return;
+    await page.fill('#q', 'biceps brachii'); await page.waitForTimeout(450);
+    await page.evaluate(() => document.querySelector('#results .res[data-key]')?.click()); await page.waitForTimeout(500);
+    await page.evaluate(() => document.querySelector('#selbar [data-act="info"]')?.click()); await page.waitForTimeout(300);
+  };
+  const open = tab === 'info' ? openInfo : async () => { await page.evaluate((tb) => { const b = document.querySelector(`[data-tab="${tb}"]`); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); }, tab); await page.waitForTimeout(300); };
   const seen = new Set(), before = lost;
   for (let i = 0; i < MAX; i++) {
     await open();
