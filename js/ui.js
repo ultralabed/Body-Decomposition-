@@ -438,16 +438,16 @@ const SEARCH_ALIASES = {
 // so 「手腕」, 「脖子」 or "lower back" turn the camera to that part of the body.
 const REGION_ALIASES = {
   head: ['頭', '臉', 'face', 'skull', '頭骨', '顱骨'],
-  neck: ['脖子', '頸', '頸椎'],
+  neck: ['脖子', '頸', '頸椎', '頸部', '肩頸', '後頸'],
   shoulder: ['肩', '肩部'],
   elbow: ['肘', 'upper arm', '上臂', '手臂', 'arm'],
-  hand: ['wrist', 'hand', 'fingers', 'palm', '手腕', '手掌', '手', '手指', '虎口', '前臂', 'forearm'],
+  hand: ['wrist', 'hand', 'fingers', 'palm', '手腕', '手掌', '手', '手指', '虎口', '前臂', 'forearm', '手心', '小手臂'],
   chest: ['胸', 'thorax'],
   abdomen: ['肚子', '腹', 'belly', 'tummy', 'stomach area'],
-  back: ['背', '腰', '下背', '腰部', 'lower back', 'low back', 'upper back', 'spine', '脊椎', 'vertebrae', 'spinal column'],
+  back: ['背', '腰', '下背', '腰部', '後腰', '背部', '上背', '側背', '膏肓', 'lower back', 'low back', 'upper back', 'spine', '脊椎', 'vertebrae', 'spinal column'],
   hip: ['hip', 'pelvis', '骨盆', '髖', '髖關節'],
-  knee: ['膝', '膝關節', 'thigh', '大腿'],
-  ankle: ['ankle', 'foot', 'toes', 'arch', '腳踝', '腳', '腳掌', '腳趾', '足弓', '足部', '小腿'],
+  knee: ['膝', '膝關節', 'thigh', '大腿', '大腿前面', '大腿後面', '大腿外側', '大腿內側', '大腿後肌'],
+  ankle: ['ankle', 'foot', 'toes', 'arch', '腳踝', '腳', '腳掌', '腳趾', '足弓', '足部', '小腿', '小腿後面', '腳底板'],
 };
 // Everyday names for the muscle groups of the Groups tab (keyed by the group's
 // English name), so "quads", "calf" or 「腹肌」 find the whole group.
@@ -500,9 +500,9 @@ function nameScore(q, zh, en, alias = []) {
 // 「按摩小腿」, "massage quads", 「脖子酸」, "sore neck" or 「游泳」 find them.
 const ZONE_ALIASES = {
   sole: ['腳', '腳掌', '足底', '腳底板', 'foot', 'feet', 'sole', 'arch', 'plantar'],
-  calf: ['小腿', '小腿肚', 'calves', 'calf'],
+  calf: ['小腿', '小腿肚', '小腿後面', 'calves', 'calf'],
   shin: ['小腿前側', '脛前', 'shin', 'shins'],
-  quads: ['大腿', '股四頭', '股四頭肌', 'quads', 'quad', 'quadriceps', 'thigh', 'thighs'],
+  quads: ['大腿', '大腿前面', '股四頭', '股四頭肌', 'quads', 'quad', 'quadriceps', 'thigh', 'thighs'],
   hams: ['大腿', '腿後', '大腿後面', '腿後肌', '膕旁肌', '大腿後肌', 'hamstrings', 'hamstring', 'hams', 'thigh', 'thighs'],
   adductors: ['大腿', '鼠蹊', '內收肌', 'adductors', 'adductor', 'groin', 'thigh', 'thighs'],
   glutes: ['屁股', '臀', '臀肌', 'glutes', 'glute', 'butt', 'buttock', 'bum'],
