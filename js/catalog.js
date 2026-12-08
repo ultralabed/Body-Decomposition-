@@ -1036,7 +1036,7 @@ export const MASSAGE_PICKS = [
     P('chest-arm', ['胸、上臂', 'Chest and upper arm'], ['pecs', 'delts', 'biceps', 'triceps'],
       ['伏地挺身、臥推、提重物後常酸。胸口用最低速，避開鎖骨和胸骨。', 'Common after push-ups, bench presses or carrying. Use the lowest speed on the chest and keep off the collarbone and breastbone.']),
   ] },
-  { id: 'after', cat: ['剛做完什麼運動？', 'What have you just done?'], items: [
+  { id: 'after', cat: ['剛做完或準備要做的運動', 'An activity, just done or about to start'], items: [
     P('run', ['跑步、健走、爬山', 'Running, walking, hiking'], ['calf', 'shin', 'quads', 'hams', 'glutes', 'outer-hip', 'sole'], null),
     P('cycle', ['騎腳踏車', 'Cycling'], ['quads', 'glutes', 'hams', 'calf', 'upper-trap'], null),
     P('racket', ['羽球、網球、桌球', 'Badminton, tennis, table tennis'], ['forearm-ext', 'forearm-flex', 'delts', 'rear-shoulder', 'calf', 'quads'], null),

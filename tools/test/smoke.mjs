@@ -810,7 +810,16 @@ try {
       before: b.querySelector('[data-act="mpick-run"][data-before]')?.textContent.trim() || '', main: b.querySelector('[data-act="mpick-run"]:not([data-before])')?.textContent.trim() || '',
       text: document.querySelector('#zone-timer')?.textContent || '', open: b.querySelector('.zone.open > [data-act="mz"]')?.dataset.id || '',
       hints: [...b.querySelectorAll('[data-act="mpick-run"] ~ p.hint')].map((x) => x.textContent.trim()).join(' / '), list: b.querySelectorAll('.day-st [data-act="stretch"]').length }; });
-    await tapB('[data-act="mwho"][data-v="self"]'); await tapB('[data-act="mzview"][data-v="sore"]');
+    await tapB('[data-act="mwho"][data-v="self"]');
+    // the basics point to it: a button under "Before exercise" opens the list of activities
+    await tapB('[data-act="mzview"][data-v="how"]');
+    const bfHow = await p.evaluate(() => document.querySelector('#sheet-body [data-act="mz-before"]')?.textContent.trim() || '');
+    await tapB('[data-act="mz-before"]', 400);
+    const bfGo = await p.evaluate(() => { const b = document.querySelector('#sheet-body'), a = document.activeElement, h = [...b.querySelectorAll('.h3')].find((x) => /just done or about to start/.test(x.textContent));
+      // in sight: the heading and the focused item inside the panel (it may stay lower down when the panel cannot scroll further)
+      const r = b.getBoundingClientRect(), hr = h?.getBoundingClientRect(), ar = a?.getBoundingClientRect();
+      return { view: b.querySelector('[data-act="mzview"][aria-pressed="true"]')?.dataset.v || '', focus: a?.dataset?.id || '', head: h ? Math.round(hr.top - r.top) : null, seen: !!h && hr.top >= r.top - 2 && ar.bottom <= r.bottom + 1, top: Math.round(b.scrollTop) }; });
+    await tapB('[data-act="mzview"][data-v="sore"]');
     await tapB('[data-act="mpick"][data-id="neck"]', 600); const bf0 = await bNow();
     await tapB('[data-act="mpick"][data-id="run"]', 600); const bf1 = await bNow();
     await p.evaluate(() => { window.__bdTickMs = 100; });
@@ -824,10 +833,11 @@ try {
     await p.evaluate(() => { delete window.__bdTickMs; document.querySelector('#sheet-body [data-act="mpick"][aria-pressed="true"]')?.click(); localStorage.removeItem('bd.massWho'); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(400);
     const left = +((bf2.text.match(/^Side 1: (\d+) s left/) || [])[1] || 0);
     check('massage gun: an activity has a short run for before exercise',
-      bf0.before === '' && bf1.before === '▶ Before exercise: 30 seconds a side, about 8 min' && bf1.main === '▶ Time these 7 zones one after another'
+      bfHow === '▶ Time it: choose an activity (30 seconds a side before exercise)' && bfGo.view === 'sore' && bfGo.focus === 'run' && bfGo.seen
+      && bf0.before === '' && bf1.before === '▶ Before exercise: 30 seconds a side, about 8 min' && bf1.main === '▶ Time these 7 zones one after another'
       && bf2side && bf2.open === 'calf' && left > 0 && left <= 30 && /\(before exercise, zone 1 of 7\)$/.test(bf2.text) && bf2.before === ''
       && bf3.open === '' && bf3.hints === '✓ All 7 zones done. Now your dynamic warm-up.' && bf3.list === 0 && !bfMissing.length,
-      `neck (a sore place): "${bf0.before}" | running (an activity): "${bf1.before}" beside "${bf1.main}" | started: zone ${bf2.open}, "${bf2.text}" (the calf's own time is 90 s) | skipped to the end: "${bf3.hints}", stretches listed: ${bf3.list}${bfMissing.length ? ' | untranslated: ' + bfMissing.join(', ') : ''}`);
+      `Basics: "${bfHow}" → view ${bfGo.view}, the activities' heading ${bfGo.head} px from the panel's top (scrolled ${bfGo.top} px, heading and first item in sight: ${bfGo.seen}), focus on ${bfGo.focus} | neck (a sore place): "${bf0.before}" | running (an activity): "${bf1.before}" beside "${bf1.main}" | started: zone ${bf2.open}, "${bf2.text}" (the calf's own time is 90 s) | skipped to the end: "${bf3.hints}", stretches listed: ${bf3.list}${bfMissing.length ? ' | untranslated: ' + bfMissing.join(', ') : ''}`);
   }
   {
     // A ticked day lists its stretches once, under its tick (during a day's run nobody

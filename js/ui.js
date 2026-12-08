@@ -2173,6 +2173,7 @@ function massageHowHtml() {
     <ul class="steps">${li(H[massWho])}</ul>
     <div class="h3">${t('搭配運動')}</div>
     ${H.when.map(([k, v]) => `<div class="note level"><b>${esc(L(k))}　</b>${esc(L(v))}</div>`).join('')}
+    <button class="btn wide" style="margin:2px 0 8px" data-act="mz-before">${t('▶ 選一種運動來計時（運動前每邊 30 秒）')}</button>
     <div class="h3">${t('按摩頭怎麼選')}</div>
     <ul class="steps">${H.heads.map(([k, v]) => `<li><b>${esc(L(k))}</b>${t('：')}${esc(L(v))}</li>`).join('')}</ul>
     <div class="h3">${t('這些地方不要按')}</div>
@@ -2544,6 +2545,13 @@ const actions = {
     store.set('massDone', { week: weekStart(), days: days.includes(i) ? days.filter((x) => x !== i) : [...days, i].sort() });
     if (planStretch === i) planStretch = null;
     render();
+  },
+  // From the basics to the list of activities, whose zones can be timed before exercise.
+  'mz-before': () => {
+    massView = 'sore'; openZone = null; render();
+    const name = L(MASSAGE_PICKS.find((g) => g.id === 'after').cat), head = [...sheetBody.querySelectorAll('.h3')].find((h) => h.textContent === name);
+    head?.scrollIntoView({ block: 'start' });
+    head?.nextElementSibling?.querySelector('button')?.focus({ preventScroll: true });
   },
   'mday-go': (el) => {
     const run = sheetBody.querySelector(`[data-act="mday-run"][data-i="${el.dataset.i}"]`); if (!run) return;
