@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -1605,6 +1606,14 @@ try {
 } finally {
   await browser.close();
   server.close();
+}
+
+// The review sheets for a therapist (docs/review-*.md) must say what the app says:
+// after an edit of the texts they are made again with their script.
+{
+  const sheet = (script) => { try { return execFileSync('node', [path.join(root, 'tools', script), '--check'], { encoding: 'utf8' }).trim(); } catch (e) { return String(e.stdout || e.message).trim(); } };
+  const palp = sheet('06-review-sheet.mjs'), mass = sheet('07-review-massage.mjs');
+  check('the review sheets match the texts in the app', /is current$/.test(palp) && /is current$/.test(mass), `${palp} | ${mass}`);
 }
 
 const failed = results.filter((r) => !r.ok).length;

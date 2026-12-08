@@ -2,6 +2,7 @@
 // and every bony landmark description, with a checkbox each, so a therapist
 // can read them through and mark what is wrong. Run after 02-build-data.mjs:
 //   node tools/06-review-sheet.mjs
+//   node tools/06-review-sheet.mjs --check   # only say whether the file is current
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -38,6 +39,13 @@ for (const [bone, list] of Object.entries(lm)) {
   }
   out.push('');
 }
+const text = out.join('\n') + '\n', file = path.join(root, 'docs', 'review-palpation.md');
+// --check: only say whether the file is current (the smoke test uses it), write nothing
+if (process.argv.includes('--check')) {
+  const same = fs.existsSync(file) && fs.readFileSync(file, 'utf8') === text;
+  console.log(same ? 'docs/review-palpation.md is current' : 'docs/review-palpation.md is out of date: run node tools/06-review-sheet.mjs');
+  process.exit(same ? 0 : 1);
+}
 fs.mkdirSync(path.join(root, 'docs'), { recursive: true });
-fs.writeFileSync(path.join(root, 'docs', 'review-palpation.md'), out.join('\n') + '\n');
+fs.writeFileSync(file, text);
 console.log(`docs/review-palpation.md: ${palp.length} muscle entries, ${n} landmarks`);

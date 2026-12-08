@@ -3,6 +3,7 @@
 // common-conditions list, with a checkbox each, so a therapist can read them
 // through and mark what is wrong. Run after editing those tables in js/catalog.js:
 //   node tools/07-review-massage.mjs
+//   node tools/07-review-massage.mjs --check   # only say whether the file is current
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -68,6 +69,12 @@ for (const c of CONDITIONS) {
   out.push(`   - 亮起來的構造 · Lit: ${c.keys.map((k) => `${zhName(k)} (${k})`).join('、')}`);
 }
 
-const file = path.join(root, 'docs', 'review-massage.md');
-fs.writeFileSync(file, out.join('\n') + '\n');
+const text = out.join('\n') + '\n', file = path.join(root, 'docs', 'review-massage.md');
+// --check: only say whether the file is current (the smoke test uses it), write nothing
+if (process.argv.includes('--check')) {
+  const same = fs.existsSync(file) && fs.readFileSync(file, 'utf8') === text;
+  console.log(same ? 'docs/review-massage.md is current' : 'docs/review-massage.md is out of date: run node tools/07-review-massage.mjs');
+  process.exit(same ? 0 : 1);
+}
+fs.writeFileSync(file, text);
 console.log(`docs/review-massage.md: ${n} sentences to tick (${MASSAGE_ZONES.length} zones, ${CONDITIONS.length} conditions)`);
