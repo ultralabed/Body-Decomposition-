@@ -870,7 +870,11 @@ try {
   {
     // Spoken cues: off unless chosen; on, the phone's voice says where to get into position,
     // "Start", "Now the other side" and "both sides done". The test replaces the voice with a recorder.
-    await p.evaluate(() => { localStorage.removeItem('bd.massVoice'); window.__said = []; Object.defineProperty(window, 'speechSynthesis', { value: { speak: (u) => window.__said.push(`${u.text}|${u.lang}`), cancel() {} }, configurable: true });
+    await p.evaluate(() => { localStorage.removeItem('bd.massVoice'); window.__said = []; window.__cut = [];
+      // the recorder "talks" for 50 ms by the clock; a sentence stopped before that is noted in __cut
+      // (by the clock, not a timer: a busy page runs a late timer after the next tick, which would look like a cut)
+      Object.defineProperty(window, 'speechSynthesis', { value: { speak: (u) => { window.__said.push(`${u.text}|${u.lang}`); window.__talking = { text: u.text, until: performance.now() + 50 }; },
+        cancel: () => { if (window.__talking && performance.now() < window.__talking.until) window.__cut.push(window.__talking.text); window.__talking = null; } }, configurable: true });
       const b = document.querySelector('[data-tab="massage"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(300);
     const tapV = async (sel, ms = 300) => { await p.evaluate((q) => document.querySelector('#sheet-body ' + q).click(), sel); await p.waitForTimeout(ms); };
     await tapV('[data-act="mzview"][data-v="zones"]');
@@ -890,12 +894,25 @@ try {
     await tapV('[data-act="mday-run"][data-i="0"]', 0);
     await p.waitForFunction(() => document.querySelector('#sheet-body [data-act="mdone"][data-i="0"]')?.getAttribute('aria-pressed') === 'true', null, { timeout: 20000 }).catch(() => {});
     const saidRun = await p.evaluate(() => window.__said.map((x) => x.split('|')[0]));
+    const cutRun = await p.evaluate(() => window.__cut.join(' / ')); // "Next zone" must not be cut off by the zone it leaves
     await p.evaluate(() => localStorage.removeItem('bd.massDone'));
     // a name with a bracketed part is said with a pause instead of the brackets
     await p.evaluate(() => { window.__said = []; }); await tapV('[data-act="mzview"][data-v="zones"]');
     await p.evaluate(() => { if (!document.querySelector('#sheet-body .zone.open > [data-act="mz"][data-id="mid-back"]')) document.querySelector('#sheet-body [data-act="mz"][data-id="mid-back"]').click(); }); await p.waitForTimeout(600);
     await tapV('.zone.open [data-act="mz-timer"]', 200); await tapV('.zone.open [data-act="mz-timer"]', 100);
     const saidBracket = await p.evaluate(() => window.__said[0] || '');
+    // Stop, Pause or the switch off while a cue is being said: the voice stops at once
+    const cutBy = async (second) => p.evaluate((act) => {
+      window.__cut = []; window.__talking = null;
+      document.querySelector('#sheet-body .zone.open [data-act="mz-timer"]').click();
+      document.querySelector(`#sheet-body [data-act="${act}"]`).click();
+      const stop = document.querySelector('#sheet-body .zone.open [data-act="mz-timer"]');
+      if (/Stop/.test(stop.textContent)) stop.click();
+      return window.__cut.join(' / ');
+    }, second);
+    const cutStop = await cutBy('mz-timer'), cutPause = await cutBy('mz-pause');
+    const cutOff = await p.evaluate(() => { window.__cut = []; window.__talking = null; const sw = () => document.querySelector('#sheet-body [data-act="mvoice"]'); sw().click(); sw().click(); sw().click(); return window.__cut.join(' / '); }); // on → off → on (said) → off
+    await p.waitForTimeout(100);
     // a voice list the browser will not take (here plain objects): the cue is still spoken, in the browser's own voice
     await p.evaluate(() => { window.__said = []; window.speechSynthesis.getVoices = () => [{ lang: 'zh-HK', name: 'x' }, { lang: 'en-US', name: 'y' }]; });
     await tapV('[data-act="mvoice"]'); await tapV('[data-act="mvoice"]');
@@ -918,8 +935,9 @@ try {
       v0.sw === 'false' && saidOff.length === 0 && v1.sw === 'true' && v1.stored === 'true' && v1.said.join() === 'Spoken cues are on|en-US'
       && saidOn.join(' / ') === 'Start: Palm|en-US / Now the other side|en-US / Palm: both sides done|en-US' && !howHasIt && !vMissing.length
       && saidBracket === 'Start: Upper back, between the shoulder blades|en-US' && saidOddVoices === 'Spoken cues are on|en-US'
+      && cutRun === '' && cutStop === 'Start: Upper back, between the shoulder blades' && cutPause === 'Start: Upper back, between the shoulder blades' && cutOff === 'Spoken cues are on'
       && noVoice.toast.startsWith('This device has no English voice') && noVoice.said === 0 && noSpeech.startsWith('This browser cannot speak') && saidRun.join(' / ') === 'Get into position: Sole of the foot / Start: Sole of the foot / Now the other side / Next zone: Calf / Start: Calf / Now the other side / Next zone: Front and outside of the shin / Start: Front and outside of the shin / Now the other side / Day 1 is finished and ticked.',
-      `switch at first: ${v0.sw}, said with it off: ${saidOff.length} | switched on: ${v1.sw} (stored ${v1.stored}), said "${v1.said.join()}" | a zone timed: ${saidOn.join(' / ')} | day 1 run: ${saidRun.join(' / ')} | a bracketed name: "${saidBracket}" | with a voice list the browser refuses: "${saidOddVoices}" | no English voice: "${noVoice.toast.slice(0, 40)}", said ${noVoice.said} | no speech at all: "${noSpeech.slice(0, 40)}" | switch in Basics: ${howHasIt}${vMissing.length ? ' | untranslated: ' + vMissing.join(', ') : ''}`);
+      `switch at first: ${v0.sw}, said with it off: ${saidOff.length} | switched on: ${v1.sw} (stored ${v1.stored}), said "${v1.said.join()}" | a zone timed: ${saidOn.join(' / ')} | day 1 run: ${saidRun.join(' / ')} | a bracketed name: "${saidBracket}" | with a voice list the browser refuses: "${saidOddVoices}" | cut off during the day's run: "${cutRun}" | cut off by Stop: "${cutStop}", by Pause: "${cutPause}", by the switch: "${cutOff}" | no English voice: "${noVoice.toast.slice(0, 40)}", said ${noVoice.said} | no speech at all: "${noSpeech.slice(0, 40)}" | switch in Basics: ${howHasIt}${vMissing.length ? ' | untranslated: ' + vMissing.join(', ') : ''}`);
   }
   {
     // The massage view chosen last comes back on the next visit (a new tab, same storage).

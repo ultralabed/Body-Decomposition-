@@ -1990,6 +1990,8 @@ function pickVoice(voices, en) {
 function hasVoice() {
   try { const v = window.speechSynthesis?.getVoices?.() || []; return v.length ? !!pickVoice(v, getLang() === 'en') : null; } catch { return null; }
 }
+// Stop the voice mid-sentence: the countdown was stopped or paused by hand, or the cues were switched off.
+function hush() { try { window.speechSynthesis?.cancel(); } catch { /* nothing to stop */ } }
 function say(text) {
   if (!massVoice || !text) return;
   try {
@@ -2017,6 +2019,7 @@ function beep(times) {
 function stopZoneTimer() {
   if (!zoneTimer) return;
   clearInterval(zoneTimer.handle); zoneTimer = null; dayRun = null;
+  if (massVoice) hush(); // a cue still being said stops with the countdown (the next one is said after this)
   try { wakeLock?.release(); } catch { /* ignore */ }
   wakeLock = null;
 }
@@ -2065,10 +2068,11 @@ function startZoneTimer(id, run = null) {
         // The day goes on: the next zone opens (its muscles light up) and gets its own countdown.
         const next = { ...dayRun, at: dayRun.at + 1 }, nextId = next.zones[next.at];
         const msg = t('下一區：{name}', { name: L(zoneById(nextId).name) });
-        beep(2); toast(msg); announce(msg); say(msg);
+        beep(2); toast(msg); announce(msg);
         // Pause or Skip had the keyboard focus: it is on the same button of the new zone afterwards.
         const held = sheetBody.contains(document.activeElement) ? document.activeElement.dataset.act : '';
         openMassZone(nextId); startZoneTimer(nextId, next); render();
+        say(msg); // after the old countdown has stopped, which silences the voice
         if (held === 'mz-skip' || held === 'mz-pause') sheetBody.querySelector(`[data-act="${held}"]`)?.focus({ preventScroll: true });
         return;
       } else {
@@ -2112,6 +2116,7 @@ function pauseZoneTimer() {
   const tm = zoneTimer; if (!tm) return;
   if (tm.paused == null) {
     tm.paused = Math.max(0, tm.end - Date.now());
+    if (massVoice) hush();
     try { wakeLock?.release(); } catch { /* ignore */ }
     wakeLock = null;
   } else {
@@ -2578,7 +2583,7 @@ const actions = {
   mwho: (el) => { massWho = el.dataset.v; store.set('massWho', massWho); render(); },
   mvoice: () => {
     massVoice = !massVoice; store.set('massVoice', massVoice); render();
-    if (!massVoice) return;
+    if (!massVoice) { hush(); return; }
     // Switched on and nothing to be heard: say why, so nobody waits for a voice that never comes.
     const why = !window.speechSynthesis ? t('這個瀏覽器不能說話，計時的時候只會嗶聲。')
       : hasVoice() === false ? t('這台裝置沒有國語的語音，可能聽不到提示。可以到手機設定的「文字轉語音」加裝；嗶聲照常會響。') : '';
