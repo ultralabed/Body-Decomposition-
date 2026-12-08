@@ -1969,6 +1969,15 @@ let beepCtx = null, wakeLock = null;
 // Spoken cues (off unless chosen): with a gun in one hand the screen is out of sight, and
 // a beep says that something changed but not what. The phone's own voice says it.
 let massVoice = store.get('massVoice', false) === true;
+// The voice itself, not only the language: a phone without a Taiwan voice could read
+// Chinese with any voice it has. Taiwan Mandarin first, then other Mandarin; never a
+// Cantonese voice (yue, zh-HK) for this Mandarin text. English: US, then any English.
+function pickVoice(voices, en) {
+  const tag = (v) => String(v.lang || '').toLowerCase().replace(/_/g, '-');
+  if (en) return voices.find((v) => tag(v) === 'en-us') || voices.find((v) => tag(v).startsWith('en')) || null;
+  const mandarin = voices.filter((v) => /^(zh|cmn)\b/.test(tag(v)) && !/(yue|hk|mo)\b/.test(tag(v)));
+  return mandarin.find((v) => /\b(tw|hant)\b/.test(tag(v))) || mandarin.find((v) => /\b(cn|hans)\b/.test(tag(v)) || tag(v) === 'zh' || tag(v) === 'cmn') || mandarin[0] || null;
+}
 function say(text) {
   if (!massVoice || !text) return;
   try {
@@ -1978,6 +1987,7 @@ function say(text) {
     // not left to each voice to read the brackets its own way.
     const en = getLang() === 'en', spoken = text.replace(/\s*[（(]\s*/g, en ? ', ' : '，').replace(/\s*[）)]/g, '');
     const u = new SpeechSynthesisUtterance(spoken); u.lang = en ? 'en-US' : 'zh-TW';
+    try { const v = pickVoice(s.getVoices?.() || [], en); if (v) u.voice = v; } catch { /* the browser's own choice */ }
     s.speak(u);
   } catch { /* no voice */ }
 }
