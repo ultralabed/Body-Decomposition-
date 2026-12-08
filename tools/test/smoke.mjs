@@ -840,6 +840,28 @@ try {
       `Basics: "${bfHow}" → view ${bfGo.view}, the activities' heading ${bfGo.head} px from the panel's top (scrolled ${bfGo.top} px, heading and first item in sight: ${bfGo.seen}), focus on ${bfGo.focus} | neck (a sore place): "${bf0.before}" | running (an activity): "${bf1.before}" beside "${bf1.main}" | started: zone ${bf2.open}, "${bf2.text}" (the calf's own time is 90 s) | skipped to the end: "${bf3.hints}", stretches listed: ${bf3.list}${bfMissing.length ? ' | untranslated: ' + bfMissing.join(', ') : ''}`);
   }
   {
+    // A sore place's zones go on the home sheet with one press (on your own, without the
+    // zones out of reach; a zone already there is not added twice); pressed again, they come off.
+    await p.evaluate(() => { localStorage.removeItem('bd.homeSheet'); const b = document.querySelector('[data-tab="massage"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(300);
+    const tapH = async (sel, ms = 300) => { await p.evaluate((q) => document.querySelector('#sheet-body ' + q).click(), sel); await p.waitForTimeout(ms); };
+    const hNow = () => p.evaluate(() => ({ btn: document.querySelector('#sheet-body [data-act="mpick-sheet"]')?.textContent.trim() || '', pressed: document.querySelector('#sheet-body [data-act="mpick-sheet"]')?.getAttribute('aria-pressed') || '',
+      sheet: JSON.parse(localStorage.getItem('bd.homeSheet') || '[]').map((x) => `${x.type}:${x.id}:${x.who || ''}`).join(',') }));
+    await tapH('[data-act="mwho"][data-v="self"]'); await tapH('[data-act="mzview"][data-v="sore"]');
+    await tapH('[data-act="mpick"][data-id="neck"]', 500); const hs0 = await hNow();
+    await tapH('[data-act="mpick-sheet"]'); const hs1 = await hNow();
+    await tapH('[data-act="mpick-sheet"]'); const hs2 = await hNow();
+    // a zone already on the sheet (added alone, with a helper's wording) is kept, the others are added
+    await p.evaluate(() => localStorage.setItem('bd.homeSheet', JSON.stringify([{ type: 'mz', id: 'pecs', who: 'partner' }])));
+    await tapH('[data-act="mpick"][data-id="neck"]', 300); await tapH('[data-act="mpick"][data-id="neck"]', 500); await tapH('[data-act="mpick-sheet"]'); const hs3 = await hNow();
+    const hsMissing = await p.evaluate('[...(globalThis.__i18nMissing || [])]');
+    await p.evaluate(() => { localStorage.removeItem('bd.homeSheet'); localStorage.removeItem('bd.massWho'); document.querySelector('#sheet-body [data-act="mpick"][aria-pressed="true"]')?.click(); document.querySelector('[data-act="showall"]').click(); }); await p.waitForTimeout(400);
+    check("massage gun: a sore place's zones go on the home sheet with one press",
+      hs0.btn === 'Put these 3 zones on the home sheet' && hs0.pressed === 'false' && hs0.sheet === ''
+      && hs1.sheet === 'mz:upper-trap:self,mz:pecs:self,mz:rear-shoulder:self' && hs1.pressed === 'true' && hs1.btn === 'These 3 zones are on the home sheet (tap to take them off)'
+      && hs2.sheet === '' && hs2.pressed === 'false' && hs3.sheet === 'mz:pecs:partner,mz:upper-trap:self,mz:rear-shoulder:self' && hs3.pressed === 'true' && !hsMissing.length,
+      `neck, on your own: "${hs0.btn}" | pressed: ${hs1.sheet} ("${hs1.btn}") | pressed again: "${hs2.sheet}" | with the chest zone already there: ${hs3.sheet}${hsMissing.length ? ' | untranslated: ' + hsMissing.join(', ') : ''}`);
+  }
+  {
     // A ticked day lists its stretches once, under its tick (during a day's run nobody
     // reaches the stretches inside each zone). Not while a zone is open: that zone's card
     // shows its own, and the same stretch card must not be in the panel twice.

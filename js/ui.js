@@ -1320,6 +1320,17 @@ function toggleSheet(type, id) {
   store.set('homeSheet', list);
   toast(i >= 0 ? t('已從居家運動單移除') : t('已加入居家運動單（在「工具」裡）'));
 }
+// A sore place or an activity: all its zones on the home sheet with one press (on your own,
+// without the zones out of reach), in the wording chosen now; pressed again, they all come off.
+function togglePickSheet(p) {
+  const zones = runZones(p), all = zones.every((id) => inSheet('mz', id));
+  const list = sheetItems().filter((x) => !(all && x.type === 'mz' && zones.includes(x.id)));
+  if (!all) for (const id of zones) if (!list.some((x) => x.type === 'mz' && x.id === id)) list.push({ type: 'mz', id, who: massWho });
+  store.set('homeSheet', list);
+  toast(all ? t('已從居家運動單移除') : t('已加入居家運動單（在「工具」裡）'));
+}
+const pickSheetBtn = (p) => { const zones = runZones(p), all = zones.length && zones.every((id) => inSheet('mz', id));
+  return `<button class="btn wide" data-act="mpick-sheet" aria-pressed="${!!all}" style="margin:4px 0 0">${icon('bookmark')}${all ? t('這 {n} 區都在居家運動單（點一下移除）', { n: zones.length }) : t('這 {n} 區都加入居家運動單', { n: zones.length })}</button>`; };
 const shareItemBtn = (type, id) => (window.claude ? '' : `<button class="btn wide" data-act="share-item" data-type="${type}" data-id="${id}" style="margin:0 0 8px">${icon('share')}${type === 'mz' ? t('分享這個按摩區的連結') : type === 'mp' ? t('分享這份清單的連結') : type === 'mo' ? t('分享這個動作的連結@mo') : type === 'st' ? t('分享這個動作的連結@st') : t('分享這個動作的連結')}</button>`);
 const sheetBtn = (type, id) => `<button class="btn wide" data-act="sheet-toggle" data-type="${type}" data-id="${id}" aria-pressed="${inSheet(type, id)}" style="margin:8px 0">${icon('bookmark')}${inSheet(type, id) ? t('已在居家運動單（點一下移除）') : t('加入居家運動單')}</button>`;
 async function sheetData() {
@@ -2230,7 +2241,8 @@ function massageHtml() {
     const result = !p ? '' : `<div class="kid" data-lead="${esc(L(p.name))}${t('：')}">${esc(p.tip ? L(p.tip) : t('運動後每一區按 1 到 2 分鐘；運動前想用的話，每一區 30 秒就好。'))}</div>
       ${runBtn}
       ${p.zones.map((id, i) => zoneCard(zoneById(id), { first: i === 0 })).join('')}
-      ${shareItemBtn('mp', p.id).replace('margin:0 0 8px', 'margin:4px 0 10px')}
+      ${pickSheetBtn(p)}
+      ${shareItemBtn('mp', p.id).replace('margin:0 0 8px', 'margin:6px 0 10px')}
       <div class="note"><b>${t('先不要按')}　</b>${t('刺痛、紅腫發熱、會麻或沒力、跌倒或受傷之後才開始痛、晚上痛到醒過來：這些不是按摩能處理的，請先給醫師或物理治療師看。')}</div>`;
     return who + seg + `<p class="hint">${t('選一個酸的地方，或剛做完的運動，就會列出建議按的部位。第一個先按，後面是附近一起按會更好的地方。')}</p>` + result +
       MASSAGE_PICKS.map((g) => `<div class="h3">${esc(L(g.cat))}</div><div class="chips">${g.items.map((x) => `<button class="chip" data-act="mpick" data-id="${x.id}" aria-pressed="${massPick === x.id}">${esc(L(x.name))}</button>`).join('')}</div>`).join('') + fine;
@@ -2652,6 +2664,7 @@ const actions = {
     } catch { history.replaceState(null, '', url); toast(t('連結已放到網址列，可以直接複製')); }
   },
   'sheet-toggle': (el) => { toggleSheet(el.dataset.type, el.dataset.id); render(); },
+  'mpick-sheet': () => { const p = massPick && pickById(massPick); if (p) { togglePickSheet(p); render(); } },
   'sheet-print': () => printSheet(),
   'plan-print': () => printPlan(),
   'plan-copy': async () => {

@@ -393,6 +393,7 @@ const EN = {
   '第 {side} 邊：剩 {n} 秒': 'Side {side}: {n} s left', '換另一邊': 'Now the other side',
   '兩邊都按完了。': 'Both sides done.', '{name}：兩邊都按完了': '{name}: both sides done',
   '分享這個按摩區的連結': 'Share a link to this zone', '連結已複製，對方打開就會看到這個按摩區': 'Link copied. Send it and it opens straight on this zone.',
+  '這 {n} 區都加入居家運動單': 'Put these {n} zones on the home sheet', '這 {n} 區都在居家運動單（點一下移除）': 'These {n} zones are on the home sheet (tap to take them off)',
   '分享這份清單的連結': 'Share a link to this list', '連結已複製，對方打開就會看到這幾個按摩區': 'Link copied. Send it and it opens on these zones.',
   '（別人幫忙）': ' (with a helper)', '（自己按）': ' (on your own)', '一週幾天：': 'Days a week: ',
   '按摩槍怎麼用': 'How to use a massage gun',
