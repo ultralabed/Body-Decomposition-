@@ -1540,6 +1540,14 @@ try {
     const pk2 = await pickNow();
     await lp.evaluate(() => { location.hash = '#mp=no-such-place&lang=en'; }); await lp.waitForTimeout(800);
     const pk3 = await pickNow();
+    // a view of the Massage tab by link (the installed app's shortcuts use it)
+    await lp.evaluate(() => { location.hash = '#massage=plan&lang=en'; }); await lp.waitForTimeout(1200);
+    const mv = await pickNow();
+    await lp.evaluate(() => { location.hash = '#massage=nonsense&lang=en'; }); await lp.waitForTimeout(600);
+    const mvBad = await pickNow();
+    const shortcuts = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8')).shortcuts || [];
+    check('a link opens a view of the Massage tab, as the app shortcuts do', mv.tab === 'true' && mv.view === 'plan' && mvBad.view === 'plan' && shortcuts.length === 2 && shortcuts.every((x) => /#massage=(plan|sore)$/.test(x.url)),
+      `#massage=plan → tab open: ${mv.tab}, view ${mv.view} | an unknown view changes nothing: ${mvBad.view} | manifest shortcuts: ${shortcuts.map((x) => x.url).join(', ')}`);
     check('a sore place has its own share link', pk1.tab === 'true' && pk1.view === 'sore' && pk1.pick === 'neck' && pk1.who === 'partner' && pk1.zones === 4 && pk1.run === '▶ Time these 4 zones one after another' && pk1.lit > 5 && pk1.saved === null
       && pkLabel === 'Share a link to this list' && /[#&]mp=neck&who=partner&lang=en/.test(pkUrl) && pk2.pick === 'run' && pk2.who === 'self' && pk2.zones === 7 && pk3.pick === 'run' && !lp.errors.length,
       `#mp=neck&who=partner → tab open: ${pk1.tab}, view ${pk1.view}, place ${pk1.pick}, wording ${pk1.who}, ${pk1.zones} zones, "${pk1.run}", ${pk1.lit} structures lit, saved choice untouched: ${pk1.saved === null} | its button "${pkLabel}" copies …${pkUrl.split('#')[1] || ''} | a second link → ${pk2.pick} (${pk2.who}, ${pk2.zones} zones) | unknown place: stays on ${pk3.pick}${lp.errors.length ? ' | ERRORS ' + lp.errors.slice(0, 2).join(' | ') : ''}`);

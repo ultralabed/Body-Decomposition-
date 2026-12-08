@@ -1907,6 +1907,11 @@ export function applyHash() {
     stopZoneTimer(); massView = 'sore'; massPick = null; openTab('massage'); actions.mpick({ dataset: { id: q.get('mp') } });
     return true;
   }
+  // A view of the Massage tab (the installed app's shortcuts open the 5-day plan this way).
+  if (MASS_VIEWS.includes(q.get('massage'))) {
+    stopZoneTimer(); massView = q.get('massage'); openZone = null; openTab('massage');
+    return true;
+  }
   for (const cat of q.get('mo') ? MOTIONS : []) {
     const m = cat.items.find((x) => x.id === q.get('mo'));
     if (m) { motionView = 'joint'; motionSide = q.get('side') === 'L' ? 'L' : 'R'; startMotion(m, cat.both); openTab('motions'); return true; }
@@ -2870,7 +2875,7 @@ export function initUI() {
   window.addEventListener('hashchange', async () => {
     if (!app.ready) return;
     const q = new URLSearchParams(location.hash.slice(1));
-    const item = q.get('ex') || q.get('st') || q.get('mo') || q.get('mz') || q.get('mp');
+    const item = q.get('ex') || q.get('st') || q.get('mo') || q.get('mz') || q.get('mp') || q.get('massage');
     if (!item && !q.get('g') && !q.get('c')) return;
     if (['en', 'zh'].includes(q.get('lang'))) await changeLang(q.get('lang'), false); // as at start-up: the link's language, the saved choice untouched
     if (!item) {
