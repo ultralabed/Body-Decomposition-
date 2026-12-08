@@ -570,7 +570,7 @@ function massageAsk(q) {
 // rows first, then the activity's; the other words (「打」「開車」, "from") are only context.
 // No guess at all when the sentence names an injury, an operation, swelling, numbness or a
 // pregnancy: those are on the "keep off" list, and the "Sore?" view says so.
-const RISK_WORD = /手術|開刀|骨折|受傷|扭傷|拉傷|發炎|紅腫|腫|麻|懷孕|孕|癌|血栓|surgery|operation|fracture|broken|injur|sprain|strain|swollen|numb|tingl|pregnan|cancer|clot/;
+const RISK_WORD = /手術|開刀|骨折|受傷|扭傷|拉傷|發炎|紅腫|腫|麻|刺痛|沒力|無力|懷孕|孕|癌|血栓|靜脈曲張|抗凝血|發燒|感染|出血|骨質疏鬆|糖尿病|心律調節器|植入|傷口|瘀青|surgery|operation|fracture|broken|injur|sprain|strain|swollen|numb|tingl|weak|pregnan|cancer|clot|varicose|blood thinner|anticoagul|fever|infect|bleed|osteopor|diabet|pacemaker|implant|wound|bruis/; // the "keep off" and "ask a doctor first" lists of the Basics
 function massagePartRows(w, ask) {
   if (!w || RISK_WORD.test(w)) return [];
   const sport = new Set(MASSAGE_PICKS.find((g) => g.id === 'after').items.map((x) => x.id));
