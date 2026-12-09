@@ -1669,6 +1669,45 @@ try {
   check('the review sheets match the texts in the app', /is current$/.test(palp) && /is current$/.test(mass) && /is current$/.test(vids), `${palp} | ${mass} | ${vids}`);
 }
 
+// Every text exists in both languages: each [Chinese, English] pair of the tables in
+// js/catalog.js, each {zh, en} of the exercise and stretch guides, and each English
+// word of js/i18n.js — not empty, Chinese characters on the Chinese side only (an
+// English line may quote a Chinese search example that its key also has).
+{
+  const cjk = /[\u3400-\u9fff]/, probs = []; let pairs = 0;
+  const pair = (where, zh, en) => {
+    pairs++;
+    if (!String(zh).trim() || !String(en).trim()) probs.push(`${where}: one side empty`);
+    else if (!cjk.test(zh)) probs.push(`${where}: no Chinese on the Chinese side`);
+    else if (cjk.test(en)) probs.push(`${where}: Chinese on the English side`);
+  };
+  const walk = (where, v) => {
+    if (Array.isArray(v)) {
+      if (v.length === 2 && typeof v[0] === 'string' && typeof v[1] === 'string' && (cjk.test(v[0]) || cjk.test(v[1]))) return pair(where, v[0], v[1]);
+      v.forEach((x, i) => walk(`${where}[${i}]`, x));
+    } else if (v && typeof v === 'object') {
+      if (typeof v.zh === 'string' && typeof v.en === 'string') return pair(where, v.zh, v.en);
+      if (Array.isArray(v.zh) && Array.isArray(v.en)) {
+        if (v.zh.length !== v.en.length) probs.push(`${where}: ${v.zh.length} Chinese lines, ${v.en.length} English`);
+        return v.zh.forEach((z, i) => pair(`${where}[${i}]`, z, v.en[i] ?? ''));
+      }
+      for (const [k, x] of Object.entries(v)) if (k !== 'videos') walk(`${where}.${k}`, x);
+    }
+  };
+  const cat = await import(path.join(root, 'js', 'catalog.js'));
+  for (const [name, v] of Object.entries(cat)) walk(name, v);
+  for (const f of ['guides', 'stretches']) walk(f, JSON.parse(fs.readFileSync(path.join(root, 'data', f + '.json'), 'utf8')));
+  const src = fs.readFileSync(path.join(root, 'js', 'i18n.js'), 'utf8'), at = src.indexOf('const EN = {');
+  const EN = Function('return ' + src.slice(at + 'const EN = '.length, src.indexOf('\n};', at) + 2))();
+  for (const [k, v] of Object.entries(EN)) {
+    pairs++;
+    const own = String(v).replace(/[\u3400-\u9fff]+/g, (m) => (k.includes(m) ? '' : m));
+    if (!String(v).trim()) probs.push(`i18n "${k.slice(0, 20)}": empty`);
+    else if (cjk.test(own)) probs.push(`i18n "${k.slice(0, 20)}": Chinese in the English`);
+  }
+  check('every text is there in both languages', pairs > 1500 && !probs.length, `${pairs} pairs${probs.length ? ' | ' + probs.slice(0, 5).join(' | ') : ', all in both languages'}`);
+}
+
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} checks passed`);
 process.exit(failed ? 1 : 0);
