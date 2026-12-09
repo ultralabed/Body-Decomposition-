@@ -1,8 +1,9 @@
 // Search sweep: types every everyday word of the massage zones and sore places
 // (ZONE_ALIASES, PICK_ALIASES in js/ui.js) alone and with a sore, tight, pain or
 // massage word, and every name of the common conditions (CONDITIONS in
-// js/catalog.js) alone and inside a short sentence (「…怎麼辦」, "what helps …")
-// — about 1,800 searches in Chinese and English — and writes the
+// js/catalog.js) alone and inside a short sentence (「…怎麼辦」, "what helps …"),
+// and every exercise and stretch name as a how-to question (「…怎麼做」, "how to do …")
+// — about 2,100 searches in Chinese and English — and writes the
 // first five result rows of each to a JSON file. Run it before and after a change
 // to the search and compare: every difference is printed, so a change that helps
 // one phrase and hurts another is seen before it is committed.
@@ -11,7 +12,7 @@
 //   (change the search)
 //   node tools/test/search-sweep.mjs --out after.json --compare before.json
 //
-// About 1 minute. Rows are shown as zone:<id>, pick:<id>, cond:<id>, panel:<view>,
+// About 5 minutes. Rows are shown as zone:<id>, pick:<id>, cond:<id>, ex:<id>, st:<id>, panel:<view>,
 // or the first letters of the row. Exit code 0 unless a page error happened.
 // Two rows that match equally well can swap places between runs (seen for 「足底」).
 import http from 'node:http';
@@ -42,6 +43,10 @@ const { CONDITIONS } = await import(pathToFileURL(path.join(root, 'js', 'catalog
 const condNames = [...new Set(CONDITIONS.flatMap((c) => [...c.name, ...c.alias]).map((n) => n.replace(/\s*[（(].*[）)]$/, '').toLowerCase()))];
 const condZh = condNames.filter((w) => /[^\x00-\x7f]/.test(w)).flatMap((w) => [w, w + '怎麼辦', '最近' + w]);
 const condEn = condNames.filter((w) => !/[^\x00-\x7f]/.test(w)).flatMap((w) => [w, 'what helps ' + w]);
+const { EXERCISES, STRETCHES } = await import(pathToFileURL(path.join(root, 'js', 'catalog.js')).href);
+const moveNames = (i, cut) => [...new Set([...EXERCISES, ...STRETCHES].flatMap((x) => x.name[i].split(cut)).map((n) => n.replace(/\s*[（(].*[）)]$/, '').trim().toLowerCase()).filter(Boolean))];
+const howZh = moveNames(0, '／').flatMap((w) => [w + '怎麼做', w + '教學']);
+const howEn = moveNames(1, ' / ').flatMap((w) => ['how to do ' + w, w + ' form']);
 
 const browser = await chromium.launch();
 const res = {}, errs = [];
@@ -51,12 +56,12 @@ for (const lang of ['zh', 'en']) {
   await p.addInitScript(() => { try { localStorage.setItem('bd.seenHelp', 'true'); } catch { /* */ } });
   await p.goto(`http://127.0.0.1:${port}/index.html?lang=${lang}`);
   await p.waitForFunction(() => window.__bd?.app.ready, null, { timeout: 120000 });
-  const qs = [...new Set(lang === 'zh' ? [...zh.flatMap((w) => [w, w + '酸', w + '緊', '按摩' + w, w + '痛']), ...condZh] : [...en.flatMap((w) => [w, 'sore ' + w, 'tight ' + w, 'massage ' + w, w + ' pain']), ...condEn])];
+  const qs = [...new Set(lang === 'zh' ? [...zh.flatMap((w) => [w, w + '酸', w + '緊', '按摩' + w, w + '痛']), ...condZh, ...howZh] : [...en.flatMap((w) => [w, 'sore ' + w, 'tight ' + w, 'massage ' + w, w + ' pain']), ...condEn, ...howEn])];
   for (const q of qs) {
     res[`${lang} ${q}`] = await p.evaluate(async (q) => {
       const box = document.querySelector('#q'); box.value = q; box.dispatchEvent(new Event('input', { bubbles: true }));
       await new Promise((r) => setTimeout(r, 30));
-      return [...document.querySelectorAll('#results .res')].slice(0, 5).map((r) => (r.dataset.mz ? 'zone:' + r.dataset.mz : r.dataset.mpick ? 'pick:' + r.dataset.mpick : r.dataset.cond ? 'cond:' + r.dataset.cond : r.dataset.panel ? 'panel:' + r.dataset.view : r.textContent.trim().slice(0, 14))).join(' | ') || '(nothing)';
+      return [...document.querySelectorAll('#results .res')].slice(0, 5).map((r) => (r.dataset.mz ? 'zone:' + r.dataset.mz : r.dataset.mpick ? 'pick:' + r.dataset.mpick : r.dataset.cond ? 'cond:' + r.dataset.cond : r.dataset.ex ? 'ex:' + r.dataset.ex : r.dataset.st ? 'st:' + r.dataset.st : r.dataset.panel ? 'panel:' + r.dataset.view : r.textContent.trim().slice(0, 14))).join(' | ') || '(nothing)';
     }, q);
   }
   await p.close();

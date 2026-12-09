@@ -472,12 +472,12 @@ const GROUP_ALIASES = {
 // Other names for exercises (keyed by the exercise's English name).
 const EXERCISE_ALIASES = {
   'Bulgarian split squat': ['lunge', 'lunges', 'split squat', '弓箭步', '分腿蹲'],
-  'Crunch / curl-up': ['sit-up', 'situp', 'sit up', '仰臥起坐'],
-  'Pull-up / lat pulldown': ['chin-up', 'chinup', 'chin up'],
+  'Crunch / curl-up': ['sit-up', 'situp', 'sit up', 'sit-ups', 'situps', 'sit ups', '仰臥起坐'],
+  'Pull-up / lat pulldown': ['chin-up', 'chinup', 'chin up', 'pull-ups', 'pullups', 'pull ups', 'chin-ups', 'chinups', 'chin ups'],
   'Plank / dead bug': ['平板支撐'],
   'Calf raise': ['heel raise', '踮腳尖', '墊腳尖'],
   'Hip thrust / glute bridge': ['臀橋'],
-  'Push-up': ['press-up', '俯臥撐'],
+  'Push-up': ['press-up', 'push-ups', 'pushups', 'push ups', 'pushup', 'press-ups', '俯臥撐'],
   Squat: ['蹲'],
 };
 // Is the word inside the name? A short Latin word (4 letters or fewer) must
@@ -617,7 +617,9 @@ const PANEL_WORDS = [
 // Other ways to read a search that found nothing, most careful first: without
 // the plural, without filler words ("muscle", "pain", 「訓練」), then both.
 const FILLER = new Set(['the', 'my', 'a', 'an', 'of', 'in', 'for', 'and', 'muscle', 'muscles', 'bone', 'bones', 'pain', 'painful', 'ache', 'injury', 'injuries', 'tear', 'torn', 'tight', 'sore', 'strain', 'sprain', 'cramp', 'cramps', 'cramping', 'hurt', 'hurts', 'hurting', 'is', 'are', 'am', 'feels',
-  'exercise', 'exercises', 'workout', 'workouts', 'training', 'anatomy', 'area', 'region']);
+  'exercise', 'exercises', 'workout', 'workouts', 'training', 'anatomy', 'area', 'region',
+  // a how-to question: "how to do a squat", "squat form", "plank tutorial"
+  'how', 'to', 'do', 'does', 'i', 'form', 'technique', 'tutorial', 'proper', 'properly', 'correct', 'correctly', 'guide', 'demo', 'perform']);
 function looserWords(q) {
   const single = (w) => (w.length <= 3 ? w : /(ch|sh|x|ss)es$/.test(w) ? w.slice(0, -2) : /[^s]s$/.test(w) ? w.slice(0, -1) : w);
   const words = q.split(/\s+/);
@@ -625,8 +627,10 @@ function looserWords(q) {
   const noFill = words.filter((w) => !FILLER.has(w)).join(' ');
   const zh = q.replace(/的/g, '').replace(/(肌肉|疼痛|酸痛|痠痛|痛|訓練|運動|拉傷|扭傷|受傷|緊繃|很緊|抽筋)$/, '').replace(/([^股脛腓肱橈尺髖髕跟距骰舟鎖])骨$/, '$1');
   // 「腰好痛」「我的手腕痛」「肩膀痛痛的」: without 「我的」, 「好／很」 and the pain at the end
+  // 「深蹲怎麼做」「怎麼做深蹲」「硬舉的正確姿勢」「棒式教學」: without the how-to words
+  const zhHow = q.replace(/(要|該)?(怎麼|如何|怎樣)(做|練|伸展|拉筋|拉)?|教學|示範|正確|姿勢|做法|方法|要領|動作$/g, '').replace(/的/g, '');
   const zhSaid = q.replace(/^我的?|[的了]/g, '').replace(/(痛痛|疼痛|酸痛|痠痛|痛|疼)+$/, '').replace(/(好|很|超|有點|一直|非常|真的)$/, '');
-  return [...new Set([noPlural, noFill, noFill.split(/\s+/).map(single).join(' '), q.replace(/的/g, '').replace(/肌肉$/, '肌'), zh, zhSaid, condWord(q), bodyWord(q)])].filter((v) => v && v !== q);
+  return [...new Set([noPlural, noFill, noFill.split(/\s+/).map(single).join(' '), q.replace(/的/g, '').replace(/肌肉$/, '肌'), zhHow, zh, zhSaid, condWord(q), bodyWord(q)])].filter((v) => v && v !== q);
 }
 // A common condition named inside a sentence (「半夜腳抽筋」, 「落枕怎麼辦」,
 // "what helps sciatica"): its longest name or other name found in the words,
