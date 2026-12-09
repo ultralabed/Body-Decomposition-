@@ -796,6 +796,9 @@ export const CONDITIONS = [
   C('shin-splints', ['夾脛症（脛骨內側痛）', 'Shin splints'], ['夾脛症', '脛前疼痛', '脛骨內側壓力症候群', 'medial tibial stress syndrome', 'mtss', 'shin splint'],
     ['小腿脛骨內側下半段痛，跑步後明顯。脛後肌、比目魚肌和屈趾長肌附著在那一段脛骨上。', 'Pain along the lower inner edge of the shin bone after running. Tibialis posterior, soleus and flexor digitorum longus attach along that part of the tibia.'],
     ['tibia', 'tibialis posterior', 'soleus', 'flexor digitorum longus']),
+  C('calf-cramp', ['小腿抽筋', 'Calf cramp'], ['腿抽筋', '腳抽筋', '小腿肚抽筋', '夜間抽筋', '睡覺抽筋', 'calf cramp', 'leg cramp', 'leg cramps', 'night cramps', 'charley horse'],
+    ['小腿肚突然變硬、縮緊、很痛，常在晚上睡覺或運動時發生，幾秒到幾分鐘會自己放鬆。抽筋的多半是腓腸肌，有時是比目魚肌。', 'The calf suddenly turns hard, tight and very painful, often at night in bed or during exercise, and lets go by itself within seconds to minutes. It is mostly gastrocnemius, sometimes soleus.'],
+    ['medial head of gastrocnemius', 'lateral head of gastrocnemius', 'soleus']),
   C('achilles', ['阿基里斯腱炎（跟腱炎）', 'Achilles tendinopathy'], ['阿基里斯腱炎', '跟腱炎', '跟腱病變', 'achilles tendinitis', 'achilles tendonitis'],
     ['腳跟後上方痛。腓腸肌和比目魚肌合成跟腱，接在跟骨上。', 'Pain above the back of the heel. Gastrocnemius and soleus join into the Achilles tendon, which attaches to the calcaneus.'],
     ['calcaneal tendon', 'medial head of gastrocnemius', 'lateral head of gastrocnemius', 'soleus']),
@@ -819,7 +822,7 @@ export const CONDITION_AREAS = [
   { cat: ['頭頸和脊椎', 'Head, neck & spine'], ids: ['stiff-neck', 'tmj', 'back-strain', 'disc', 'sciatica'] },
   { cat: ['髖部和大腿', 'Hip & thigh'], ids: ['piriformis', 'gtps', 'groin-strain', 'hamstring-strain', 'itbs'] },
   { cat: ['膝蓋', 'Knee'], ids: ['pfps', 'jumpers-knee', 'knee-oa', 'acl', 'meniscus'] },
-  { cat: ['小腿和腳', 'Lower leg & foot'], ids: ['shin-splints', 'achilles', 'ankle-sprain', 'plantar-fasciitis', 'flat-foot', 'bunion'] },
+  { cat: ['小腿和腳', 'Lower leg & foot'], ids: ['shin-splints', 'calf-cramp', 'achilles', 'ankle-sprain', 'plantar-fasciitis', 'flat-foot', 'bunion'] },
 ];
 
 // ------------------------------------------------------------ massage gun

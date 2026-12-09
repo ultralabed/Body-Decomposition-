@@ -830,6 +830,15 @@ function setupSearch() {
     const loose = (w) => {
       let got = find(w), used = w;
       if (!got.length) for (const v of looserWords(w)) { got = find(v); if (got.length) { used = v; break; } }
+      // only a common condition by its name (「小腿抽筋」): the body part's own rows after it;
+      // with a pain word (「腳底痛」, 「鼠蹊痛」) no massage zone under them
+      else if (got.every(([, e]) => /data-cond=/.test(e.row || ''))) {
+        for (const v of looserWords(w)) {
+          const more = find(v).filter(([, e]) => !/data-cond=/.test(e.row || ''));
+          if (more.length) { got = [...got, ...more]; used = v; break; }
+        }
+        if (PAIN_WORD.test(w)) return got;
+      }
       if (RISK_WORD.test(w)) return got; // 「手術後肩膀痛」: the shoulder, but no massage row under it
       let zones = massageRows(w, null);
       if (!zones.length && used !== w) zones = massageRows(used, null);
@@ -2532,7 +2541,7 @@ const NEW_THINGS = [
   ['massrun', '按摩槍自動計時', '一區接一區自動倒數，可以暫停、跳過；清單能傳給幫你按的人'],
   ['searchall', '搜尋找得到更多東西', '訓練動作、伸展、身體部位、肌群、神經根、常見問題（網球肘、五十肩）都可以搜：點搜尋框看範例'],
   ['massage', '按摩槍怎麼用', '20 個按摩區、哪裡酸按哪裡、五天按完全身；自己按和別人幫忙按都有'],
-  ['cond', '常見問題清單', '網球肘、五十肩、媽媽手…共 32 種：選一個，相關的構造會亮起來'],
+  ['cond', '常見問題清單', '網球肘、五十肩、媽媽手…共 33 種：選一個，相關的構造會亮起來'],
   ['rootcard', '神經根小卡', '點一節神經根，看它的皮膚感覺點、代表動作和反射'],
   ['root', '測驗：神經根', '看代表動作，選出它檢查的是哪一節'],
   ['mtour', '肌肉觸診導覽', '一塊一塊亮起來，告訴你怎麼摸到它（8 個部位）'],

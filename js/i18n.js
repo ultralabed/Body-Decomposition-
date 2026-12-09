@@ -214,7 +214,7 @@ const EN = {
   '搜尋找得到更多東西': 'Search finds much more', '訓練動作、伸展、身體部位、肌群、神經根、常見問題（網球肘、五十肩）都可以搜：點搜尋框看範例': 'Exercises, stretches, parts of the body, muscle groups, spinal roots and common conditions (tennis elbow, frozen shoulder): tap the search box for examples',
   '常見問題': 'Condition', '常見問題@list': 'Conditions', '{n} 個構造': '{n} structures', '1 個構造': '1 structure',
   '選一個常見問題，通常跟它有關的構造會亮起來，並用一句話說明它在哪裡。只講位置，不是診斷。': 'Pick a common condition: the structures usually involved light up, with one sentence about where it is. It shows where things are; it is not a diagnosis.',
-  '常見問題清單': 'List of common conditions', '網球肘、五十肩、媽媽手…共 32 種：選一個，相關的構造會亮起來': "Tennis elbow, frozen shoulder, De Quervain's… 32 in all: pick one and the structures involved light up", '這裡只說明位置和常見相關的構造，不是診斷。有疼痛請給專業人員評估。': 'This only shows where it is and which structures are usually involved. It is not a diagnosis: with pain, have a professional assess you.',
+  '常見問題清單': 'List of common conditions', '網球肘、五十肩、媽媽手…共 33 種：選一個，相關的構造會亮起來': "Tennis elbow, frozen shoulder, De Quervain's… 33 in all: pick one and the structures involved light up", '這裡只說明位置和常見相關的構造，不是診斷。有疼痛請給專業人員評估。': 'This only shows where it is and which structures are usually involved. It is not a diagnosis: with pain, have a professional assess you.',
   '在搜尋框打「髂前上棘」或 ASIS': 'Type ASIS or 髂前上棘 in the search box',
   '這樣摸到的是哪一塊肌肉？': 'Which muscle do you feel this way?',
   '只考有「怎麼摸到它」說明的肌肉（「考什麼」只看「答錯過的」）。': 'Asks only about muscles with a "How to feel it" note (of "What", only "My misses" changes it).',
