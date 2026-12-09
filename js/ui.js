@@ -626,7 +626,16 @@ function looserWords(q) {
   const zh = q.replace(/的/g, '').replace(/(肌肉|疼痛|酸痛|痠痛|痛|訓練|運動|拉傷|扭傷|受傷|緊繃|很緊|抽筋)$/, '').replace(/([^股脛腓肱橈尺髖髕跟距骰舟鎖])骨$/, '$1');
   // 「腰好痛」「我的手腕痛」「肩膀痛痛的」: without 「我的」, 「好／很」 and the pain at the end
   const zhSaid = q.replace(/^我的?|[的了]/g, '').replace(/(痛痛|疼痛|酸痛|痠痛|痛|疼)+$/, '').replace(/(好|很|超|有點|一直|非常|真的)$/, '');
-  return [...new Set([noPlural, noFill, noFill.split(/\s+/).map(single).join(' '), q.replace(/的/g, '').replace(/肌肉$/, '肌'), zh, zhSaid, bodyWord(q)])].filter((v) => v && v !== q);
+  return [...new Set([noPlural, noFill, noFill.split(/\s+/).map(single).join(' '), q.replace(/的/g, '').replace(/肌肉$/, '肌'), zh, zhSaid, condWord(q), bodyWord(q)])].filter((v) => v && v !== q);
+}
+// A common condition named inside a sentence (「半夜腳抽筋」, 「搬東西閃到腰」,
+// "my calf cramp at night"): its longest name or other name found in the words,
+// before the body part. Chinese of three characters or more, English of two words or more.
+function condWord(q) {
+  const names = CONDITIONS.flatMap((c) => [...c.name, ...c.alias]).map((n) => searchNorm(n).replace(/（.*）$/, ''));
+  const zh = names.filter((n) => !/[\x00-\x7f]/.test(n) && n.length >= 3);
+  const en = names.filter((n) => /^[a-z' -]+$/.test(n) && n.includes(' '));
+  return [...zh, ...en].sort((a, b) => b.length - a.length).find((n) => (/[\x00-\x7f]/.test(n) ? ` ${q} `.includes(` ${n} `) : q.includes(n))) || '';
 }
 // Last try: the body part named somewhere in a sentence ("my wrist hurts when typing",
 // 「打字的時候手腕痛」) — an everyday name of a body area, zone or sore place, never an activity;
@@ -829,10 +838,11 @@ function setupSearch() {
     // A body part or a sport also lists its massage zones, after everything else.
     const loose = (w) => {
       let got = find(w), used = w;
+      const named = got.length > 0;
       if (!got.length) for (const v of looserWords(w)) { got = find(v); if (got.length) { used = v; break; } }
-      // only a common condition by its name (「小腿抽筋」): the body part's own rows after it;
-      // with a pain word (「腳底痛」, 「鼠蹊痛」) no massage zone under them
-      else if (got.every(([, e]) => /data-cond=/.test(e.row || ''))) {
+      // only a common condition by its name (「小腿抽筋」, or inside a sentence: 「搬東西閃到腰」):
+      // the body part's own rows after it; with a pain word (「腳底痛」, 「鼠蹊痛」) no massage zone under them
+      if (got.length && (named || used === condWord(w)) && got.every(([, e]) => /data-cond=/.test(e.row || ''))) {
         for (const v of looserWords(w)) {
           const more = find(v).filter(([, e]) => !/data-cond=/.test(e.row || ''));
           if (more.length) { got = [...got, ...more]; used = v; break; }
