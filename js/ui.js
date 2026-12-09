@@ -483,6 +483,7 @@ const EXERCISE_ALIASES = {
 // Is the word inside the name? A short Latin word (4 letters or fewer) must
 // stand at the start of a word, so "acl" does not find "supraclavicular",
 // "ear" not "forearm" and "rom" not "acromion".
+const startsWord = (hay, q) => new RegExp('(^|[^a-z0-9])' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(hay);
 const hasWord = (hay, q) => (q.length > 4 || /[^\x00-\x7f]/.test(q) ? hay.includes(q) : new RegExp('(^|[^a-z0-9])' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(hay));
 // How well a search word fits a name: 0 the same, 1 starts with it, 2 has it
 // inside, 3 has every word (or the same letters without spaces and dashes), -1 no.
@@ -490,7 +491,8 @@ function nameScore(q, zh, en, alias = []) {
   if (zh === q || en === q || alias.includes(q)) return 0;
   const long = q.length >= 3;
   if (zh.startsWith(q) || (long && (en.startsWith(q) || alias.some((a) => a.startsWith(q))))) return 1;
-  if (zh.includes(q) || (long && hasWord(en, q))) return 2;
+  if (zh.includes(q)) return 2;
+  if (long && hasWord(en, q)) return startsWord(en, q) ? 2 : 3; // inside a longer word: after names where it starts one
   if (long && q.split(/\s+/).every((w) => hasWord(en, w))) return 3;
   if (q.length >= 4 && tightWords(en, q)) return 3;
   return -1;
@@ -821,7 +823,9 @@ function setupSearch() {
       else if (q.length >= 3 && e.alias.some((a) => a.startsWith(q))) s = 1;
       else if (e.zh.startsWith(q) || e.en.startsWith(q)) s = 1;
       else if (e.zh.includes(q)) s = 2;
-      else if (hasWord(e.en, q)) s = 3;
+      // inside a longer word ("mastoid" in sternocleidomastoid) after the names where it starts a word:
+      // "cobra" is only by chance inside coracobrachialis, after the cobra stretch
+      else if (hasWord(e.en, q)) s = startsWord(e.en, q) ? 3 : 5;
       else if (q.split(/\s+/).every((w) => hasWord(e.en, w))) s = 4;
       if (s >= 0) scored.push([s + (e.sys === 'muscle' || e.sys === 'bone' ? 0 : 0.5), e]);
     }
