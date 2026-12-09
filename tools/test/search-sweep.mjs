@@ -1,6 +1,8 @@
 // Search sweep: types every everyday word of the massage zones and sore places
 // (ZONE_ALIASES, PICK_ALIASES in js/ui.js) alone and with a sore, tight, pain or
-// massage word — about 1,100 searches in Chinese and English — and writes the
+// massage word, and every name of the common conditions (CONDITIONS in
+// js/catalog.js) alone and inside a short sentence (「…怎麼辦」, "what helps …")
+// — about 1,800 searches in Chinese and English — and writes the
 // first five result rows of each to a JSON file. Run it before and after a change
 // to the search and compare: every difference is printed, so a change that helps
 // one phrase and hurts another is seen before it is committed.
@@ -15,7 +17,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -36,6 +38,10 @@ const src = fs.readFileSync(path.join(root, 'js', 'ui.js'), 'utf8');
 const grab = (name) => { const m = src.match(new RegExp(`const ${name} = \\{([\\s\\S]*?)\\n\\};`)); return m ? [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]) : []; };
 const words = [...new Set([...grab('ZONE_ALIASES'), ...grab('PICK_ALIASES')])].filter((w) => !/^[a-z-]+$/.test(w) || (w.length > 3 && !w.includes('-')));
 const zh = words.filter((w) => /[^\x00-\x7f]/.test(w)), en = words.filter((w) => !/[^\x00-\x7f]/.test(w));
+const { CONDITIONS } = await import(pathToFileURL(path.join(root, 'js', 'catalog.js')).href);
+const condNames = [...new Set(CONDITIONS.flatMap((c) => [...c.name, ...c.alias]).map((n) => n.replace(/\s*[（(].*[）)]$/, '').toLowerCase()))];
+const condZh = condNames.filter((w) => /[^\x00-\x7f]/.test(w)).flatMap((w) => [w, w + '怎麼辦', '最近' + w]);
+const condEn = condNames.filter((w) => !/[^\x00-\x7f]/.test(w)).flatMap((w) => [w, 'what helps ' + w]);
 
 const browser = await chromium.launch();
 const res = {}, errs = [];
@@ -45,7 +51,7 @@ for (const lang of ['zh', 'en']) {
   await p.addInitScript(() => { try { localStorage.setItem('bd.seenHelp', 'true'); } catch { /* */ } });
   await p.goto(`http://127.0.0.1:${port}/index.html?lang=${lang}`);
   await p.waitForFunction(() => window.__bd?.app.ready, null, { timeout: 120000 });
-  const qs = lang === 'zh' ? zh.flatMap((w) => [w, w + '酸', w + '緊', '按摩' + w, w + '痛']) : en.flatMap((w) => [w, 'sore ' + w, 'tight ' + w, 'massage ' + w, w + ' pain']);
+  const qs = [...new Set(lang === 'zh' ? [...zh.flatMap((w) => [w, w + '酸', w + '緊', '按摩' + w, w + '痛']), ...condZh] : [...en.flatMap((w) => [w, 'sore ' + w, 'tight ' + w, 'massage ' + w, w + ' pain']), ...condEn])];
   for (const q of qs) {
     res[`${lang} ${q}`] = await p.evaluate(async (q) => {
       const box = document.querySelector('#q'); box.value = q; box.dispatchEvent(new Event('input', { bubbles: true }));

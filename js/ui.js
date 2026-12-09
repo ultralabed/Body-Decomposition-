@@ -628,13 +628,13 @@ function looserWords(q) {
   const zhSaid = q.replace(/^我的?|[的了]/g, '').replace(/(痛痛|疼痛|酸痛|痠痛|痛|疼)+$/, '').replace(/(好|很|超|有點|一直|非常|真的)$/, '');
   return [...new Set([noPlural, noFill, noFill.split(/\s+/).map(single).join(' '), q.replace(/的/g, '').replace(/肌肉$/, '肌'), zh, zhSaid, condWord(q), bodyWord(q)])].filter((v) => v && v !== q);
 }
-// A common condition named inside a sentence (「半夜腳抽筋」, 「搬東西閃到腰」,
-// "my calf cramp at night"): its longest name or other name found in the words,
-// before the body part. Chinese of three characters or more, English of two words or more.
+// A common condition named inside a sentence (「半夜腳抽筋」, 「落枕怎麼辦」,
+// "what helps sciatica"): its longest name or other name found in the words,
+// before the body part. Chinese of two characters or more, English as whole words of three letters or more.
 function condWord(q) {
-  const names = CONDITIONS.flatMap((c) => [...c.name, ...c.alias]).map((n) => searchNorm(n).replace(/（.*）$/, ''));
-  const zh = names.filter((n) => !/[\x00-\x7f]/.test(n) && n.length >= 3);
-  const en = names.filter((n) => /^[a-z' -]+$/.test(n) && n.includes(' '));
+  const names = CONDITIONS.flatMap((c) => [...c.name, ...c.alias]).map((n) => searchNorm(n).replace(/\s*[（(].*[）)]$/, ''));
+  const zh = names.filter((n) => !/[\x00-\x7f]/.test(n) && n.length >= 2);
+  const en = names.filter((n) => /^[a-z' -]+$/.test(n) && n.length >= 3);
   return [...zh, ...en].sort((a, b) => b.length - a.length).find((n) => (/[\x00-\x7f]/.test(n) ? ` ${q} `.includes(` ${n} `) : q.includes(n))) || '';
 }
 // Last try: the body part named somewhere in a sentence ("my wrist hurts when typing",
@@ -867,7 +867,9 @@ function setupSearch() {
     if (ask) {
       // 「按摩小腿」, "sore neck": a thing with exactly this name first ("stiff neck" is a
       // condition), then the massage rows, then what the other words find.
-      const whole = find(q0), seen = new Set();
+      const whole = find(q0), seen = new Set(), named = condWord(q0);
+      // "what helps stiff neck": a condition named inside the question still comes first
+      if (!whole.length && named) whole.push(...find(named).filter(([, e]) => /data-cond=/.test(e.row || '')).map(([, e]) => [0, e]));
       let top = [], rest = ask.rests[0];
       for (const r of ask.rests) { top = massageRows(r, ask); if (top.length) { rest = r; break; } }
       if (!top.length) top = massagePartRows(ask.rests[ask.rests.length - 1], ask);
