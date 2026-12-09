@@ -662,6 +662,8 @@ const NOT_IN_MODEL = [
   [/patellar (lig|tend)|髕韌帶|髕腱/, '這個模型沒有髕韌帶（髕腱）。'],
   [/^(抽筋|腳抽筋|cramps?|cramping|muscle cramps?)$/, '請加上哪裡抽筋，例如「小腿抽筋」。'],
   [/burs|滑囊|lymph|淋巴|tongue|舌頭|vagus|迷走|phrenic|膈神經|thoracolumbar|胸腰筋膜|coccyx|tailbone|尾椎|尾骨/, '這個模型沒有這個構造。'],
+  // 「跑步痛」, "swimming pain": a pain with no place gets no "after this sport" advice, so ask for the place
+  [/痛|疼|\b(pain|painful|hurts?|hurting|aches?|aching)\b/, '請說是哪裡痛，例如「跑步膝蓋痛」。'],
 ];
 // Lower case, a plain apostrophe (phones type a curly one), one kind of dash, and "disc" spelt the way the data spells it.
 const searchNorm = (s) => s.toLowerCase().replace(/[’‘]/g, "'").replace(/[‐-―−/]/g, '-').replace(/\s*-\s*/g, '-').replace(/\bdiscs?\b/g, 'disk');

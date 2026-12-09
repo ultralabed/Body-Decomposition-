@@ -372,6 +372,7 @@ const EN = {
   '✓ 第 {n} 天按完了（再點一下取消）': '✓ Day {n} done (tap again to undo)', '第 {n} 天按完了': 'Day {n} done',
   '接著伸展：這一天的 {n} 個伸展': 'Stretch afterwards: the {n} stretches for this day',
   '請加上哪裡抽筋，例如「小腿抽筋」。': 'Say where the cramp is, for example "calf cramp".',
+  '請說是哪裡痛，例如「跑步膝蓋痛」。': 'Say where it hurts, for example "knee pain when running".',
   '四種新的常見問題': 'Four new common conditions',
   '退化性膝關節炎、腿後肌拉傷、閃到腰、小腿抽筋：點一下看第一個': 'Knee osteoarthritis, hamstring strain, low back strain, calf cramp: tap to see the first',
   '搜尋看得懂平常的說法': 'Search knows everyday words',
