@@ -625,6 +625,9 @@ const FILLER = new Set(['the', 'my', 'a', 'an', 'of', 'in', 'for', 'and', 'muscl
   // which muscles: "what muscles does squat work", "muscles used in push up", "muscle that bends the elbow"
   'what', 'which', 'that', 'work', 'works', 'worked', 'working', 'use', 'used', 'uses', 'help', 'helps']);
 // Everyday Chinese for a joint movement (「彎手肘的肌肉」 → 肘屈曲), tried before the body part.
+// 「手舉不高」「手抬不起來」「舉手會痛」, "can't raise my arm", "pain lifting arm": lifting the arm is the
+// shoulder, not the elbow that "arm" means elsewhere in these tables (tried just before the body part).
+const ARM_UP = /(手臂?|胳臂)(舉|抬)(不(高|起來|上去)|起來會?痛)|(舉|抬)不起手|舉手會?痛|\b(lift|lifting|raise|raising)\b.*\barms?\b|\barms?\b.*\b(up|overhead)\b/;
 const ZH_MOVES = [ // tried late in looserWords
   [/彎曲?手肘|手肘彎|屈肘/, '肘屈曲'], [/伸直手肘|手肘伸直|伸肘/, '肘伸展'],
   [/彎曲?手腕|屈腕/, '腕屈曲'], [/手腕往上翹|伸腕/, '腕伸展'],
@@ -647,7 +650,7 @@ function looserWords(q) {
   const zhSaid = q.replace(/^我的?|[的了]/g, '').replace(/(痛痛|疼痛|酸痛|痠痛|痛|疼)+$/, '').replace(/(好|很|超|有點|一直|非常|真的)$/, '');
   // a condition named in the words first ("what helps muscle cramp"); a movement verb after the how-to words
   // (「側躺抬腿怎麼做」 is the exercise) and never with a pain (「彎腰會痛」 is the back)
-  return [...new Set([condWord(q), noPlural, noFill, noFill.split(/\s+/).map(single).join(' '), doers, q.replace(/的/g, '').replace(/肌肉$/, '肌'), zhHow, zh, zhSaid, PAIN_WORD.test(q) ? '' : zhMove, bodyWord(q)])].filter((v) => v && v !== q);
+  return [...new Set([condWord(q), noPlural, noFill, noFill.split(/\s+/).map(single).join(' '), doers, q.replace(/的/g, '').replace(/肌肉$/, '肌'), zhHow, zh, zhSaid, PAIN_WORD.test(q) ? '' : zhMove, ARM_UP.test(q) ? (/[^\x00-\x7f]/.test(q) ? '肩膀' : 'shoulder') : '', bodyWord(q)])].filter((v) => v && v !== q);
 }
 // A common condition named inside a sentence (「半夜腳抽筋」, 「落枕怎麼辦」,
 // "what helps sciatica"): its longest name or other name found in the words,
