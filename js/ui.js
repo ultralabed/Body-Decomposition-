@@ -854,7 +854,9 @@ function setupSearch() {
       if (zh === q || en === q || alias.includes(q)) s = 0;
       else if (zh.startsWith(q) || (q.length >= 3 && (en.startsWith(q) || alias.some((a) => a.startsWith(q))))) s = 1;
       else if (zh.includes(q) || (q.length >= 3 && hasWord(en, q))) s = 2;
-      if (s >= 0) scored.push([s + 0.2, { rg: true, r, en }]);
+      // a body area typed by its own name (「膝蓋」, "chest") comes before a part with that nickname (the kneecap);
+      // by a nickname of the area ("glutes") it stays after a muscle group of that name
+      if (s >= 0) scored.push([s === 0 && (zh === q || en === q) ? -0.05 : s + 0.2, { rg: true, r, en }]);
     }
     // Exercises, stretches (「拉筋」 is the everyday word), joint movements and
     // spinal roots ("C5", "L4 root").
