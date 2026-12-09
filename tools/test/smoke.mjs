@@ -1665,8 +1665,8 @@ try {
 // after an edit of the texts they are made again with their script.
 {
   const sheet = (script) => { try { return execFileSync('node', [path.join(root, 'tools', script), '--check'], { encoding: 'utf8' }).trim(); } catch (e) { return String(e.stdout || e.message).trim(); } };
-  const palp = sheet('06-review-sheet.mjs'), mass = sheet('07-review-massage.mjs');
-  check('the review sheets match the texts in the app', /is current$/.test(palp) && /is current$/.test(mass), `${palp} | ${mass}`);
+  const palp = sheet('06-review-sheet.mjs'), mass = sheet('07-review-massage.mjs'), vids = sheet('08-review-videos.mjs');
+  check('the review sheets match the texts in the app', /is current$/.test(palp) && /is current$/.test(mass) && /is current$/.test(vids), `${palp} | ${mass} | ${vids}`);
 }
 
 const failed = results.filter((r) => !r.ok).length;

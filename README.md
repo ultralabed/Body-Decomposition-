@@ -162,6 +162,8 @@ node 02-build-data.mjs
 
 `docs/review-massage.md` does the same for the massage gun guide (the basics, the 20 zones with their positions, paths, times and keep-off lines, the sore places and activities) and the 29 common conditions. Regenerate it after editing those tables in `js/catalog.js`: `node tools/07-review-massage.mjs`.
 
+`docs/review-videos.md` lists all 311 YouTube videos the app links to (196 for the 53 exercises, 115 for the 32 stretches) as links with a tick box each: they were chosen by their titles and nobody has watched them yet. Regenerate it after editing the videos in `data/guides.json` or `data/stretches.json`: `node tools/08-review-videos.mjs`. The smoke test checks that all three sheets are current.
+
 ## Known limits
 
 - **Nerves are schematic and there are no limb vessels**: the nerves are tubes drawn along Z-Anatomy centre lines, so their thickness is not to scale, and because they are fitted bone by bone a nerve can graze a muscle or bone. Cranial nerves and the autonomic system are not included.

@@ -157,6 +157,8 @@ node 02-build-data.mjs
 
 `docs/review-massage.md` 用同樣的方式列出按摩槍的說明（怎麼用、20 個按摩區的姿勢、路線、時間和要避開的地方、哪裡酸按哪裡）和 29 個常見問題。改過 `js/catalog.js` 裡這些表之後，用 `node tools/07-review-massage.mjs` 重新產生。
 
+`docs/review-videos.md` 列出 app 連到的全部 311 支 YouTube 影片（53 個訓練動作 196 支、32 個伸展 115 支），每支都是可以點的連結和一個打勾格：這些影片是照標題挑的，還沒有人看過。改過 `data/guides.json` 或 `data/stretches.json` 的影片之後，用 `node tools/08-review-videos.mjs` 重新產生。smoke 測試會檢查這三份清單都是最新的。
+
 ## 已知限制
 
 - **神經是示意的，而且沒有四肢血管**：神經是沿著 Z-Anatomy 的中心線畫出來的管子，粗細不是真實比例；因為是一塊骨頭一塊骨頭對位的，神經有些地方可能擦過肌肉或骨頭。腦神經和自律神經沒有收錄。
