@@ -481,7 +481,7 @@ const GROUP_ALIASES = {
   Iliopsoas: ['hip flexors', 'hip flexor', '髖屈肌'],
   'Quadriceps femoris': ['quads', 'quad'],
   Hamstrings: ['hams', 'hammies', '大腿後側'],
-  'Triceps brachii': ['triceps', 'tricep', '蝴蝶袖'], // "triceps" alone is the arm's, not the calf's triceps surae
+  'Triceps brachii': ['triceps', 'tricep', '蝴蝶袖'], // "triceps" alone means the arm, not the triceps surae of the calf
   'Hip adductors': ['adductors', 'groin', '鼠蹊'],
   'Triceps surae': ['calf', 'calves', 'calf muscles', '小腿肚', '小腿肌'],
   'Fibularis (peroneal) group': ['peroneals', 'peroneal'],

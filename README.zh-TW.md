@@ -113,7 +113,7 @@ node tools/test/framing.mjs        # 鏡頭測試：搜尋後亮起來的構造�
 node tools/test/focus.mjs          # 焦點測試：用鍵盤把各個工具列和每個面板的按鈕按一遍、打開搜尋結果，焦點有沒有掉回頁面？也會把每種測驗各答三題（--lang zh、--size WxH、--max N、--quiz）
 node tools/test/modes.mjs          # 進入每一種模式，用 35 種方式打斷（其中 13 種是搜尋，包括點「哪裡酸」的搜尋結果列），再按剩下的按鈕，回報程式錯誤；某種打斷做不到時，會寫出是哪些模式、當時畫面是什麼樣子；可加 --device phone 或 landscape（橫拿），--leave a,b 或 --only 名稱 只跑一部分
 node tools/test/fresh.mjs          # 離線快取測試：網站更新後，再來的人是不是馬上看到新版？沒有網路時還打得開嗎？（用一份暫時的網站複本，約 1 分鐘）
-node tools/test/search-sweep.mjs --out after.json --compare before.json   # 約 2,500 句搜尋：平常說法（「脖子緊」「腰酸」「小腿伸展」…）、每個常見問題的名字（單獨打和放在一句話裡，「落枕怎麼辦」）、每個訓練動作和伸展的「怎麼做」和「練哪裡」；列出跟 before.json 比起來結果有變的每一句（約 5 分鐘）
+node tools/test/search-sweep.mjs --out after.json --compare before.json   # 約 2,800 句搜尋：平常說法（「脖子緊」「腰酸」「小腿伸展」…）、每個身體部位、肌群和構造的別名、每個常見問題的名字（單獨打和放在一句話裡，「落枕怎麼辦」）、每個訓練動作和伸展的「怎麼做」和「練哪裡」；列出跟 before.json 比起來結果有變的每一句（約 5 分鐘）
 ```
 
 工作筆記、待辦清單和協作規則在 [ROADMAP.md](ROADMAP.md)；比較舊的測試紀錄搬到了 [docs/checks-history.md](docs/checks-history.md)。

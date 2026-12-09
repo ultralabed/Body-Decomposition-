@@ -3,7 +3,8 @@
 // massage or stretch word, and every name of the common conditions (CONDITIONS in
 // js/catalog.js) alone and inside a short sentence (「…怎麼辦」, "what helps …"),
 // and every exercise and stretch name as a how-to and a which-muscles question (「…怎麼做」, 「…練哪裡」, "how to do …")
-// — about 2,700 searches in Chinese and English — and writes the
+// and every nickname of a body area, muscle group or structure alone
+// — about 3,000 searches in Chinese and English — and writes the
 // first five result rows of each to a JSON file. Run it before and after a change
 // to the search and compare: every difference is printed, so a change that helps
 // one phrase and hurts another is seen before it is committed.
@@ -36,9 +37,12 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
 
 const src = fs.readFileSync(path.join(root, 'js', 'ui.js'), 'utf8');
-const grab = (name) => { const m = src.match(new RegExp(`const ${name} = \\{([\\s\\S]*?)\\n\\};`)); return m ? [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]) : []; };
+const grab = (name) => { const m = src.match(new RegExp(`const ${name} = \\{([\\s\\S]*?)\\n\\};`)); return m ? [...m[1].replace(/\/\/[^\n]*/g, '').matchAll(/'([^']+)'/g)].map((x) => x[1]) : []; }; // comments left out
 const words = [...new Set([...grab('ZONE_ALIASES'), ...grab('PICK_ALIASES')])].filter((w) => !/^[a-z-]+$/.test(w) || (w.length > 3 && !w.includes('-')));
 const zh = words.filter((w) => /[^\x00-\x7f]/.test(w)), en = words.filter((w) => !/[^\x00-\x7f]/.test(w));
+// every nickname of a body area, a muscle group, a structure or an exact-only phrase, typed alone
+const bodyWords = [...new Set([...grab('REGION_ALIASES'), ...grab('GROUP_ALIASES'), ...grab('EXACT_ALIASES'), ...grab('SEARCH_ALIASES')])];
+const bodyZh = bodyWords.filter((w) => /[^\x00-\x7f]/.test(w)), bodyEn = bodyWords.filter((w) => !/[^\x00-\x7f]/.test(w));
 const { CONDITIONS } = await import(pathToFileURL(path.join(root, 'js', 'catalog.js')).href);
 const condNames = [...new Set(CONDITIONS.flatMap((c) => [...c.name, ...c.alias]).map((n) => n.replace(/\s*[（(].*[）)]$/, '').toLowerCase()))];
 const condZh = condNames.filter((w) => /[^\x00-\x7f]/.test(w)).flatMap((w) => [w, w + '怎麼辦', '最近' + w]);
@@ -56,7 +60,7 @@ for (const lang of ['zh', 'en']) {
   await p.addInitScript(() => { try { localStorage.setItem('bd.seenHelp', 'true'); } catch { /* */ } });
   await p.goto(`http://127.0.0.1:${port}/index.html?lang=${lang}`);
   await p.waitForFunction(() => window.__bd?.app.ready, null, { timeout: 120000 });
-  const qs = [...new Set(lang === 'zh' ? [...zh.flatMap((w) => [w, w + '酸', w + '緊', '按摩' + w, w + '痛', w + '伸展']), ...condZh, ...howZh] : [...en.flatMap((w) => [w, 'sore ' + w, 'tight ' + w, 'massage ' + w, w + ' pain', w + ' stretch']), ...condEn, ...howEn])];
+  const qs = [...new Set(lang === 'zh' ? [...zh.flatMap((w) => [w, w + '酸', w + '緊', '按摩' + w, w + '痛', w + '伸展']), ...condZh, ...howZh, ...bodyZh] : [...en.flatMap((w) => [w, 'sore ' + w, 'tight ' + w, 'massage ' + w, w + ' pain', w + ' stretch']), ...condEn, ...howEn, ...bodyEn])];
   for (const q of qs) {
     res[`${lang} ${q}`] = await p.evaluate(async (q) => {
       const box = document.querySelector('#q'); box.value = q; box.dispatchEvent(new Event('input', { bubbles: true }));
