@@ -108,7 +108,7 @@ sw.js                 離線快取（網頁、程式和文字先向網路拿，�
 node tools/test/smoke.mjs          # 用無頭瀏覽器自動檢查主要功能（需要 Playwright）；也會檢查每段文字中英文都有、審閱清單是最新的
 node tools/test/perf.mjs           # 量幾種畫面的繪製次數、三角形數和每格時間
 node tools/test/a11y.mjs           # 無障礙檢查：沒有名稱的按鈕、文字對比（深淺兩種主題）、鍵盤能不能走到
-node tools/test/monkey.mjs         # 亂按測試：隨機按畫面上的按鈕（用種子可以重現），回報程式錯誤；加 --device landscape 測橫拿的手機，--size 932x430 換別的大小
+node tools/test/monkey.mjs         # 亂按測試：隨機按畫面上的按鈕（用種子可以重現），回報程式錯誤（用 --lang en 時也會回報沒有英文的中文字）；加 --device landscape 測橫拿的手機，--size 932x430 換別的大小
 node tools/test/framing.mjs        # 鏡頭測試：搜尋後亮起來的構造看得到嗎，還是被面板或選取條擋住？（桌機、手機、小手機、橫拿的手機）
 node tools/test/focus.mjs          # 焦點測試：用鍵盤把各個工具列和每個面板的按鈕按一遍、打開搜尋結果，焦點有沒有掉回頁面？也會把每種測驗各答三題（--lang zh、--size WxH、--max N、--quiz）
 node tools/test/modes.mjs          # 進入每一種模式，用 34 種方式打斷（其中 11 種是搜尋結果列），再按剩下的按鈕，回報程式錯誤；某種打斷做不到時，會寫出是哪些模式、當時畫面是什麼樣子；可加 --device phone 或 landscape（橫拿），--leave a,b 或 --only 名稱 只跑一部分

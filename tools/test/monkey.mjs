@@ -1,6 +1,7 @@
 // Random-click test ("monkey test"): opens the site in headless Chromium and
 // presses whatever is on screen, in a random but repeatable order, looking for
-// script errors and for a page that scrolls sideways on a phone.
+// script errors, for a page that scrolls sideways on a phone and (in English)
+// for any Chinese text shown without an English line.
 //
 //   node tools/test/monkey.mjs                 # 3 runs of 300 steps, desktop and phone
 //   node tools/test/monkey.mjs --seed 7        # one run with this seed (to repeat a failure)
@@ -135,8 +136,10 @@ for (const device of DEVICES) for (const seed of SEEDS) {
   await page.waitForTimeout(400);
   const alive = await page.evaluate(() => !!(window.__bd && window.__bd.app.parts.length)).catch(() => false);
   const pressed = log.filter((l) => !/nothing to press|covered|step failed/.test(l)).length;
-  const fail = errors.length || sideways || !alive;
-  console.log(`${fail ? 'FAIL' : 'PASS'}  ${device} ${lang} seed ${seed}: ${pressed} of ${STEPS} steps pressed something, ${errors.length} error(s)${sideways ? ', page scrolls sideways' : ''}${alive ? '' : ', app gone'}`);
+  // in English: any Chinese text the screens visited showed without an English line (t() notes it)
+  const untranslated = lang === 'en' ? await page.evaluate(() => [...(globalThis.__i18nMissing || [])]).catch(() => []) : [];
+  const fail = errors.length || sideways || !alive || untranslated.length;
+  console.log(`${fail ? 'FAIL' : 'PASS'}  ${device} ${lang} seed ${seed}: ${pressed} of ${STEPS} steps pressed something, ${errors.length} error(s)${sideways ? ', page scrolls sideways' : ''}${alive ? '' : ', app gone'}${untranslated.length ? `, ${untranslated.length} untranslated: ${untranslated.slice(0, 5).join(' | ')}` : ''}`);
   const seen = new Set();
   for (const x of errors) { if (seen.has(x.e)) continue; seen.add(x.e); console.log(`  ${x.e}\n    after:\n      ${x.last.join('\n      ')}`); }
   if (sideways) console.log(`  page ${sideways.w[0]} px wide in a ${sideways.w[1]} px window at step ${sideways.at}, after:\n      ${sideways.last.join('\n      ')}`);
