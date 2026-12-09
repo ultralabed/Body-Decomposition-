@@ -1741,6 +1741,26 @@ try {
     `${keys} nicknames in ${tables.length} tables${unknown.length ? ', unknown: ' + unknown.slice(0, 5).join(', ') : ', all known'} | ${rows.length} What's new rows${noHandler.length ? ', no handler: ' + noHandler.join(', ') : ', all handled'}`);
 }
 
+// Every reference between the tables finds something: the muscles of each exercise and
+// joint movement (patterns), the targets of each stretch, the stretches and exercises of
+// each massage zone, each root's skin point (a structure, or a bone and a landmark on it),
+// and the conditions of each area of the conditions list.
+{
+  const c = await import(path.join(root, 'js', 'catalog.js'));
+  const keys = Object.keys(JSON.parse(fs.readFileSync(path.join(root, 'data', 'anatomy.json'), 'utf8')).info);
+  const lm = JSON.parse(fs.readFileSync(path.join(root, 'data', 'landmarks.json'), 'utf8'));
+  let n = 0; const bad = [];
+  const finds = (spec, strip) => { const re = new RegExp(spec.replace(strip, '')); return keys.some((k) => re.test(k)); };
+  for (const ex of c.EXERCISES) for (const role of ['prime', 'assist', 'stab']) for (const sp of ex[role] || []) { n++; if (!finds(sp, /^[BO]:/)) bad.push(`exercise ${ex.id}: ${sp}`); }
+  for (const g of c.MOTIONS) for (const m of g.items) for (const role of ['prime', 'assist']) for (const sp of m[role] || []) { n++; if (!finds(sp, /^[RL]:/)) bad.push(`movement: ${sp}`); }
+  for (const st of c.STRETCHES) for (const sp of st.targets) { n++; if (!finds(sp, /^$/)) bad.push(`stretch ${st.id}: ${sp}`); }
+  const stIds = new Set(c.STRETCHES.map((x) => x.id)), exIds = new Set(c.EXERCISES.map((x) => x.id)), condIds = new Set(c.CONDITIONS.map((x) => x.id));
+  for (const z of c.MASSAGE_ZONES) { for (const id of z.st || []) { n++; if (!stIds.has(id)) bad.push(`zone ${z.id}: stretch ${id}`); } for (const id of z.ex || []) { n++; if (!exIds.has(id)) bad.push(`zone ${z.id}: exercise ${id}`); } }
+  for (const [r, f] of Object.entries(c.ROOT_FACTS)) if (f.at) { n++; const ok = f.at.length === 1 ? keys.includes(f.at[0]) : (lm[f.at[0]] || []).some((l) => new RegExp(f.at[1], 'i').test(l.en)); if (!ok) bad.push(`root ${r}: skin point ${f.at.join(' / ')}`); }
+  for (const a of c.CONDITION_AREAS) for (const id of a.ids) { n++; if (!condIds.has(id)) bad.push(`conditions list: ${id}`); }
+  check('every reference between the tables finds something', n > 700 && !bad.length, `${n} references${bad.length ? ', finding nothing: ' + bad.slice(0, 5).join(', ') : ', all found'}`);
+}
+
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} checks passed`);
 process.exit(failed ? 1 : 0);
