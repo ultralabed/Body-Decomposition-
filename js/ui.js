@@ -895,18 +895,28 @@ function setupSearch() {
       const en = /[\x00-\x7f]/.test(rest), ids = [];
       // the whole phrase in its name, not only every word somewhere ("chest stretch" is not "chin to chest")
       for (const [sc, e] of find(en ? rest + ' stretch' : rest + '伸展')) { const m = /data-st="([^"]+)"/.exec(e.row || ''); if (m && sc < 5.5) ids.push(m[1]); }
-      // a zone row gives its own stretches; a sore place or an activity (「跑步伸展」, "desk stretch") those of its zones
-      for (const [, e] of massageRows(rest, null)) {
-        const m = /data-mz="([^"]+)"/.exec(e.row || ''), pick = /data-mpick="([^"]+)"/.exec(e.row || '');
-        const zs = m ? [m[1]] : pick ? (MASSAGE_PICKS.flatMap((g) => g.items).find((x) => x.id === pick[1])?.zones || []) : [];
-        for (const id of zs) ids.push(...(MASSAGE_ZONES.find((x) => x.id === id)?.st || []));
-      }
+      // a zone row gives its own stretches; a sore place or an activity (「跑步伸展」, "desk stretch") those of its zones;
+      // if the zones find nothing, the sore places too ("elbow stretch", "heel stretch"), then without a plural ("legs stretch")
+      const fromRows = (rows) => {
+        const got = [];
+        for (const [, e] of rows) {
+          const m = /data-mz="([^"]+)"/.exec(e.row || ''), pick = /data-mpick="([^"]+)"/.exec(e.row || '');
+          const zs = m ? [m[1]] : pick ? (MASSAGE_PICKS.flatMap((g) => g.items).find((x) => x.id === pick[1])?.zones || []) : [];
+          for (const id of zs) got.push(...(MASSAGE_ZONES.find((x) => x.id === id)?.st || []));
+        }
+        return got;
+      };
+      const one = en ? rest.replace(/\b(\w{3,}[^s])s\b/g, '$1') : rest;
+      let fromZones = fromRows(massageRows(rest, null));
+      if (!fromZones.length && !ids.length) fromZones = fromRows(massageRows(rest, { sore: true }));
+      if (!fromZones.length && !ids.length && one !== rest) fromZones = fromRows(massageRows(one, { sore: true }));
+      ids.push(...fromZones);
       return [...new Set(ids)].filter((id) => STRETCHES.some((x) => x.id === id)).map((id, i) => [i * 0.01, { row: recentRow('st:' + id), en: '' }]);
     };
     const loose = (w) => {
       const base = loose0(w);
-      // 「腿伸展怎麼做」, 「背伸展」: 伸展 is also "extension", and an exercise found first stays first
-      const st = base.length && /data-ex=/.test(base[0][1].row || '') ? [] : stretchRows(w);
+      // 「腿伸展怎麼做」, 「背伸展」, 「膝伸展」: 伸展 is also "extension", and an exercise or joint movement found first stays first
+      const st = base.length && /data-(ex|mo)=/.test(base[0][1].row || '') && /伸展/.test(w) ? [] : stretchRows(w);
       if (!st.length) return base;
       const have = new Set(st.map(([, e]) => e.row));
       return [...st, ...base.filter(([, e]) => !have.has(e.row || ''))];
