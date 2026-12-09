@@ -16,9 +16,10 @@ export function setLang(l) { lang = l === 'en' ? 'en' : 'zh'; }
 export function setInfo(i) { info = i; }
 
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
-// The anatomy database marks some names ", nsn" (not specified further): "midbrain, nsn", "colon, nsn".
-// The key keeps it (links, saved views); the name shown does not.
-const shown = (en) => (en ? en.replace(/, nsn\b/, '') : en);
+// The anatomy database marks some names ", nsn" (not specified further): "midbrain, nsn", "colon, nsn",
+// and calls a group of small muscles or parts drawn as one "set of …": "set of lumbricals of hand".
+// The key keeps both (links, saved views, search); the name shown has neither ("Lumbricals of hand").
+const shown = (en) => (en ? en.replace(/, nsn\b/, '').replace(/^set of /, '') : en);
 const zhName = (key) => info[key]?.zh || key;
 const zhPart = (p) => (p.side === 'R' ? '右' : p.side === 'L' ? '左' : '') + zhName(p.key);
 
