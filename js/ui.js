@@ -405,6 +405,9 @@ const SEARCH_ALIASES = {
   'posterior interosseous nerve': ['pin'],
   // Everyday names.
   patella: ['kneecap', 'knee cap', '膝蓋', '膝蓋骨'],
+  'occipital bone': ['後腦勺', '後腦'],
+  'temporal bone': ['太陽穴', 'temple'],
+  'frontal bone': ['額頭', 'forehead'],
   clavicle: ['collarbone', 'collar bone'],
   scapula: ['shoulder blade'],
   calcaneus: ['heel', 'heel bone', '腳跟', '腳後跟'],
@@ -436,18 +439,29 @@ const SEARCH_ALIASES = {
 };
 // Everyday words for the quick jumps of the Regions tab (keyed by region id),
 // so 「手腕」, 「脖子」 or "lower back" turn the camera to that part of the body.
+// Phrases that count only when the whole search is the phrase: as ordinary nicknames, "back of head" or
+// "armpit" would also be found by the start of "back" or "arm" ("back pain" would list the skull).
+const EXACT_ALIASES = {
+  'occipital bone': ['back of head', 'back of the head'],
+  head: ['back of head', 'back of the head'],
+  knee: ['back of knee', 'back of the knee'],
+  ankle: ['top of foot', 'top of the foot'],
+  abdomen: ['side of waist', 'side of the waist'],
+  shoulder: ['armpit', 'armpits'],
+  hand: ['little finger'],
+};
 const REGION_ALIASES = {
-  head: ['頭', '臉', 'face', 'skull', '頭骨', '顱骨', '下巴', '下顎'],
+  head: ['頭', '臉', 'face', 'skull', '頭骨', '顱骨', '下巴', '下顎', '後腦勺', '後腦', '太陽穴', '額頭', 'forehead', 'temple'],
   neck: ['脖子', '頸', '頸椎', '頸部', '肩頸', '後頸'],
-  shoulder: ['肩', '肩部', '肩膀後面', '後三角', 'shoulders', 'rear delt', 'rear delts'],
+  shoulder: ['肩', '肩部', '肩膀後面', '後三角', 'shoulders', 'rear delt', 'rear delts', '腋下', 'axilla'],
   elbow: ['肘', 'upper arm', '上臂', '手臂', 'arm'],
-  hand: ['wrist', 'hand', 'fingers', 'palm', '手腕', '手掌', '手', '手指', '虎口', '前臂', 'forearm', '手心', '小手臂'],
-  chest: ['胸', 'thorax'],
-  abdomen: ['肚子', '腹', 'belly', 'tummy', 'stomach area'],
+  hand: ['wrist', 'hand', 'fingers', 'palm', '手腕', '手掌', '手', '手指', '虎口', '前臂', 'forearm', '手心', '小手臂', '大拇指', '小拇指', '小指', 'pinky'],
+  chest: ['胸', 'thorax', '胸口'],
+  abdomen: ['肚子', '腹', 'belly', 'tummy', 'stomach area', '肚臍', 'navel', 'belly button', '腰側', '側腹', 'flank'],
   back: ['背', '腰', '下背', '腰部', '後腰', '背部', '上背', '側背', '膏肓', 'lower back', 'low back', 'upper back', 'spine', '脊椎', 'vertebrae', 'spinal column'],
-  hip: ['hip', 'pelvis', '骨盆', '髖', '髖關節', 'buttock', 'buttocks', 'butt', 'glutes'],
-  knee: ['膝', '膝關節', 'thigh', '大腿', '大腿前面', '大腿後面', '大腿外側', '大腿內側', '大腿後肌', 'outer thigh', 'inner thigh'],
-  ankle: ['ankle', 'foot', 'feet', 'sole', 'toes', 'arch', '腳踝', '腳', '腳掌', '腳趾', '足弓', '足部', '小腿', '小腿後面', '腳底板'],
+  hip: ['hip', 'pelvis', '骨盆', '髖', '髖關節', 'buttock', 'buttocks', 'butt', 'glutes', '大腿根'],
+  knee: ['膝', '膝關節', 'thigh', '大腿', '大腿前面', '大腿後面', '大腿外側', '大腿內側', '大腿後肌', 'outer thigh', 'inner thigh', '膝窩', '膝蓋後面', '膝後', 'behind the knee'],
+  ankle: ['ankle', 'foot', 'feet', 'sole', 'toes', 'arch', '腳踝', '腳', '腳掌', '腳趾', '足弓', '足部', '小腿', '小腿後面', '腳底板', '腳背', 'instep'],
 };
 // Everyday names for the muscle groups of the Groups tab (keyed by the group's
 // English name), so "quads", "calf" or 「腹肌」 find the whole group.
@@ -819,7 +833,7 @@ function setupSearch() {
       // 腳 is also the brain's "peduncle" (大腦腳, 腳間窩): a foot search (「腳」, 「腳伸展」) does not find them; their whole names do
       if (PEDUNCLE_KEYS.has(e.key) && q.includes('腳') && !/大腦腳|腳間窩/.test(q)) continue;
       let s = -1;
-      if (e.zh === q || e.en === q || e.alias.includes(q)) s = 0;
+      if (e.zh === q || e.en === q || e.alias.includes(q) || EXACT_ALIASES[e.key]?.includes(q)) s = 0;
       else if (q.length >= 3 && e.alias.some((a) => a.startsWith(q))) s = 1;
       else if (e.zh.startsWith(q) || e.en.startsWith(q)) s = 1;
       else if (e.zh.includes(q)) s = 2;
@@ -856,7 +870,7 @@ function setupSearch() {
       if (!r.regions) continue;
       const zh = searchNorm(r.name[0]), en = searchNorm(r.name[1]), alias = REGION_ALIASES[r.id] || [];
       let s = -1;
-      if (zh === q || en === q || alias.includes(q)) s = 0;
+      if (zh === q || en === q || alias.includes(q) || EXACT_ALIASES[r.id]?.includes(q)) s = 0;
       else if (zh.startsWith(q) || (q.length >= 3 && (en.startsWith(q) || alias.some((a) => a.startsWith(q))))) s = 1;
       else if (zh.includes(q) || (q.length >= 3 && hasWord(en, q))) s = 2;
       // a body area typed by its own name (「膝蓋」, "chest") comes before a part with that nickname (the kneecap);
