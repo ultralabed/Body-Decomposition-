@@ -838,7 +838,7 @@ function setupSearch() {
     }
     const q0 = searchNorm(raw).replace(/^[左右]|^(left|right)\s+/, '') || searchNorm(raw);
     const find = (q) => {
-    const scored = [];
+    const scored = [], oneZh = /^[^\x00-\x7f]$/.test(q);
     for (const e of searchIndex) {
       // an everyday word inside an unrelated Chinese name (「腳」 in 大腦腳, 「腹肌」 in 二腹肌): not found by that word
       if (FALSE_FRIENDS.some((f) => f.keys.includes(e.key) && q.includes(f.word) && !f.unless.test(q))) continue;
@@ -846,7 +846,9 @@ function setupSearch() {
       if (e.zh === q || e.en === q || e.alias.includes(q) || EXACT_ALIASES[e.key]?.includes(q)) s = 0;
       else if (q.length >= 3 && e.alias.some((a) => a.startsWith(q))) s = 1;
       else if (e.zh.startsWith(q) || e.en.startsWith(q)) s = 1;
-      else if (e.zh.includes(q)) s = 2;
+      // one Chinese character only at the start of a name: 「頭」 is not the long head (長頭) of biceps, 「膝」 not
+      // the geniculate body (膝狀體), 「背」 not the dorsal interossei of the foot (足背側骨間肌)
+      else if (e.zh.includes(q) && !oneZh) s = 2;
       // inside a longer word ("mastoid" in sternocleidomastoid) after the names where it starts a word:
       // "cobra" is only by chance inside coracobrachialis, after the cobra stretch
       else if (hasWord(e.en, q)) s = startsWord(e.en, q) ? 3 : 5;
@@ -861,7 +863,7 @@ function setupSearch() {
       let s = -1;
       if (zh === q || en === q) s = 0;
       else if (zh.startsWith(q) || en.startsWith(q)) s = 1;
-      else if (zh.includes(q) || (q.length >= 3 && hasWord(en, q))) s = 2;
+      else if ((zh.includes(q) && !oneZh) || (q.length >= 3 && hasWord(en, q))) s = 2;
       else if (q.length >= 3 && q.split(/\s+/).every((w) => hasWord(en, w))) s = 4;
       if (s >= 0) scored.push([s + 0.25, { lm: true, bone, i, x, en }]);
     });
