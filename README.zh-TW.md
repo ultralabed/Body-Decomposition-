@@ -111,7 +111,7 @@ node tools/test/a11y.mjs           # 無障礙檢查：沒有名稱的按鈕、�
 node tools/test/monkey.mjs         # 亂按測試：隨機按畫面上的按鈕（用種子可以重現），回報程式錯誤（用 --lang en 時也會回報沒有英文的中文字）；加 --device landscape 測橫拿的手機，--size 932x430 換別的大小
 node tools/test/framing.mjs        # 鏡頭測試：搜尋後亮起來的構造看得到嗎，還是被面板或選取條擋住？（桌機、手機、小手機、橫拿的手機）
 node tools/test/focus.mjs          # 焦點測試：用鍵盤把各個工具列和每個面板的按鈕按一遍、打開搜尋結果，焦點有沒有掉回頁面？也會把每種測驗各答三題（--lang zh、--size WxH、--max N、--quiz）
-node tools/test/modes.mjs          # 進入每一種模式，用 34 種方式打斷（其中 11 種是搜尋結果列），再按剩下的按鈕，回報程式錯誤；某種打斷做不到時，會寫出是哪些模式、當時畫面是什麼樣子；可加 --device phone 或 landscape（橫拿），--leave a,b 或 --only 名稱 只跑一部分
+node tools/test/modes.mjs          # 進入每一種模式，用 35 種方式打斷（其中 13 種是搜尋，包括點「哪裡酸」的搜尋結果列），再按剩下的按鈕，回報程式錯誤；某種打斷做不到時，會寫出是哪些模式、當時畫面是什麼樣子；可加 --device phone 或 landscape（橫拿），--leave a,b 或 --only 名稱 只跑一部分
 node tools/test/fresh.mjs          # 離線快取測試：網站更新後，再來的人是不是馬上看到新版？沒有網路時還打得開嗎？（用一份暫時的網站複本，約 1 分鐘）
 node tools/test/search-sweep.mjs --out after.json --compare before.json   # 約 1,000 句平常說法的搜尋（「脖子緊」「腰酸」…）；列出跟 before.json 比起來結果有變的每一句（約 1 分鐘）
 ```
