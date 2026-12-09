@@ -699,21 +699,30 @@ function looserWords(q) {
 // A common condition named inside a sentence (「半夜腳抽筋」, 「落枕怎麼辦」,
 // "what helps sciatica"): its longest name or other name found in the words,
 // before the body part. Chinese of two characters or more, English as whole words of three letters or more.
+// The word lists of condWord and bodyWord come from fixed tables: built on first use, not on every keystroke.
+let condNames = null, bodyLists = null;
 function condWord(q) {
-  const names = CONDITIONS.flatMap((c) => [...c.name, ...c.alias]).map((n) => searchNorm(n).replace(/\s*[（(].*[）)]$/, ''));
-  const zh = names.filter((n) => !/[\x00-\x7f]/.test(n) && n.length >= 2);
-  const en = names.filter((n) => /^[a-z' -]+$/.test(n) && n.length >= 3);
-  return [...zh, ...en].sort((a, b) => b.length - a.length).find((n) => (/[\x00-\x7f]/.test(n) ? ` ${q} `.includes(` ${n} `) : q.includes(n))) || '';
+  if (!condNames) {
+    const names = CONDITIONS.flatMap((c) => [...c.name, ...c.alias]).map((n) => searchNorm(n).replace(/\s*[（(].*[）)]$/, ''));
+    const zh = names.filter((n) => !/[\x00-\x7f]/.test(n) && n.length >= 2);
+    const en = names.filter((n) => /^[a-z' -]+$/.test(n) && n.length >= 3);
+    condNames = [...zh, ...en].sort((a, b) => b.length - a.length);
+  }
+  return condNames.find((n) => (/[\x00-\x7f]/.test(n) ? ` ${q} `.includes(` ${n} `) : q.includes(n))) || '';
 }
 // Last try: the body part named somewhere in a sentence ("my wrist hurts when typing",
 // 「打字的時候手腕痛」) — an everyday name of a body area, zone or sore place, never an activity;
 // in Chinese the longest first, and a one-character one (「腰」) only at the end.
 function bodyWord(q) {
-  const sport = new Set(MASSAGE_PICKS.find((g) => g.id === 'after').items.map((x) => x.id));
-  const sportWords = new Set(Object.entries(PICK_ALIASES).filter(([id]) => sport.has(id)).flatMap(([, l]) => l));
-  const all = [...new Set([...Object.values(REGION_ALIASES), ...Object.values(ZONE_ALIASES), ...Object.entries(PICK_ALIASES).filter(([id]) => !sport.has(id)).map(([, l]) => l)].flat())].filter((a) => !sportWords.has(a));
+  if (!bodyLists) {
+    const sport = new Set(MASSAGE_PICKS.find((g) => g.id === 'after').items.map((x) => x.id));
+    const sportWords = new Set(Object.entries(PICK_ALIASES).filter(([id]) => sport.has(id)).flatMap(([, l]) => l));
+    const all = [...new Set([...Object.values(REGION_ALIASES), ...Object.values(ZONE_ALIASES), ...Object.entries(PICK_ALIASES).filter(([id]) => !sport.has(id)).map(([, l]) => l)].flat())].filter((a) => !sportWords.has(a));
+    bodyLists = { all, sports: [...sportWords].filter((x) => x.length > 1).sort((x, y) => y.length - x.length), zh: all.filter((a) => !/[\x00-\x7f]/.test(a)).sort((a, b) => b.length - a.length) };
+  }
+  const { all, sports, zh } = bodyLists;
   // the activity's own words out first: 「練腿」 and "leg day" are not the leg, "when sitting" stays context
-  for (const a of [...sportWords].filter((x) => x.length > 1).sort((x, y) => y.length - x.length)) q = q.split(a).join(' ');
+  for (const a of sports) q = q.split(a).join(' ');
   q = q.replace(/\s+/g, ' ').trim();
   if (/[\x00-\x7f]/.test(q)) {
     const ws = q.split(/\s+/);
@@ -722,7 +731,7 @@ function bodyWord(q) {
   }
   // 「腰痛伸展」「脖子酸拉筋」: the stretch word after the pain first
   const t = q.replace(/(伸展|拉筋|拉一拉)$/, '').replace(/(痛痛|疼痛|酸痛|痠痛|痛|疼|酸|痠)+$/, '').replace(/(好|很|超|有點|一直|非常|真的)$/, '');
-  return all.filter((a) => !/[\x00-\x7f]/.test(a)).sort((a, b) => b.length - a.length).find((a) => (a.length > 1 ? t.includes(a) : t.endsWith(a))) || '';
+  return zh.find((a) => (a.length > 1 ? t.includes(a) : t.endsWith(a))) || '';
 }
 // What people look for that this model does not have: said plainly instead of
 // only "nothing found".
