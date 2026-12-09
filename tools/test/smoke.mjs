@@ -1697,6 +1697,16 @@ try {
   const cat = await import(path.join(root, 'js', 'catalog.js'));
   for (const [name, v] of Object.entries(cat)) walk(name, v);
   for (const f of ['guides', 'stretches']) walk(f, JSON.parse(fs.readFileSync(path.join(root, 'data', f + '.json'), 'utf8')));
+  // the structures: a Chinese name each, and the same description fields in data/text-zh.json and data/text-en.json
+  const json = (f) => JSON.parse(fs.readFileSync(path.join(root, 'data', f), 'utf8'));
+  const info = json('anatomy.json').info, tz = json('text-zh.json'), te = json('text-en.json');
+  for (const [k, v] of Object.entries(info)) { pairs++; if (!cjk.test(v.zh || '')) probs.push(`structure ${k}: no Chinese name`); }
+  for (const k of new Set([...Object.keys(tz), ...Object.keys(te)])) {
+    const z = tz[k] || {}, e = te[k] || {};
+    for (const f of new Set([...Object.keys(z), ...Object.keys(e)])) if (typeof (z[f] ?? e[f]) === 'string') pair(`text ${k}.${f}`, z[f] ?? '', e[f] ?? '');
+  }
+  // the bony landmarks: name and "how to find it"
+  for (const [bone, list] of Object.entries(json('landmarks.json'))) list.forEach((x, i) => { pair(`landmark ${bone}[${i}]`, x.zh || '', x.en || ''); if (x.how) pair(`landmark ${bone}[${i}].how`, x.how.zh || '', x.how.en || ''); });
   const src = fs.readFileSync(path.join(root, 'js', 'i18n.js'), 'utf8'), at = src.indexOf('const EN = {');
   const EN = Function('return ' + src.slice(at + 'const EN = '.length, src.indexOf('\n};', at) + 2))();
   for (const [k, v] of Object.entries(EN)) {
@@ -1705,7 +1715,7 @@ try {
     if (!String(v).trim()) probs.push(`i18n "${k.slice(0, 20)}": empty`);
     else if (cjk.test(own)) probs.push(`i18n "${k.slice(0, 20)}": Chinese in the English`);
   }
-  check('every text is there in both languages', pairs > 1500 && !probs.length, `${pairs} pairs${probs.length ? ' | ' + probs.slice(0, 5).join(' | ') : ', all in both languages'}`);
+  check('every text is there in both languages', pairs > 4000 && !probs.length, `${pairs} pairs${probs.length ? ' | ' + probs.slice(0, 5).join(' | ') : ', all in both languages'}`);
 }
 
 const failed = results.filter((r) => !r.ok).length;
