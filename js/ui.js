@@ -1934,7 +1934,7 @@ function aboutHtml() {
   ].filter(Boolean).join('');
   return `<div class="info">
     <h3>${esc(title)}</h3>
-    <div class="en">${esc(alt)}<button class="icon-btn" data-act="speak" data-text="${esc(key)}" aria-label="${t('唸出英文名稱')}" title="${t('唸出英文名稱')}">${icon('speak')}</button></div>
+    <div class="en">${esc(alt)}<button class="icon-btn" data-act="speak" data-text="${esc(getLang() === 'en' ? keyName(key) : keyAlt(key))}" aria-label="${t('唸出英文名稱')}" title="${t('唸出英文名稱')}">${icon('speak')}</button></div>
     <div class="chips">${chips}</div>
     ${tx.kid ? `<div class="kid" data-lead="${lead}">${esc(tx.kid)}</div>` : ''}
     ${facts}
