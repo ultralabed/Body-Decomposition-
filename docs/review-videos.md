@@ -553,14 +553,14 @@ Every exercise and stretch in the app links to YouTube videos. They were chosen 
 
 297. [ ] [How to stretch your gastrocnemius](https://www.youtube.com/watch?v=EFnLllHNbQQ) — 英文 · English
 298. [ ] [Standing Calf Stretch with Straight Leg](https://www.youtube.com/watch?v=bi_6uKDxDNU) — 英文 · English
-299. [ ] [腓腸肌、比目魚肌伸展：樓梯伸展（小腿肚伸展）](https://www.youtube.com/watch?v=-2wXrK76WxQ) — 中文 · Chinese
+299. [ ] [腓腸肌、比目魚肌伸展：樓梯伸展（小腿肚伸展）](https://www.youtube.com/watch?v=-2wXrK76WxQ) — 中文 · Chinese（也用在 · also for: 比目魚肌伸展（膝蓋微彎） · Soleus stretch (bent knee)）
 300. [ ] [下肢 小腿 - 伸展動作](https://www.youtube.com/watch?v=fJve4qDJ2v0) — 中文 · Chinese
 
 ### 比目魚肌伸展（膝蓋微彎） · Soleus stretch (bent knee)
 
 301. [ ] [Bent Knee Soleus Stretch](https://www.youtube.com/watch?v=0WUfFXqbrmc) — 英文 · English
 302. [ ] [How to stretch your soleus](https://www.youtube.com/watch?v=3FnsmjQ_Iyk) — 英文 · English
-303. [ ] [腓腸肌、比目魚肌伸展：樓梯伸展（小腿肚伸展）](https://www.youtube.com/watch?v=-2wXrK76WxQ) — 中文 · Chinese
+303. [ ] [腓腸肌、比目魚肌伸展：樓梯伸展（小腿肚伸展）](https://www.youtube.com/watch?v=-2wXrK76WxQ) — 中文 · Chinese（也用在 · also for: 小腿伸展（膝蓋伸直） · Calf stretch (straight knee)）
 
 ### 脛前肌伸展 · Shin (tibialis anterior) stretch
 
@@ -575,3 +575,14 @@ Every exercise and stretch in the app links to YouTube videos. They were chosen 
 309. [ ] [How to Perform a Plantar Fascia Stretch](https://www.youtube.com/watch?v=6zWIJyf178M) — 英文 · English
 310. [ ] [【揚生】每天只要10分鐘，緩解足底筋膜炎，告別步步驚心Ft.簡文仁 物理治療師《生活中的自癒力》](https://www.youtube.com/watch?v=zZrhWfexqII) — 中文 · Chinese
 311. [ ] [足底筋膜炎最棒的回家作業，按摩訓練雙管齊下｜啾c物理治療師](https://www.youtube.com/watch?v=Lxt6G_-zJmc) — 中文 · Chinese
+
+## 三、還沒有中文影片 · No Chinese video yet
+
+這幾項只有英文影片。如果您知道講國語、示範清楚的影片，請把網址寫在下面。 · These have English videos only. If you know a clear one in Mandarin, please write its link below.
+
+- 腕屈曲彎舉 · Wrist curl
+- 腕伸展彎舉 · Reverse wrist curl
+- 頸後伸等長收縮 · Isometric neck extension
+- 頸側彎等長收縮 · Isometric neck side-bend
+- 抬頭運動（Shaker 吞嚥訓練） · Head lift (Shaker exercise for swallowing)
+- 手臂橫過胸前伸展 · Cross-body shoulder stretch
