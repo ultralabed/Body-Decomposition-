@@ -375,7 +375,7 @@ const EN = {
   '接著伸展：這一天的 {n} 個伸展': 'Stretch afterwards: the {n} stretches for this day',
   '請加上哪裡抽筋，例如「小腿抽筋」。': 'Say where the cramp is, for example "calf cramp".',
   '搜尋看得懂平常的說法': 'Search knows everyday words',
-  '「脖子緊」「跑完步」「久坐腰酸」「肩頸痛」：直接打在最上面的搜尋框': 'Try "tight neck", "after running" or "buttock pain" in the search box',
+  '「脖子緊」「腰好痛」，整句話也行：「打電腦肩膀酸」': 'Try "tight neck", or a whole sentence: "tight hips from sitting"',
   '按摩槍語音提示': 'Massage gun: spoken cues', '計時的時候用手機的聲音說「開始」「換另一邊」「下一區」，不用看螢幕': 'The phone says when to start, change sides and move on',
   '語音提示': 'Spoken cues', '計時的時候說出「開始」「換另一邊」「下一區」（用手機內建的語音）': 'While a countdown runs, says "Start", "Now the other side" and "Next zone" (in the phone\'s own voice)',
   '擺好姿勢：{name}': 'Get into position: {name}', '語音提示打開了': 'Spoken cues are on',

@@ -2527,7 +2527,7 @@ langBtn.addEventListener('click', () => changeLang(getLang() === 'en' ? 'zh' : '
 
 // "What's new" in Tools: each row takes you to the feature.
 const NEW_THINGS = [
-  ['sorewords', '搜尋看得懂平常的說法', '「脖子緊」「跑完步」「久坐腰酸」「肩頸痛」：直接打在最上面的搜尋框'],
+  ['sorewords', '搜尋看得懂平常的說法', '「脖子緊」「腰好痛」，整句話也行：「打電腦肩膀酸」'],
   ['mvoice', '按摩槍語音提示', '計時的時候用手機的聲音說「開始」「換另一邊」「下一區」，不用看螢幕'],
   ['massrun', '按摩槍自動計時', '一區接一區自動倒數，可以暫停、跳過；清單能傳給幫你按的人'],
   ['searchall', '搜尋找得到更多東西', '訓練動作、伸展、身體部位、肌群、神經根、常見問題（網球肘、五十肩）都可以搜：點搜尋框看範例'],
