@@ -376,7 +376,7 @@ const EN = {
   '四種新的常見問題': 'Four new common conditions',
   '退化性膝關節炎、腿後肌拉傷、閃到腰、小腿抽筋：點一下看第一個': 'Knee osteoarthritis, hamstring strain, low back strain, calf cramp: tap to see the first',
   '搜尋看得懂平常的說法': 'Search knows everyday words',
-  '「脖子緊」「腰好痛」，整句話也行：「打電腦肩膀酸」': 'Try "tight neck", or a whole sentence: "tight hips from sitting"',
+  '「脖子緊」「深蹲怎麼做」「彎手肘的肌肉」，整句話也行': 'Try "tight neck", "how to do a squat" or "elbow flexors", whole sentences too',
   '按摩槍語音提示': 'Massage gun: spoken cues', '計時的時候用手機的聲音說「開始」「換另一邊」「下一區」，不用看螢幕': 'The phone says when to start, change sides and move on',
   '語音提示': 'Spoken cues', '計時的時候說出「開始」「換另一邊」「下一區」（用手機內建的語音）': 'While a countdown runs, says "Start", "Now the other side" and "Next zone" (in the phone\'s own voice)',
   '擺好姿勢：{name}': 'Get into position: {name}', '語音提示打開了': 'Spoken cues are on',
