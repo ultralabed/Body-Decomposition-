@@ -691,7 +691,8 @@ function bodyWord(q) {
     for (let i = 0; i + 1 < ws.length; i++) if (all.includes(ws[i] + ' ' + ws[i + 1])) return ws[i] + ' ' + ws[i + 1];
     return ws.find((w) => all.includes(w)) || '';
   }
-  const t = q.replace(/(痛痛|疼痛|酸痛|痠痛|痛|疼|酸|痠)+$/, '').replace(/(好|很|超|有點|一直|非常|真的)$/, '');
+  // 「腰痛伸展」「脖子酸拉筋」: the stretch word after the pain first
+  const t = q.replace(/(伸展|拉筋|拉一拉)$/, '').replace(/(痛痛|疼痛|酸痛|痠痛|痛|疼|酸|痠)+$/, '').replace(/(好|很|超|有點|一直|非常|真的)$/, '');
   return all.filter((a) => !/[\x00-\x7f]/.test(a)).sort((a, b) => b.length - a.length).find((a) => (a.length > 1 ? t.includes(a) : t.endsWith(a))) || '';
 }
 // What people look for that this model does not have: said plainly instead of
@@ -923,7 +924,8 @@ function setupSearch() {
     // 「跑步伸展」, "stretch my calves", "chest stretch"): the stretch named after it, then the
     // stretches of the massage zones there, first; the other rows after them.
     const stretchRows = (w) => {
-      if (!STRETCH_WORD.test(w)) return [];
+      // no stretch advice put first for a pain (「腰痛伸展」, "back pain stretch"), as for massage and exercises
+      if (!STRETCH_WORD.test(w) || PAIN_WORD.test(w)) return [];
       const rest = w.replace(new RegExp(STRETCH_WORD.source, 'g'), ' ').replace(/(要|該)?(怎麼|如何|怎樣)做?|教學|示範|正確|姿勢|做法|方法|動作|的/g, ' ')
         .split(/\s+/).filter((x) => x && !FILLER.has(x)).join(' ');
       if (!rest) return [];
