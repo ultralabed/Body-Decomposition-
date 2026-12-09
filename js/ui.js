@@ -549,6 +549,11 @@ const PICK_ALIASES = {
 const MASSAGE_WORD = /按摩槍|筋膜槍|按摩|massage gun|massager|massaging|massage|percussion|theragun/g;
 const SORE_WORD = /酸痛|痠痛|[很好超]?[酸痠]+|[很好超]?緊(?:繃|緊的?)?|僵硬|\b(sore|soreness|tight|tightness|stiff|stiffness|achy|aching|aches?|knots?)\b/g; // not "pain": a pain is for a doctor first ("knee pain" finds no massage row)
 // 「伸展」, 「拉筋」, "stretch": a stretch is asked for (see stretchRows in setupSearch)
+// 「練」, 「強化」, 「復健」, "exercises", "workout", "strengthen": exercises are asked for (exerciseRows);
+// no lookbehind in these patterns, older iPhones cannot read it
+const TRAIN_WORD = /強化|鍛[鍊煉]|肌力|復健|訓練|練|\b(exercises?|workouts?|strengthen(ing)?|strength|rehab|training)\b/;
+const CORE_WORD = /核心|腹肌|腹部|肚子|\b(core|abs?|abdominals?|six pack)\b/;
+const CORE_EX = ['crunch', 'plank', 'side-plank', 'twist', 'bird-dog', 'back-ext'];
 const STRETCH_WORD = /伸展|拉筋|拉一拉|\bstretch(es|ing)?\b/;
 const PAIN_WORD = /痛|\b(pain|painful|hurts?|hurting|injur(y|ed|ies))\b/;
 const ASK_FILLER = new Set(['my', 'the', 'a', 'an', 'for', 'how', 'to', 'after', 'in', 'of', 'on', 'is', 'are', 'with', 'use', 'using', 'gun', 'i', 'have', 'got', 'feel', 'feels', 'very', 'really', 'so', 'muscle', 'muscles', 'and']);
@@ -913,31 +918,54 @@ function setupSearch() {
       const en = /[\x00-\x7f]/.test(rest), ids = [];
       // the whole phrase in its name, not only every word somewhere ("chest stretch" is not "chin to chest")
       for (const [sc, e] of find(en ? rest + ' stretch' : rest + '伸展')) { const m = /data-st="([^"]+)"/.exec(e.row || ''); if (m && sc < 5.5) ids.push(m[1]); }
-      // a zone row gives its own stretches; a sore place or an activity (「跑步伸展」, "desk stretch") those of its zones;
-      // if the zones find nothing, the sore places too ("elbow stretch", "heel stretch"), then without a plural ("legs stretch")
+      ids.push(...zoneMoves(rest, en, 'st', ids.length > 0));
+      return [...new Set(ids)].filter((id) => STRETCHES.some((x) => x.id === id)).map((id, i) => [i * 0.01, { row: recentRow('st:' + id), en: '' }]);
+    };
+    // The stretches (key 'st') or exercises ('ex') listed with the massage zones a place names. A zone row gives its
+    // own; a sore place or an activity (「跑步伸展」, "desk stretch") those of its zones; if nothing was found by name
+    // and the zones find nothing, the sore places too ("elbow stretch", "heel stretch"), then without a plural ("legs stretch").
+    const zoneMoves = (rest, en, key, named) => {
       const fromRows = (rows) => {
         const got = [];
-        for (const [, e] of rows) {
+        for (const [, e] of [...rows].sort((a, b) => a[0] - b[0])) {
           const m = /data-mz="([^"]+)"/.exec(e.row || ''), pick = /data-mpick="([^"]+)"/.exec(e.row || '');
           const zs = m ? [m[1]] : pick ? (MASSAGE_PICKS.flatMap((g) => g.items).find((x) => x.id === pick[1])?.zones || []) : [];
-          for (const id of zs) got.push(...(MASSAGE_ZONES.find((x) => x.id === id)?.st || []));
+          for (const id of zs) got.push(...(MASSAGE_ZONES.find((x) => x.id === id)?.[key] || []));
         }
         return got;
       };
       const one = en ? rest.replace(/\b(\w{3,}[^s])s\b/g, '$1') : rest;
-      let fromZones = fromRows(massageRows(rest, null));
-      if (!fromZones.length && !ids.length) fromZones = fromRows(massageRows(rest, { sore: true }));
-      if (!fromZones.length && !ids.length && one !== rest) fromZones = fromRows(massageRows(one, { sore: true }));
-      ids.push(...fromZones);
-      return [...new Set(ids)].filter((id) => STRETCHES.some((x) => x.id === id)).map((id, i) => [i * 0.01, { row: recentRow('st:' + id), en: '' }]);
+      let ids = fromRows(massageRows(rest, null));
+      if (!ids.length && !named) ids = fromRows(massageRows(rest, { sore: true }));
+      if (!ids.length && !named && one !== rest) ids = fromRows(massageRows(one, { sore: true }));
+      return ids;
+    };
+    // Exercises asked for by place (「練臀」, 「強化膝蓋」, 「練核心」, "glute exercises", "chest workout"): the core ones
+    // for core or abs, then the exercises of the massage zones there; the other rows after them. Not by a word in an
+    // exercise's name ("knee raise" trains the hips, "single-arm row" the back). 「練習」 (the quiz) and 「訓練動作」 (the panel) are not.
+    const exerciseRows = (w) => {
+      // not 「練哪裡」 (which muscles), and no exercise advice for a pain (as for massage)
+      if (!TRAIN_WORD.test(w.replace(/[練用]到?(哪裡|哪些|什麼)(肌肉|肌群)?/g, '')) || /訓練動作|練習/.test(w) || PAIN_WORD.test(w)) return [];
+      const rest = w.replace(new RegExp(TRAIN_WORD.source, 'g'), ' ').replace(/(要|該)?(怎麼|如何|怎樣)做?|教學|示範|正確|姿勢|做法|方法|動作|運動|的/g, ' ')
+        .split(/\s+/).filter((x) => x && !FILLER.has(x)).join(' ');
+      if (!rest) return [];
+      const en = /[\x00-\x7f]/.test(rest), ids = [];
+      if (CORE_WORD.test(rest)) ids.push(...CORE_EX);
+      ids.push(...zoneMoves(rest, en, 'ex', ids.length > 0));
+      return [...new Set(ids)].filter((id) => EXERCISES.some((x) => x.id === id)).map((id, i) => [i * 0.01, { row: recentRow('ex:' + id), en: '' }]);
     };
     const loose = (w) => {
       const base = loose0(w);
       // 「腿伸展怎麼做」, 「背伸展」, 「膝伸展」: 伸展 is also "extension", and an exercise or joint movement found first stays first
       const st = base.length && /data-(ex|mo)=/.test(base[0][1].row || '') && /伸展/.test(w) ? [] : stretchRows(w);
-      if (!st.length) return base;
-      const have = new Set(st.map(([, e]) => e.row));
-      return [...st, ...base.filter(([, e]) => !have.has(e.row || ''))];
+      // an exercise found first already answers 「…訓練」 / "… exercise"
+      const ex = base.length && /data-ex=/.test(base[0][1].row || '') ? [] : exerciseRows(w);
+      const first = [...st, ...ex].filter(([, e], i, all) => all.findIndex(([, x]) => x.row === e.row) === i);
+      if (!first.length) return base;
+      const have = new Set(first.map(([, e]) => e.row));
+      // 「練腿」, "weight training" are also activities: their "after this" massage row stays first
+      if (base.length && /data-mpick=/.test(base[0][1].row || '')) return [...base, ...first.filter(([, e]) => !base.some(([, b]) => b.row === e.row))];
+      return [...first, ...base.filter(([, e]) => !have.has(e.row || ''))];
     };
     const rowOf = (e) => e.row || (e.lm ? lmRow(e) : e.mg ? mgRow(e) : e.rg ? rgRow(e) : resRow(e));
     const ask = massageAsk(q0);
