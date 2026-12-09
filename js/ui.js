@@ -437,7 +437,7 @@ const SEARCH_ALIASES = {
 // Everyday words for the quick jumps of the Regions tab (keyed by region id),
 // so 「手腕」, 「脖子」 or "lower back" turn the camera to that part of the body.
 const REGION_ALIASES = {
-  head: ['頭', '臉', 'face', 'skull', '頭骨', '顱骨'],
+  head: ['頭', '臉', 'face', 'skull', '頭骨', '顱骨', '下巴', '下顎'],
   neck: ['脖子', '頸', '頸椎', '頸部', '肩頸', '後頸'],
   shoulder: ['肩', '肩部', '肩膀後面', '後三角', 'shoulders', 'rear delt', 'rear delts'],
   elbow: ['肘', 'upper arm', '上臂', '手臂', 'arm'],
@@ -609,7 +609,7 @@ const PANEL_WORDS = [
   ['groups', 'cond', ['常見問題', '病', '病名', '疾病', '傷害', '運動傷害', 'conditions', 'condition', 'common conditions', 'pathology', 'pathologies', 'disorders', 'sports injuries']],
   ['massage', 'how', ['按摩', '按摩槍', '筋膜槍', 'massage', 'massage gun', 'percussion', 'percussion massager', 'theragun']],
   ['massage', 'zones', ['按摩部位', '按哪裡', 'massage zones', 'zones']],
-  ['massage', 'sore', ['酸痛', '痠痛', '哪裡酸', '哪裡痠', '肌肉酸痛', '肌肉痠痛', '酸', '痠', '緊', '緊繃', '僵硬', 'sore', 'soreness', 'sore muscles', 'aches', 'doms', 'tight', 'tightness', 'stiffness']],
+  ['massage', 'sore', ['酸痛', '痠痛', '哪裡酸', '哪裡痠', '肌肉酸痛', '肌肉痠痛', '運動後酸痛', '運動後痠痛', '運動完酸痛', '運動後肌肉酸痛', '延遲性肌肉酸痛', 'muscle soreness', 'post-workout soreness', 'soreness after exercise', '酸', '痠', '緊', '緊繃', '僵硬', 'sore', 'soreness', 'sore muscles', 'aches', 'doms', 'tight', 'tightness', 'stiffness']],
   ['massage', 'plan', ['按摩計畫', '五天計畫', '按摩菜單', 'massage plan', '5-day plan', 'weekly plan']],
   ['motions', 'joint', ['關節動作', 'joint movements', 'movements', 'motion', 'range of motion', 'rom', '活動度']],
   ['motions', 'exercise', ['訓練', '訓練動作', '運動', 'exercises', 'exercise', 'workout', 'training']],
