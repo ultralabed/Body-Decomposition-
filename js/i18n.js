@@ -16,14 +16,17 @@ export function setLang(l) { lang = l === 'en' ? 'en' : 'zh'; }
 export function setInfo(i) { info = i; }
 
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+// The anatomy database marks some names ", nsn" (not specified further): "midbrain, nsn", "colon, nsn".
+// The key keeps it (links, saved views); the name shown does not.
+const shown = (en) => (en ? en.replace(/, nsn\b/, '') : en);
 const zhName = (key) => info[key]?.zh || key;
 const zhPart = (p) => (p.side === 'R' ? '右' : p.side === 'L' ? '左' : '') + zhName(p.key);
 
 // Name in the current language, and "alt" = the same name in the other one.
-export const keyName = (key) => (lang === 'en' ? cap(key) : zhName(key));
-export const keyAlt = (key) => (lang === 'en' ? zhName(key) : key);
-export const partName = (p) => (lang === 'en' ? cap(p.en) : zhPart(p));
-export const partAlt = (p) => (lang === 'en' ? zhPart(p) : p.en);
+export const keyName = (key) => (lang === 'en' ? cap(shown(key)) : zhName(key));
+export const keyAlt = (key) => (lang === 'en' ? zhName(key) : shown(key));
+export const partName = (p) => (lang === 'en' ? cap(shown(p.en)) : zhPart(p));
+export const partAlt = (p) => (lang === 'en' ? zhPart(p) : shown(p.en));
 
 export const L = (pair) => (Array.isArray(pair) ? pair[lang === 'en' ? 1 : 0] : pair);
 

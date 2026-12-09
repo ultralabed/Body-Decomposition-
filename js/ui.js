@@ -558,6 +558,7 @@ const PICK_ALIASES = {
 // purpose: pain is a reason to look at the structure, not to reach for the gun.
 const MASSAGE_WORD = /按摩槍|筋膜槍|按摩|massage gun|massager|massaging|massage|percussion|theragun/g;
 const SORE_WORD = /酸痛|痠痛|[很好超]?[酸痠]+|[很好超]?緊(?:繃|緊的?)?|僵硬|\b(sore|soreness|tight|tightness|stiff|stiffness|achy|aching|aches?|knots?)\b/g; // not "pain": a pain is for a doctor first ("knee pain" finds no massage row)
+const PEDUNCLE_KEYS = new Set(['peduncle of midbrain', 'interpeduncular fossa']);
 // 「伸展」, 「拉筋」, "stretch": a stretch is asked for (see stretchRows in setupSearch)
 // 「練」, 「強化」, 「復健」, "exercises", "workout", "strengthen": exercises are asked for (exerciseRows);
 // no lookbehind in these patterns, older iPhones cannot read it
@@ -812,6 +813,8 @@ function setupSearch() {
     const find = (q) => {
     const scored = [];
     for (const e of searchIndex) {
+      // 腳 is also the brain's "peduncle" (大腦腳, 腳間窩): a foot search (「腳」, 「腳伸展」) does not find them; their whole names do
+      if (PEDUNCLE_KEYS.has(e.key) && q.includes('腳') && !/大腦腳|腳間窩/.test(q)) continue;
       let s = -1;
       if (e.zh === q || e.en === q || e.alias.includes(q)) s = 0;
       else if (q.length >= 3 && e.alias.some((a) => a.startsWith(q))) s = 1;
