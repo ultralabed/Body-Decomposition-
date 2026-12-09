@@ -558,6 +558,7 @@ const PICK_ALIASES = {
 // purpose: pain is a reason to look at the structure, not to reach for the gun.
 const MASSAGE_WORD = /按摩槍|筋膜槍|按摩|massage gun|massager|massaging|massage|percussion|theragun/g;
 const SORE_WORD = /酸痛|痠痛|[很好超]?[酸痠]+|[很好超]?緊(?:繃|緊的?)?|僵硬|\b(sore|soreness|tight|tightness|stiff|stiffness|achy|aching|aches?|knots?)\b/g; // not "pain": a pain is for a doctor first ("knee pain" finds no massage row)
+const POSE_HINT = /chin to chest|knees? to (chest|opposite shoulder)|(straight|bent) knee|膝蓋(伸直|微彎)|抱膝到對側肩/g;
 const PEDUNCLE_KEYS = new Set(['peduncle of midbrain', 'interpeduncular fossa']);
 // 「伸展」, 「拉筋」, "stretch": a stretch is asked for (see stretchRows in setupSearch)
 // 「練」, 「強化」, 「復健」, "exercises", "workout", "strengthen": exercises are asked for (exerciseRows);
@@ -871,7 +872,11 @@ function setupSearch() {
     }
     const qStretch = q.replace(/拉筋/, '伸展');
     for (const x of STRETCHES) {
-      const s = nameScore(qStretch, searchNorm(x.name[0]), searchNorm(x.name[1]));
+      // words in brackets that say how to hold the body ("chin to chest", 「膝蓋微彎」) are not what it stretches:
+      // "chest" or 「膝蓋」 alone do not find them; the phrase itself typed ("knees to chest") still does
+      const zhN = searchNorm(x.name[0]), enN = searchNorm(x.name[1]);
+      let s = nameScore(qStretch, zhN.replace(POSE_HINT, ''), enN.replace(POSE_HINT, ''));
+      if (s < 0 && (/\s/.test(qStretch) || (/[^\x00-\x7f]/.test(qStretch) && qStretch.length >= 4))) s = nameScore(qStretch, zhN, enN);
       if (s >= 0) scored.push([after(s, 0.35), { row: recentRow('st:' + x.id), en: x.name[1] }]);
     }
     MOTIONS.forEach((cat, c) => cat.items.forEach((m, i) => {
