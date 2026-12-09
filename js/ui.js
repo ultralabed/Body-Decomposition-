@@ -492,9 +492,19 @@ function nameScore(q, zh, en, alias = []) {
   if (zh.startsWith(q) || (long && (en.startsWith(q) || alias.some((a) => a.startsWith(q))))) return 1;
   if (zh.includes(q) || (long && hasWord(en, q))) return 2;
   if (long && q.split(/\s+/).every((w) => hasWord(en, w))) return 3;
-  const tight = (x) => x.replace(/[\s-]/g, '');
-  if (q.length >= 4 && tight(en).includes(tight(q))) return 3;
+  if (q.length >= 4 && tightWords(en, q)) return 3;
   return -1;
+}
+// The same letters without spaces and dashes, starting and ending where words do: "push up" and "pushup" find
+// push-up, "pull down" lat pulldown; "arms" is not "arm" + the s of "shoulder" in "single-arm shoulder press"
+// (and "hamstrings" not "hamstring" + the s of "stretch").
+function tightWords(hay, q) {
+  const parts = hay.split(/[\s-]+/).filter(Boolean), t = q.replace(/[\s-]/g, '');
+  for (let i = 0; i < parts.length; i++) {
+    let acc = '';
+    for (let j = i; j < parts.length && acc.length < t.length; j++) { acc += parts[j]; if (acc === t) return true; }
+  }
+  return false;
 }
 // Everyday words for the massage zones and for the "where is it sore" list, so
 // 「按摩小腿」, "massage quads", 「脖子酸」, "sore neck" or 「游泳」 find them.
@@ -848,6 +858,8 @@ function setupSearch() {
     // "biceps curl") goes after the structures, which are what the app is about.
     const after = (s, k) => (s === 0 ? k : s + 2.6 + k);
     for (const x of EXERCISES) {
+      // "single-arm" says how many arms, not what it trains: "arm" or "arms" alone does not find the single-arm row
+      if (/^arms?$/.test(q) && /single-arm/i.test(x.name[1])) continue;
       const s = nameScore(q, searchNorm(x.name[0]), searchNorm(x.name[1]), EXERCISE_ALIASES[x.name[1]]);
       if (s >= 0) scored.push([after(s, 0.3), { row: recentRow('ex:' + x.id), en: x.name[1] }]);
     }
