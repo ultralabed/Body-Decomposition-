@@ -446,8 +446,9 @@ const SEARCH_ALIASES = {
 const EXACT_ALIASES = {
   'occipital bone': ['back of head', 'back of the head'],
   head: ['back of head', 'back of the head'],
-  knee: ['back of knee', 'back of the knee'],
-  ankle: ['top of foot', 'top of the foot'],
+  // a leg is both areas: "leg" and 「腿」 list knee & thigh and ankle, foot & lower leg
+  knee: ['back of knee', 'back of the knee', 'leg', 'legs', '腿'],
+  ankle: ['top of foot', 'top of the foot', 'leg', 'legs', '腿', 'lower leg'],
   abdomen: ['side of waist', 'side of the waist'],
   shoulder: ['armpit', 'armpits'],
   hand: ['little finger'],
