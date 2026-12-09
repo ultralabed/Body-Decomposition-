@@ -1,9 +1,9 @@
 // Search sweep: types every everyday word of the massage zones and sore places
-// (ZONE_ALIASES, PICK_ALIASES in js/ui.js) alone and with a sore, tight, pain or
-// massage word, and every name of the common conditions (CONDITIONS in
+// (ZONE_ALIASES, PICK_ALIASES in js/ui.js) alone and with a sore, tight, pain,
+// massage or stretch word, and every name of the common conditions (CONDITIONS in
 // js/catalog.js) alone and inside a short sentence (「…怎麼辦」, "what helps …"),
 // and every exercise and stretch name as a how-to and a which-muscles question (「…怎麼做」, 「…練哪裡」, "how to do …")
-// — about 2,300 searches in Chinese and English — and writes the
+// — about 2,700 searches in Chinese and English — and writes the
 // first five result rows of each to a JSON file. Run it before and after a change
 // to the search and compare: every difference is printed, so a change that helps
 // one phrase and hurts another is seen before it is committed.
@@ -56,7 +56,7 @@ for (const lang of ['zh', 'en']) {
   await p.addInitScript(() => { try { localStorage.setItem('bd.seenHelp', 'true'); } catch { /* */ } });
   await p.goto(`http://127.0.0.1:${port}/index.html?lang=${lang}`);
   await p.waitForFunction(() => window.__bd?.app.ready, null, { timeout: 120000 });
-  const qs = [...new Set(lang === 'zh' ? [...zh.flatMap((w) => [w, w + '酸', w + '緊', '按摩' + w, w + '痛']), ...condZh, ...howZh] : [...en.flatMap((w) => [w, 'sore ' + w, 'tight ' + w, 'massage ' + w, w + ' pain']), ...condEn, ...howEn])];
+  const qs = [...new Set(lang === 'zh' ? [...zh.flatMap((w) => [w, w + '酸', w + '緊', '按摩' + w, w + '痛', w + '伸展']), ...condZh, ...howZh] : [...en.flatMap((w) => [w, 'sore ' + w, 'tight ' + w, 'massage ' + w, w + ' pain', w + ' stretch']), ...condEn, ...howEn])];
   for (const q of qs) {
     res[`${lang} ${q}`] = await p.evaluate(async (q) => {
       const box = document.querySelector('#q'); box.value = q; box.dispatchEvent(new Event('input', { bubbles: true }));

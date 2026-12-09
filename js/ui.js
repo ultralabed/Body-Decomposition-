@@ -503,7 +503,7 @@ const ZONE_ALIASES = {
   calf: ['小腿', '腿', '小腿肚', '小腿後面', 'calves', 'calf'],
   shin: ['小腿前側', '腿', '脛前', 'shin', 'shins'],
   quads: ['大腿', '腿', '大腿前面', '股四頭', '股四頭肌', 'quads', 'quad', 'quadriceps', 'thigh', 'thighs'],
-  hams: ['大腿', '腿', '腿後', '大腿後面', '腿後肌', '膕旁肌', '大腿後肌', 'hamstrings', 'hamstring', 'hams', 'thigh', 'thighs'],
+  hams: ['大腿', '腿', '腿後', '腿後側', '大腿後面', '腿後肌', '膕旁肌', '大腿後肌', 'hamstrings', 'hamstring', 'hams', 'thigh', 'thighs'],
   adductors: ['大腿', '腿', '鼠蹊', '內收肌', 'adductors', 'adductor', 'groin', 'thigh', 'thighs'],
   glutes: ['屁股', '臀', '臀肌', 'glutes', 'glute', 'butt', 'buttock', 'bum'],
   'outer-hip': ['髖', '髖部', '大腿外側', '髂脛束', 'hip', 'hips', 'outer thigh', 'it band', 'itb', 'tfl'],
@@ -548,6 +548,8 @@ const PICK_ALIASES = {
 // purpose: pain is a reason to look at the structure, not to reach for the gun.
 const MASSAGE_WORD = /按摩槍|筋膜槍|按摩|massage gun|massager|massaging|massage|percussion|theragun/g;
 const SORE_WORD = /酸痛|痠痛|[很好超]?[酸痠]+|[很好超]?緊(?:繃|緊的?)?|僵硬|\b(sore|soreness|tight|tightness|stiff|stiffness|achy|aching|aches?|knots?)\b/g; // not "pain": a pain is for a doctor first ("knee pain" finds no massage row)
+// 「伸展」, 「拉筋」, "stretch": a stretch is asked for (see stretchRows in setupSearch)
+const STRETCH_WORD = /伸展|拉筋|拉一拉|\bstretch(es|ing)?\b/;
 const PAIN_WORD = /痛|\b(pain|painful|hurts?|hurting|injur(y|ed|ies))\b/;
 const ASK_FILLER = new Set(['my', 'the', 'a', 'an', 'for', 'how', 'to', 'after', 'in', 'of', 'on', 'is', 'are', 'with', 'use', 'using', 'gun', 'i', 'have', 'got', 'feel', 'feels', 'very', 'really', 'so', 'muscle', 'muscles', 'and']);
 // 「跑完步」「爬山後」「打完球」, "after running": the activity without the "after".
@@ -857,7 +859,7 @@ function setupSearch() {
     // Nothing for the words as typed: try them the way people shorten them in
     // their head ("biceps muscle" → biceps, "squats" → squat, 「膝蓋痛」 → 膝蓋).
     // A body part or a sport also lists its massage zones, after everything else.
-    const loose = (w) => {
+    const loose0 = (w) => {
       let got = find(w), used = w;
       const named = got.length > 0;
       if (!got.length) for (const v of looserWords(w)) { got = find(v); if (got.length) { used = v; break; } }
@@ -881,6 +883,33 @@ function setupSearch() {
       }
       if (!zones.length && noAfter(w) && noAfter(w) !== w) zones = massageRows(noAfter(w), null); // 「跑完步」, "after running"
       return [...got, ...zones.sort((x, y) => x[0] - y[0])];
+    };
+    // A stretch asked for by place, muscle or activity (「伸展梨狀肌」, 「脖子伸展」, 「大腿後側拉筋」,
+    // 「跑步伸展」, "stretch my calves", "chest stretch"): the stretch named after it, then the
+    // stretches of the massage zones there, first; the other rows after them.
+    const stretchRows = (w) => {
+      if (!STRETCH_WORD.test(w)) return [];
+      const rest = w.replace(new RegExp(STRETCH_WORD.source, 'g'), ' ').replace(/(要|該)?(怎麼|如何|怎樣)做?|教學|示範|正確|姿勢|做法|方法|動作|的/g, ' ')
+        .split(/\s+/).filter((x) => x && !FILLER.has(x)).join(' ');
+      if (!rest) return [];
+      const en = /[\x00-\x7f]/.test(rest), ids = [];
+      // the whole phrase in its name, not only every word somewhere ("chest stretch" is not "chin to chest")
+      for (const [sc, e] of find(en ? rest + ' stretch' : rest + '伸展')) { const m = /data-st="([^"]+)"/.exec(e.row || ''); if (m && sc < 5.5) ids.push(m[1]); }
+      // a zone row gives its own stretches; a sore place or an activity (「跑步伸展」, "desk stretch") those of its zones
+      for (const [, e] of massageRows(rest, null)) {
+        const m = /data-mz="([^"]+)"/.exec(e.row || ''), pick = /data-mpick="([^"]+)"/.exec(e.row || '');
+        const zs = m ? [m[1]] : pick ? (MASSAGE_PICKS.flatMap((g) => g.items).find((x) => x.id === pick[1])?.zones || []) : [];
+        for (const id of zs) ids.push(...(MASSAGE_ZONES.find((x) => x.id === id)?.st || []));
+      }
+      return [...new Set(ids)].filter((id) => STRETCHES.some((x) => x.id === id)).map((id, i) => [i * 0.01, { row: recentRow('st:' + id), en: '' }]);
+    };
+    const loose = (w) => {
+      const base = loose0(w);
+      // 「腿伸展怎麼做」, 「背伸展」: 伸展 is also "extension", and an exercise found first stays first
+      const st = base.length && /data-ex=/.test(base[0][1].row || '') ? [] : stretchRows(w);
+      if (!st.length) return base;
+      const have = new Set(st.map(([, e]) => e.row));
+      return [...st, ...base.filter(([, e]) => !have.has(e.row || ''))];
     };
     const rowOf = (e) => e.row || (e.lm ? lmRow(e) : e.mg ? mgRow(e) : e.rg ? rgRow(e) : resRow(e));
     const ask = massageAsk(q0);
