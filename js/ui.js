@@ -719,6 +719,21 @@ const mgRow = (e) => `<button class="res" data-mg="${e.c}:${e.i}"><i class="dot 
 const rgRow = (e) => `<button class="res" data-rg="${e.r.id}"><i class="dot dot-group dot-region"></i><span><b>${esc(L(e.r.name))}</b><small>${esc(e.r.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('部位@row')}</span></button>`;
 const moRow = (e) => `<button class="res" data-mo="${e.c}:${e.i}"><i class="dot" style="background:var(--accent)"></i><span><b>${esc(L(e.m.name))}</b><small>${esc(e.m.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('關節動作@row')}</span></button>`;
 // A common condition: a row lights up the structures usually involved.
+// 「手麻」, "pins and needles", "numb fingers": numbness usually means a nerve. One line that says so and
+// to see a doctor first, then the common conditions in the app where numbness is a usual complaint for
+// that place (hand or leg; both when no place is said) — never one guess.
+const NUMB_WORD = /麻|刺刺|\bnumb(ness)?\b|tingl(e|es|ing)|pins and needles/;
+const NUMB_PLACES = [
+  [/手|指|掌|腕|臂|肘|\b(hands?|fingers?|thumbs?|palms?|wrists?|forearms?|arms?|elbows?)\b/, ['carpal-tunnel', 'cubital-tunnel', 'thoracic-outlet']],
+  [/腳|腿|足|臀|屁股|\b(legs?|feet|foot|toes?|thighs?|calf|calves|buttocks?|butt)\b/, ['sciatica', 'piriformis', 'disc']],
+];
+function numbRows(q) {
+  if (!NUMB_WORD.test(q)) return [];
+  const hit = NUMB_PLACES.filter(([re]) => re.test(q));
+  const ids = (hit.length ? hit : NUMB_PLACES).flatMap(([, list]) => list);
+  return [[-1, { row: `<div class="res-note" role="note">${esc(t('麻常和神經被壓到有關。一直麻、越來越麻或沒力，請先給醫師看。下面是 app 裡常見會麻的問題，只說位置，不是診斷。'))}</div>`, en: '' }],
+    ...ids.map((id) => CONDITIONS.find((c) => c.id === id)).filter(Boolean).map((c) => [-0.9, { row: condRow(c), en: '' }])];
+}
 const condRow = (c) => `<button class="res" data-cond="${c.id}"><i class="dot dot-group" style="box-shadow:inset 0 0 0 3px #ff9f0a"></i><span><b>${esc(L(c.name))}</b><small>${esc(c.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('常見問題')}</span></button>`;
 // A massage zone, and a line of the "where is it sore / what have you just done" list.
 const zoneRow = (z) => `<button class="res" data-mz="${z.id}"><i class="dot" style="background:#bf5af2"></i><span><b>${esc(L(z.name))}</b><small>${esc(z.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('按摩槍')}</span></button>`;
@@ -941,6 +956,8 @@ function setupSearch() {
         .filter(([, e]) => { const h = rowOf(e); if (seen.has(h)) return false; seen.add(h); return true; });
       if (!scored.length) scored = [[0, { row: panelRow({ tab: 'massage', view: ask.sore ? 'sore' : 'zones' }), en: '' }]];
     } else scored = loose(q0);
+    const numb = numbRows(q0);
+    if (numb.length) { const have = new Set(numb.map(([, e]) => e.row)); scored = [...numb, ...scored.filter(([, e]) => !have.has(rowOf(e)))]; }
     const q = q0;
     results.hidden = false;
     const absent = scored.length ? null : NOT_IN_MODEL.find(([re]) => re.test(q));

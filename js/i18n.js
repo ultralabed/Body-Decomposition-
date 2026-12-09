@@ -373,6 +373,7 @@ const EN = {
   '接著伸展：這一天的 {n} 個伸展': 'Stretch afterwards: the {n} stretches for this day',
   '請加上哪裡抽筋，例如「小腿抽筋」。': 'Say where the cramp is, for example "calf cramp".',
   '請說是哪裡痛，例如「跑步膝蓋痛」。': 'Say where it hurts, for example "knee pain when running".',
+  '麻常和神經被壓到有關。一直麻、越來越麻或沒力，請先給醫師看。下面是 app 裡常見會麻的問題，只說位置，不是診斷。': 'Numbness usually means a nerve is being pressed. If it lasts, gets worse or comes with weakness, see a doctor first. Below are common conditions in the app where numbness is usual: they show where, not a diagnosis.',
   '四種新的常見問題': 'Four new common conditions',
   '退化性膝關節炎、腿後肌拉傷、閃到腰、小腿抽筋：點一下看第一個': 'Knee osteoarthritis, hamstring strain, low back strain, calf cramp: tap to see the first',
   '搜尋看得懂平常的說法': 'Search knows everyday words',
