@@ -1718,6 +1718,29 @@ try {
   check('every text is there in both languages', pairs > 4000 && !probs.length, `${pairs} pairs${probs.length ? ' | ' + probs.slice(0, 5).join(' | ') : ', all in both languages'}`);
 }
 
+// The nickname tables of the search (js/ui.js) point at things that exist: a typo in a
+// key would make its words quietly find nothing. And every "What's new" row has a handler.
+{
+  const src = fs.readFileSync(path.join(root, 'js', 'ui.js'), 'utf8');
+  const obj = (name) => { const a = src.indexOf(`const ${name} = {`); return Function('return ' + src.slice(a + `const ${name} = `.length, src.indexOf('\n};', a) + 2))(); };
+  const cat = await import(path.join(root, 'js', 'catalog.js'));
+  const info = JSON.parse(fs.readFileSync(path.join(root, 'data', 'anatomy.json'), 'utf8')).info;
+  const tables = [
+    ['ZONE_ALIASES', cat.MASSAGE_ZONES.map((z) => z.id)],
+    ['PICK_ALIASES', cat.MASSAGE_PICKS.flatMap((g) => g.items.map((x) => x.id))],
+    ['REGION_ALIASES', Array.isArray(cat.REGIONS) ? cat.REGIONS.map((r) => r.id) : Object.keys(cat.REGIONS)],
+    ['GROUP_ALIASES', cat.MUSCLE_GROUPS.flatMap((c) => c.items.map((g) => g.name[1]))],
+    ['EXERCISE_ALIASES', cat.EXERCISES.map((e) => e.name[1])],
+    ['SEARCH_ALIASES', Object.keys(info)],
+  ];
+  let keys = 0; const unknown = [];
+  for (const [name, valid] of tables) { const ok = new Set(valid); for (const k of Object.keys(obj(name))) { keys++; if (!ok.has(k)) unknown.push(`${name}: ${k}`); } }
+  const ns = src.indexOf('const NEW_THINGS'), rows = [...src.slice(ns, src.indexOf('];', ns)).matchAll(/\['([\w-]+)',/g)].map((m) => m[1]);
+  const go = src.slice(src.indexOf("'new-go'"), src.indexOf("'new-go'") + 9000), noHandler = rows.filter((id) => !go.includes(`'${id}'`));
+  check('the search nicknames and the What\'s new rows point at things that exist', keys > 100 && !unknown.length && rows.length > 10 && !noHandler.length,
+    `${keys} nicknames in ${tables.length} tables${unknown.length ? ', unknown: ' + unknown.slice(0, 5).join(', ') : ', all known'} | ${rows.length} What's new rows${noHandler.length ? ', no handler: ' + noHandler.join(', ') : ', all handled'}`);
+}
+
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} checks passed`);
 process.exit(failed ? 1 : 0);
