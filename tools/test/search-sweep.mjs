@@ -2,8 +2,8 @@
 // (ZONE_ALIASES, PICK_ALIASES in js/ui.js) alone and with a sore, tight, pain or
 // massage word, and every name of the common conditions (CONDITIONS in
 // js/catalog.js) alone and inside a short sentence (「…怎麼辦」, "what helps …"),
-// and every exercise and stretch name as a how-to question (「…怎麼做」, "how to do …")
-// — about 2,100 searches in Chinese and English — and writes the
+// and every exercise and stretch name as a how-to and a which-muscles question (「…怎麼做」, 「…練哪裡」, "how to do …")
+// — about 2,300 searches in Chinese and English — and writes the
 // first five result rows of each to a JSON file. Run it before and after a change
 // to the search and compare: every difference is printed, so a change that helps
 // one phrase and hurts another is seen before it is committed.
@@ -45,8 +45,8 @@ const condZh = condNames.filter((w) => /[^\x00-\x7f]/.test(w)).flatMap((w) => [w
 const condEn = condNames.filter((w) => !/[^\x00-\x7f]/.test(w)).flatMap((w) => [w, 'what helps ' + w]);
 const { EXERCISES, STRETCHES } = await import(pathToFileURL(path.join(root, 'js', 'catalog.js')).href);
 const moveNames = (i, cut) => [...new Set([...EXERCISES, ...STRETCHES].flatMap((x) => x.name[i].split(cut)).map((n) => n.replace(/\s*[（(].*[）)]$/, '').trim().toLowerCase()).filter(Boolean))];
-const howZh = moveNames(0, '／').flatMap((w) => [w + '怎麼做', w + '教學']);
-const howEn = moveNames(1, ' / ').flatMap((w) => ['how to do ' + w, w + ' form']);
+const howZh = moveNames(0, '／').flatMap((w) => [w + '怎麼做', w + '教學', w + '練哪裡']);
+const howEn = moveNames(1, ' / ').flatMap((w) => ['how to do ' + w, w + ' form', `what muscles does ${w} work`]);
 
 const browser = await chromium.launch();
 const res = {}, errs = [];
