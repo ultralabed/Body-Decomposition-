@@ -286,7 +286,11 @@ try {
   await p.click('[data-act="new-toggle"]'); await p.waitForTimeout(200);
   const newRows = await p.evaluate(() => document.querySelectorAll('[data-act="new-go"]').length);
   const newFirst = await p.evaluate(() => document.querySelector('[data-act="new-go"]')?.dataset.id || '');
-  // the first row puts an everyday phrase in the search box and shows what it finds
+  // the first row opens the newest common condition in the conditions list
+  await p.click('[data-act="new-go"][data-id="cond4"]'); await p.waitForTimeout(600);
+  const newCond = await p.evaluate(() => ({ tab: document.querySelector('#tabs [aria-pressed="true"]')?.dataset.tab || '', view: document.querySelector('#sheet-body [data-act="gview"][aria-pressed="true"]')?.dataset.v || '', lit: window.__bd.selectedParts().some((x) => x.key === 'medial meniscus') }));
+  await p.click('[data-tab="tools"]'); await p.waitForTimeout(300);
+  // the next row puts an everyday phrase in the search box and shows what it finds
   await p.click('[data-act="new-go"][data-id="sorewords"]'); await p.waitForTimeout(500);
   const newWords = await p.evaluate(() => ({ q: document.querySelector('#q').value, focus: document.activeElement?.id || '', row: document.querySelector('#results .res')?.dataset.mpick || '' }));
   await p.fill('#q', ''); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
@@ -303,7 +307,7 @@ try {
   if (await p.evaluate(() => !document.querySelector('[data-act="new-go"][data-id="palp"]'))) { await p.click('[data-act="new-toggle"]'); await p.waitForTimeout(200); }
   await p.click('[data-act="new-go"][data-id="palp"]'); await p.waitForTimeout(500);
   const newKind = await p.evaluate(() => document.querySelector('[data-k="kind"][aria-pressed="true"]')?.textContent || '');
-  check("Tools: What's new opens a feature", newShort === 2 && newRows >= 5 && /Feel and guess/.test(newKind) && newFirst === 'sorewords' && newWords.q === 'tight neck' && newWords.focus === 'q' && newWords.row === 'neck' && newVoice.act === 'mvoice' && newVoice.view === 'plan' && newPlan.tab === 'true' && newPlan.view === 'plan' && newPlan.run, `${newRows} rows, the first "${newFirst}" (search box "${newWords.q}", focus on ${newWords.focus}, first row ${newWords.row}) (focus on ${newVoice.act} in the ${newVoice.view} view), then the timer row" opens the massage tab: ${newPlan.tab}, view ${newPlan.view}, day buttons: ${newPlan.run}; quiz kind now "${newKind}"`);
+  check("Tools: What's new opens a feature", newShort === 2 && newRows >= 5 && /Feel and guess/.test(newKind) && newFirst === 'cond4' && newCond.tab === 'groups' && newCond.view === 'cond' && newCond.lit && newWords.q === 'tight neck' && newWords.focus === 'q' && newWords.row === 'neck' && newVoice.act === 'mvoice' && newVoice.view === 'plan' && newPlan.tab === 'true' && newPlan.view === 'plan' && newPlan.run, `${newRows} rows, the first "${newFirst}" (opens ${newCond.tab}/${newCond.view}, meniscus lit ${newCond.lit}) (search box "${newWords.q}", focus on ${newWords.focus}, first row ${newWords.row}) (focus on ${newVoice.act} in the ${newVoice.view} view), then the timer row" opens the massage tab: ${newPlan.tab}, view ${newPlan.view}, day buttons: ${newPlan.run}; quiz kind now "${newKind}"`);
   // quiz: feel and guess (masked how-to-feel sentence, pick the muscle)
   if (await p.isVisible('#mode-exit')) { await p.click('#mode-exit'); await p.waitForTimeout(200); }
   if ((await p.getAttribute('[data-tab="quiz"]', 'aria-pressed')) !== 'true') { await p.click('[data-tab="quiz"]'); await p.waitForTimeout(200); }

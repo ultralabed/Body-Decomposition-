@@ -2536,6 +2536,7 @@ langBtn.addEventListener('click', () => changeLang(getLang() === 'en' ? 'zh' : '
 
 // "What's new" in Tools: each row takes you to the feature.
 const NEW_THINGS = [
+  ['cond4', '四種新的常見問題', '退化性膝關節炎、腿後肌拉傷、閃到腰、小腿抽筋：點一下看第一個'],
   ['sorewords', '搜尋看得懂平常的說法', '「脖子緊」「腰好痛」，整句話也行：「打電腦肩膀酸」'],
   ['mvoice', '按摩槍語音提示', '計時的時候用手機的聲音說「開始」「換另一邊」「下一區」，不用看螢幕'],
   ['massrun', '按摩槍自動計時', '一區接一區自動倒數，可以暫停、跳過；清單能傳給幫你按的人'],
@@ -2569,6 +2570,8 @@ const actions = {
       sheetBody.querySelector('[data-act="mvoice"]')?.focus({ preventScroll: true });
     } else if (id === 'cond') {
       groupView = 'cond'; openTab('groups');
+    } else if (id === 'cond4') {
+      groupView = 'cond'; openTab('groups'); showCondition('knee-oa', true);
     } else if (id === 'rootcard') {
       groupView = 'root'; openTab('groups');
     } else if (id === 'palp' || id === 'attach' || id === 'root') {
