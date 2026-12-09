@@ -1715,6 +1715,15 @@ try {
     if (!String(v).trim()) probs.push(`i18n "${k.slice(0, 20)}": empty`);
     else if (cjk.test(own)) probs.push(`i18n "${k.slice(0, 20)}": Chinese in the English`);
   }
+  // every Chinese text the code shows has an English one, and no English one is left over
+  const code = fs.readdirSync(path.join(root, 'js')).filter((f) => f.endsWith('.js') && f !== 'i18n.js').map((f) => fs.readFileSync(path.join(root, 'js', f), 'utf8')).join('\n');
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const shown = new Set([...code.matchAll(/\bt\(\s*'((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\'/g, "'")).filter((k) => cjk.test(k) && k !== '中文'));
+  for (const m of html.matchAll(/data-t="([^"]+)"/g)) shown.add(m[1]);
+  for (const m of html.matchAll(/data-t-attr="([^"]+)"/g)) for (const part of m[1].split('|')) shown.add(part.split('=').slice(1).join('='));
+  for (const k of shown) if (!(k in EN) && !(k.replace(/@\w+$/, '') in EN)) probs.push(`no English for "${k.slice(0, 24)}"`);
+  const everywhere = code + html + src.slice(0, at);
+  for (const k of Object.keys(EN)) if (!everywhere.includes(k) && !everywhere.includes(k.replace(/@\w+$/, ''))) probs.push(`English left over for "${k.slice(0, 24)}"`);
   check('every text is there in both languages', pairs > 4000 && !probs.length, `${pairs} pairs${probs.length ? ' | ' + probs.slice(0, 5).join(' | ') : ', all in both languages'}`);
 }
 

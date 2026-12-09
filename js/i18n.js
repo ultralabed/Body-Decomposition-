@@ -168,7 +168,6 @@ const EN = {
   '神經根節是照說明文字裡寫的節數整理的，各教科書略有出入。': 'Root levels follow the levels given in the descriptions; textbooks differ slightly.',
   '對手肌肉：做相反的動作，這時會被拉長（紫色）': 'Antagonists: they do the opposite movement and are lengthened here (violet)',
   '同一條神經管的肌肉（點一下全部亮起來）': 'Muscles with the same nerve supply (tap to light them all up)',
-  '它負責的動作（點一下看示範）': 'Movements it produces (tap to watch)',
   '一起出力的夥伴（協同肌）': 'Muscles that help it (synergists)',
   '做相反動作的對手（拮抗肌）': 'Muscles that oppose it (antagonists)',
   '答錯過的題目還不到 4 個，先去考別的範圍吧': 'Fewer than 4 missed structures so far. Try another range first.',
@@ -230,7 +229,6 @@ const EN = {
   '重點': 'Key points',
   '裡面包含的關節動作（點一下看示範）': 'Joint movements inside this exercise (tap to watch)',
   '哪些肌肉出力是依一般肌動學和重量訓練教科書整理的，實際比例會隨姿勢、重量和個人差異改變。': 'Muscle roles follow standard kinesiology and strength-training texts; the real share of work changes with technique, load and the individual.',
-  '會用到它的訓練動作': 'Exercises that use it',
   // "movements & training" view of a muscle
   '動作訓練': 'Train', '動作與訓練': 'Movements & training',
   '它參與哪些動作（點一下看示範）': 'Movements it takes part in (tap to watch)',
