@@ -550,6 +550,10 @@ const ZONE_ALIASES = {
   'forearm-ext': ['前臂', '手', '小手臂', 'forearm', 'forearms'],
   palm: ['手', '手心', 'hand', 'hands'],
 };
+// Posture words find the long day at a desk: its zones are the ones a slumped posture tightens.
+// With a pain word they are read as the body part in them (「圓肩痛」 is the shoulder; see bodyWord).
+const POSTURE_WORDS = ['駝背', '圓肩', '圓肩駝背', '烏龜頸', '頭前傾', '姿勢不良', 'slouching', 'slouch', 'hunched', 'hunched back', 'hunchback',
+  'rounded shoulders', 'rounded shoulder', 'forward head', 'forward head posture', 'text neck', 'bad posture', 'poor posture', 'posture'];
 const PICK_ALIASES = {
   neck: ['脖子', '頸', '頸部', 'neck'],
   shoulder: ['肩', 'shoulders'],
@@ -571,7 +575,7 @@ const PICK_ALIASES = {
   swim: ['游泳', 'swimming', 'swim'],
   'gym-upper': ['重訓', '健身', '健身房', '上半身', 'weights', 'weight training', 'gym', 'lifting', 'upper body'],
   'gym-lower': ['重訓', '健身', '健身房', '下半身', '練腿', 'weights', 'weight training', 'gym', 'lifting', 'lower body', 'leg day'],
-  desk: ['久坐', '坐太久', '電腦', '辦公室', '上班', 'desk', 'sitting', 'computer', 'office', 'desk job'],
+  desk: ['久坐', '坐太久', '電腦', '辦公室', '上班', 'desk', 'sitting', 'computer', 'office', 'desk job', ...POSTURE_WORDS],
 };
 // Does the search ask about massage (「按摩」, "massage") or soreness (「酸」,
 // "sore", "tight")? Gives the other words, or null. "Pain" is left out on
@@ -665,7 +669,7 @@ const PANEL_WORDS = [
 const FILLER = new Set(['the', 'my', 'a', 'an', 'of', 'in', 'for', 'and', 'muscle', 'muscles', 'bone', 'bones', 'pain', 'painful', 'ache', 'injury', 'injuries', 'tear', 'torn', 'tight', 'sore', 'strain', 'sprain', 'cramp', 'cramps', 'cramping', 'hurt', 'hurts', 'hurting', 'is', 'are', 'am', 'feels',
   'exercise', 'exercises', 'workout', 'workouts', 'training', 'anatomy', 'area', 'region',
   // a how-to question: "how to do a squat", "squat form", "plank tutorial"
-  'how', 'to', 'do', 'does', 'i', 'form', 'technique', 'tutorial', 'proper', 'properly', 'correct', 'correctly', 'guide', 'demo', 'perform',
+  'how', 'to', 'do', 'does', 'i', 'fix', 'improve', 'form', 'technique', 'tutorial', 'proper', 'properly', 'correct', 'correctly', 'guide', 'demo', 'perform',
   // which muscles: "what muscles does squat work", "muscles used in push up", "muscle that bends the elbow"
   'what', 'which', 'that', 'work', 'works', 'worked', 'working', 'use', 'used', 'uses', 'help', 'helps']);
 // Everyday Chinese for a joint movement (「彎手肘的肌肉」 → 肘屈曲), tried before the body part.
@@ -686,7 +690,7 @@ function looserWords(q) {
   const noFill = words.filter((w) => !FILLER.has(w)).join(' ');
   const zh = q.replace(/的/g, '').replace(/(肌肉|疼痛|酸痛|痠痛|痛|訓練|運動|拉傷|扭傷|受傷|緊繃|很緊|抽筋)$/, '').replace(/([^股脛腓肱橈尺髖髕跟距骰舟鎖])骨$/, '$1');
   // 「深蹲怎麼做」「硬舉的正確姿勢」「棒式教學」「深蹲練哪裡」「硬舉用到哪些肌肉」: without the how-to words
-  const zhHow = q.replace(/(要|該)?(怎麼|如何|怎樣)(做|練|伸展|拉筋|拉)?|教學|示範|正確|姿勢|做法|方法|要領|動作$|[練用]到?(哪裡|哪些|什麼)(肌肉|肌群)?/g, '').replace(/的/g, '');
+  const zhHow = q.replace(/(要|該)?(怎麼|如何|怎樣)(做|練|伸展|拉筋|拉|辦|改善|矯正)?|改善|矯正|教學|示範|正確|姿勢(?!不良)|做法|方法|要領|動作$|[練用]到?(哪裡|哪些|什麼)(肌肉|肌群)?/g, '').replace(/的/g, '');
   // "elbow flexors", "knee extensors", "muscle that bends the elbow": the joint movement
   const doers = noFill.replace(/\b(flex|extens|abduct|adduct|rotat|pronat|supinat)ors?\b/g, '$1ion').replace(/\bbends? (\w+)/, '$1 flexion').replace(/\bstraightens? (\w+)/, '$1 extension');
   const zhMove = (ZH_MOVES.find(([re]) => re.test(q)) || [])[1];
@@ -718,11 +722,13 @@ function bodyWord(q) {
     const sport = new Set(MASSAGE_PICKS.find((g) => g.id === 'after').items.map((x) => x.id));
     const sportWords = new Set(Object.entries(PICK_ALIASES).filter(([id]) => sport.has(id)).flatMap(([, l]) => l));
     const all = [...new Set([...Object.values(REGION_ALIASES), ...Object.values(ZONE_ALIASES), ...Object.entries(PICK_ALIASES).filter(([id]) => !sport.has(id)).map(([, l]) => l)].flat())].filter((a) => !sportWords.has(a));
-    bodyLists = { all, sports: [...sportWords].filter((x) => x.length > 1).sort((x, y) => y.length - x.length), zh: all.filter((a) => !/[\x00-\x7f]/.test(a)).sort((a, b) => b.length - a.length) };
+    const sports = [...sportWords].filter((x) => x.length > 1).sort((x, y) => y.length - x.length);
+    bodyLists = { all, sports, painSports: sports.filter((x) => !POSTURE_WORDS.includes(x)), zh: all.filter((a) => !/[\x00-\x7f]/.test(a)).sort((a, b) => b.length - a.length) };
   }
-  const { all, sports, zh } = bodyLists;
-  // the activity's own words out first: 「練腿」 and "leg day" are not the leg, "when sitting" stays context
-  for (const a of sports) q = q.split(a).join(' ');
+  const { all, sports, painSports, zh } = bodyLists;
+  // the activity's own words out first: 「練腿」 and "leg day" are not the leg, "when sitting" stays context;
+  // a posture word too, unless something hurts (「圓肩」 is the desk row, 「圓肩痛」 the shoulder)
+  for (const a of PAIN_WORD.test(q) ? painSports : sports) q = q.split(a).join(' ');
   q = q.replace(/\s+/g, ' ').trim();
   if (/[\x00-\x7f]/.test(q)) {
     const ws = q.split(/\s+/);
@@ -977,7 +983,7 @@ function setupSearch() {
     const stretchRows = (w) => {
       // no stretch advice put first for a pain (「腰痛伸展」, "back pain stretch"), as for massage and exercises
       if (!STRETCH_WORD.test(w) || PAIN_WORD.test(w)) return [];
-      const rest = w.replace(new RegExp(STRETCH_WORD.source, 'g'), ' ').replace(/(要|該)?(怎麼|如何|怎樣)做?|教學|示範|正確|姿勢|做法|方法|動作|的/g, ' ')
+      const rest = w.replace(new RegExp(STRETCH_WORD.source, 'g'), ' ').replace(/(要|該)?(怎麼|如何|怎樣)做?|教學|示範|正確|姿勢(?!不良)|做法|方法|動作|的/g, ' ')
         .split(/\s+/).filter((x) => x && !FILLER.has(x)).join(' ');
       if (!rest) return [];
       const en = /[\x00-\x7f]/.test(rest), ids = [];
