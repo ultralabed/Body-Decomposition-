@@ -879,7 +879,7 @@ try {
   {
     // An activity (running…) also has a short run for just before it: 30 seconds a side
     // instead of the zone's own time, and at the end the warm-up, not the stretches.
-    // A sore place has no such button.
+    // A sore place has no such button, nor has a day at a desk (no exercise to warm up for).
     await p.evaluate(() => { const b = document.querySelector('[data-tab="massage"]'); if (b.getAttribute('aria-pressed') !== 'true') b.click(); }); await p.waitForTimeout(300);
     const tapB = async (sel, ms = 300) => { await p.evaluate((q) => document.querySelector('#sheet-body ' + q).click(), sel); await p.waitForTimeout(ms); };
     const bNow = () => p.evaluate(() => { const b = document.querySelector('#sheet-body'); return {
@@ -897,6 +897,7 @@ try {
       return { view: b.querySelector('[data-act="mzview"][aria-pressed="true"]')?.dataset.v || '', focus: a?.dataset?.id || '', head: h ? Math.round(hr.top - r.top) : null, seen: !!h && hr.top >= r.top - 2 && ar.bottom <= r.bottom + 1, top: Math.round(b.scrollTop) }; });
     await tapB('[data-act="mzview"][data-v="sore"]');
     await tapB('[data-act="mpick"][data-id="neck"]', 600); const bf0 = await bNow();
+    await tapB('[data-act="mpick"][data-id="desk"]', 600); const bfDesk = await bNow();
     await tapB('[data-act="mpick"][data-id="run"]', 600); const bf1 = await bNow();
     await p.evaluate(() => { window.__bdTickMs = 100; });
     await tapB('[data-act="mpick-run"][data-before]', 0);
@@ -910,10 +911,10 @@ try {
     const left = +((bf2.text.match(/^Side 1: (\d+) s left/) || [])[1] || 0);
     check('massage gun: an activity has a short run for before exercise',
       bfHow === '▶ Time it: choose an activity (30 seconds a side before exercise)' && bfGo.view === 'sore' && bfGo.focus === 'run' && bfGo.seen
-      && bf0.before === '' && bf1.before === '▶ Before exercise: 30 seconds a side, about 8 min' && bf1.main === '▶ Time these 7 zones one after another'
+      && bf0.before === '' && bfDesk.before === '' && /^▶ Time these \d+ zones/.test(bfDesk.main) && bf1.before === '▶ Before exercise: 30 seconds a side, about 8 min' && bf1.main === '▶ Time these 7 zones one after another'
       && bf2side && bf2.open === 'calf' && left > 0 && left <= 30 && /\(before exercise, zone 1 of 7\)$/.test(bf2.text) && bf2.before === ''
       && bf3.open === '' && bf3.hints === '✓ All 7 zones done. Now your dynamic warm-up.' && bf3.list === 0 && !bfMissing.length,
-      `Basics: "${bfHow}" → view ${bfGo.view}, the activities' heading ${bfGo.head} px from the panel's top (scrolled ${bfGo.top} px, heading and first item in sight: ${bfGo.seen}), focus on ${bfGo.focus} | neck (a sore place): "${bf0.before}" | running (an activity): "${bf1.before}" beside "${bf1.main}" | started: zone ${bf2.open}, "${bf2.text}" (the calf's own time is 90 s) | skipped to the end: "${bf3.hints}", stretches listed: ${bf3.list}${bfMissing.length ? ' | untranslated: ' + bfMissing.join(', ') : ''}`);
+      `Basics: "${bfHow}" → view ${bfGo.view}, the activities' heading ${bfGo.head} px from the panel's top (scrolled ${bfGo.top} px, heading and first item in sight: ${bfGo.seen}), focus on ${bfGo.focus} | neck (a sore place): "${bf0.before}" | desk: "${bfDesk.before}" beside "${bfDesk.main}" | running (an activity): "${bf1.before}" beside "${bf1.main}" | started: zone ${bf2.open}, "${bf2.text}" (the calf's own time is 90 s) | skipped to the end: "${bf3.hints}", stretches listed: ${bf3.list}${bfMissing.length ? ' | untranslated: ' + bfMissing.join(', ') : ''}`);
   }
   {
     // A sore place's zones go on the home sheet with one press (on your own, without the

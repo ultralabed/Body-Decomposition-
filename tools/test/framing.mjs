@@ -29,7 +29,7 @@ const DEVICES = arg('size', null) ? [arg('size')] : arg('device', null) ? [arg('
 const SHOTS = arg('shots', null);
 const LIMIT = 10;
 const SEARCHES = ['biceps brachii', 'gluteus maximus', 'trapezius', 'femur', 'quadriceps', 'rotator cuff', 'c5', 'median nerve',
-  'tennis elbow', 'frozen shoulder', 'plantar fasciitis', 'sciatica', 'massage calf', 'sore neck', 'swimming', 'piriformis stretch', 'asis'];
+  'tennis elbow', 'frozen shoulder', 'plantar fasciitis', 'sciatica', 'massage calf', 'sore neck', 'swimming', 'rounded shoulders', 'piriformis stretch', 'asis'];
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain' };

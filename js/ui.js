@@ -803,7 +803,7 @@ function numbRows(q) {
 const condRow = (c) => `<button class="res" data-cond="${c.id}"><i class="dot dot-group" style="box-shadow:inset 0 0 0 3px #ff9f0a"></i><span><b>${esc(L(c.name))}</b><small>${esc(c.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('常見問題')}</span></button>`;
 // A massage zone, and a line of the "where is it sore / what have you just done" list.
 const zoneRow = (z) => `<button class="res" data-mz="${z.id}"><i class="dot" style="background:#bf5af2"></i><span><b>${esc(L(z.name))}</b><small>${esc(z.name[getLang() === 'en' ? 0 : 1])}</small></span><span class="tag">${t('按摩槍')}</span></button>`;
-const pickRow = (x, sport) => `<button class="res" data-mpick="${x.id}"><i class="dot dot-group" style="box-shadow:inset 0 0 0 3px #bf5af2"></i><span><b>${esc(L(x.name))}</b><small>${t(sport ? '運動後建議按的部位' : '這裡酸時建議按的部位')}</small></span><span class="tag">${t('按摩槍')}</span></button>`;
+const pickRow = (x, sport) => `<button class="res" data-mpick="${x.id}"><i class="dot dot-group" style="box-shadow:inset 0 0 0 3px #bf5af2"></i><span><b>${esc(L(x.name))}</b><small>${t(sport ? (x.id === 'desk' ? '坐久了建議按的部位' : '運動後建議按的部位') : '這裡酸時建議按的部位')}</small></span><span class="tag">${t('按摩槍')}</span></button>`;
 // Rows from the massage tables. With a massage or soreness word (`ask`) they go
 // first; without one, a body part or a sport lists them after everything else.
 function massageRows(q, ask) {
@@ -2546,7 +2546,8 @@ function massageHtml() {
     // While it runs, the count is the run's own: switching "who" midway does not change the zones being timed.
     const running = !!p && dayRun?.pick === p.id && !!zoneTimer, run = running ? dayRun.zones : p ? runZones(p) : [];
     // An activity is also what you would treat just before it: about 30 seconds a side (the basics), then the warm-up.
-    const activity = !!p && MASSAGE_PICKS.find((g) => g.id === 'after')?.items.some((x) => x.id === p.id);
+    // Not a day at a desk: that is no exercise to warm up for.
+    const activity = !!p && p.id !== 'desk' && MASSAGE_PICKS.find((g) => g.id === 'after')?.items.some((x) => x.id === p.id);
     const runBtn = run.length < 2 ? '' : `<button class="btn wide${running ? '' : ' primary'}" style="margin-bottom:8px" data-act="mpick-run" aria-pressed="${running}">${running ? t('停止這 {n} 區的計時', { n: run.length }) : t('▶ 這 {n} 區一區接一區自動計時', { n: run.length })}</button>` +
       (activity && !running ? `<button class="btn wide" style="margin-bottom:8px" data-act="mpick-run" data-before="1">${t('▶ 運動前快速版：每邊 30 秒，約 {n} 分鐘', { n: Math.round(run.length * (10 + 60) / 60) })}</button>` : '') +
       (run.length < p.zones.length ? `<p class="hint" style="margin-top:-2px">${t('自己按的時候會跳過按不到的區。')}</p>` : '') +

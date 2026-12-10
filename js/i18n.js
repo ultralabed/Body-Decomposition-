@@ -341,7 +341,7 @@ const EN = {
   '按摩': 'Massage', '按摩槍': 'Massage gun',
   '誰來按': 'Who does it', '自己按': 'Myself', '別人幫忙按': 'A helper',
   '怎麼用': 'Basics', '按哪裡': 'Zones', '哪裡酸': 'Sore?', '五天計畫': '5-day plan',
-  '運動後建議按的部位': 'Zones to treat after this activity', '這裡酸時建議按的部位': 'Zones to treat when this is sore',
+  '運動後建議按的部位': 'Zones to treat after this activity', '坐久了建議按的部位': 'Zones to treat after this activity', '這裡酸時建議按的部位': 'Zones to treat when this is sore',
   '按摩槍五天計畫': 'Massage gun: 5-day plan', '按摩區': 'Zone', '每邊@col': 'Each side', '按摩頭@col': 'Head',
   '圓球頭@cell': 'Ball', '平頭@cell': 'Flat', '軟頭@cell': 'Soft', '小圓頭@cell': 'Small',
   '一天按一組，五天按完全身，另外兩天休息。': 'One set a day covers the whole body in five days; rest on the other two.',
