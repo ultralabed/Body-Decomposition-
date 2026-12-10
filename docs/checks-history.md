@@ -2,6 +2,7 @@
 
 Moved out of `ROADMAP.md` on 2026-12-08 so the hand-over notes stay short to read. Newest first, word for word as they were written. The newest entries are in `ROADMAP.md` under "Checks run (latest)".
 
+- 2026-12-09 22:50: **a round of checks only, nothing found.** On `074b699`: `monkey.mjs --seed 82 --steps 350` desktop and phone clean (phone 331 of 350 steps pressed something). No change to the app.
 - 2026-12-09 22:30: **a round of checks only, nothing found.** On `d4cb3f2`: `focus.mjs` (English) 345 presses, the focus never fell back to the page. No change to the app.
 - 2026-12-09 22:10: **a round of checks only, nothing found.** On `4d95c3c`: `monkey.mjs --seed 81 --steps 350 --lang en` desktop and phone clean (phone 329 of 350 steps pressed something), no untranslated text. No change to the app.
 - 2026-12-09 21:50: **checks clean; the two open questions of the day added to "Waiting for the owner".** On `5dcc440`: `monkey.mjs --seed 80 --steps 350 --device landscape` 335 of 350 steps pressed something, 0 errors. "Waiting for the owner" gains the numbness-search question (keep `numbRows` or take it out) and the condition + stretch / exercise question (now nothing added, on purpose). No change to the app.
