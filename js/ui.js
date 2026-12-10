@@ -595,6 +595,14 @@ const FALSE_FRIENDS = [
   { word: '頭', unless: /頭狀/, keys: ['capitate'] },
   // 背側 is "dorsal": the dorsal radiocarpal ligament and Lister's tubercle (a landmark of the radius) are at the wrist
   { word: '背', unless: /背側|橈/, keys: ['dorsal radiocarpal ligament', 'radius'] },
+  // the English "neck" (the body part) is also the "neck of" a bone: the lateral neck of talus is a landmark at the ankle
+  { word: 'neck', unless: /talus|neck of/, keys: ['talus'] },
+  // landmarks again: 舟狀骨腰部 is the "waist" of a wrist bone; the superciliary arches are the brow ridge, not the
+  // foot's arch; "trap" (the gym word for trapezius) starts trapezium and trapezoid, wrist bones; "axilla" is inside maxilla
+  { word: '腰', unless: /舟狀/, keys: ['scaphoid'] },
+  { word: 'arch', unless: /superciliar|glabella|brow/, keys: ['frontal bone'] },
+  { word: 'trap', unless: /trapezium|trapezoid|trapeziometacarpal|thumb/, keys: ['trapezium', 'trapezoid'] },
+  { word: 'axilla', unless: /maxilla/, keys: ['maxilla'] },
 ];
 // 「伸展」, 「拉筋」, "stretch": a stretch is asked for (see stretchRows in setupSearch)
 // 「練」, 「強化」, 「復健」, "exercises", "workout", "strengthen": exercises are asked for (exerciseRows);
@@ -728,11 +736,15 @@ function bodyWord(q) {
     const sportWords = new Set(Object.entries(PICK_ALIASES).filter(([id]) => sport.has(id)).flatMap(([, l]) => l));
     const all = [...new Set([...Object.values(REGION_ALIASES), ...Object.values(ZONE_ALIASES), ...Object.entries(PICK_ALIASES).filter(([id]) => !sport.has(id)).map(([, l]) => l)].flat())].filter((a) => !sportWords.has(a));
     const sports = [...sportWords].filter((x) => x.length > 1).sort((x, y) => y.length - x.length);
-    bodyLists = { all, sports, painSports: sports.filter((x) => !POSTURE_WORDS.includes(x)), zh: all.filter((a) => !/[\x00-\x7f]/.test(a)).sort((a, b) => b.length - a.length) };
+    const zh = all.filter((a) => !/[\x00-\x7f]/.test(a)).sort((a, b) => b.length - a.length);
+    // an activity or posture word that holds a body part: 「練腿」, "leg day", "phone neck", 「圓肩」
+    const holdsBody = (x) => (/[\x00-\x7f]/.test(x) ? x.split(' ').some((w) => all.includes(w)) : zh.some((a) => (a.length > 1 ? x.includes(a) : x.endsWith(a))));
+    bodyLists = { all, sports, painSports: sports.filter((x) => !POSTURE_WORDS.includes(x) && !holdsBody(x)), zh };
   }
   const { all, sports, painSports, zh } = bodyLists;
   // the activity's own words out first: 「練腿」 and "leg day" are not the leg, "when sitting" stays context;
-  // a posture word too, unless something hurts (「圓肩」 is the desk row, 「圓肩痛」 the shoulder)
+  // a posture word too. With a pain word only those with no body part in them: 「跑步痛」 asks where,
+  // 「練腿痛」 is the leg, 「圓肩痛」 the shoulder, "phone neck pain" the neck.
   for (const a of PAIN_WORD.test(q) ? painSports : sports) q = q.split(a).join(' ');
   q = q.replace(/\s+/g, ' ').trim();
   if (/[\x00-\x7f]/.test(q)) {

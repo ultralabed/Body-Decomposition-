@@ -62,6 +62,8 @@ for (const lang of ['zh', 'en']) {
   await p.addInitScript(() => { try { localStorage.setItem('bd.seenHelp', 'true'); } catch { /* */ } });
   await p.goto(`http://127.0.0.1:${port}/index.html?lang=${lang}`);
   await p.waitForFunction(() => window.__bd?.app.ready, null, { timeout: 120000 });
+  // the bony landmarks load when the search box is first focused: wait for them, or no landmark row is ever seen
+  await p.focus('#q'); await p.fill('#q', 'asis'); await p.waitForSelector('#results .res[data-lm]', { timeout: 30000 });
   // a stretch after an activity (「跑步後伸展」, "stretch after running"): the activity's stretches
   const afterZh = SPORT_ZH.flatMap((w) => [w + '後伸展', w + '完伸展', w + '後拉筋']), afterEn = SPORT_EN.flatMap((w) => ['stretch after ' + w, 'stretches after ' + w, 'exercises after ' + w]);
   const qs = [...new Set(lang === 'zh' ? [...zh.flatMap((w) => [w, w + '酸', w + '緊', '按摩' + w, w + '痛', w + '伸展']), ...condZh, ...howZh, ...bodyZh, ...afterZh] : [...en.flatMap((w) => [w, 'sore ' + w, 'tight ' + w, 'massage ' + w, w + ' pain', w + ' stretch']), ...condEn, ...howEn, ...bodyEn, ...afterEn])];
@@ -69,7 +71,7 @@ for (const lang of ['zh', 'en']) {
     res[`${lang} ${q}`] = await p.evaluate(async (q) => {
       const box = document.querySelector('#q'); box.value = q; box.dispatchEvent(new Event('input', { bubbles: true }));
       await new Promise((r) => setTimeout(r, 30));
-      return [...document.querySelectorAll('#results .res')].slice(0, 5).map((r) => (r.dataset.mz ? 'zone:' + r.dataset.mz : r.dataset.mpick ? 'pick:' + r.dataset.mpick : r.dataset.cond ? 'cond:' + r.dataset.cond : r.dataset.ex ? 'ex:' + r.dataset.ex : r.dataset.st ? 'st:' + r.dataset.st : r.dataset.panel ? 'panel:' + r.dataset.view : r.textContent.trim().slice(0, 14))).join(' | ') || '(nothing)';
+      return [...document.querySelectorAll('#results .res')].slice(0, 5).map((r) => (r.dataset.mz ? 'zone:' + r.dataset.mz : r.dataset.mpick ? 'pick:' + r.dataset.mpick : r.dataset.cond ? 'cond:' + r.dataset.cond : r.dataset.ex ? 'ex:' + r.dataset.ex : r.dataset.st ? 'st:' + r.dataset.st : r.dataset.panel ? 'panel:' + r.dataset.view : r.dataset.lm ? 'lm:' + r.querySelector('b').textContent.trim().slice(0, 24) : r.textContent.trim().slice(0, 14))).join(' | ') || '(nothing)';
     }, q);
   }
   await p.close();
