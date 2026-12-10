@@ -41,6 +41,7 @@ const grab = (name) => { const m = src.match(new RegExp(`const ${name} = \\{([\\
 const grabList = (name) => { const m = src.match(new RegExp(`const ${name} = \\[([\\s\\S]*?)\\];`)); return m ? [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]) : []; }; // a plain list
 const words = [...new Set([...grab('ZONE_ALIASES'), ...grab('PICK_ALIASES'), ...grabList('POSTURE_WORDS')])].filter((w) => !/^[a-z-]+$/.test(w) || (w.length > 3 && !w.includes('-')));
 const zh = words.filter((w) => /[^\x00-\x7f]/.test(w)), en = words.filter((w) => !/[^\x00-\x7f]/.test(w));
+const SPORT_ZH = ['跑步', '騎車', '打球', '游泳', '重訓', '爬山', '健走'], SPORT_EN = ['running', 'cycling', 'tennis', 'swimming', 'weight training', 'hiking', 'a run'];
 // every nickname of a body area, a muscle group, a structure or an exact-only phrase, typed alone
 const bodyWords = [...new Set([...grab('REGION_ALIASES'), ...grab('GROUP_ALIASES'), ...grab('EXACT_ALIASES'), ...grab('SEARCH_ALIASES')])];
 const bodyZh = bodyWords.filter((w) => /[^\x00-\x7f]/.test(w)), bodyEn = bodyWords.filter((w) => !/[^\x00-\x7f]/.test(w));
@@ -61,7 +62,9 @@ for (const lang of ['zh', 'en']) {
   await p.addInitScript(() => { try { localStorage.setItem('bd.seenHelp', 'true'); } catch { /* */ } });
   await p.goto(`http://127.0.0.1:${port}/index.html?lang=${lang}`);
   await p.waitForFunction(() => window.__bd?.app.ready, null, { timeout: 120000 });
-  const qs = [...new Set(lang === 'zh' ? [...zh.flatMap((w) => [w, w + '酸', w + '緊', '按摩' + w, w + '痛', w + '伸展']), ...condZh, ...howZh, ...bodyZh] : [...en.flatMap((w) => [w, 'sore ' + w, 'tight ' + w, 'massage ' + w, w + ' pain', w + ' stretch']), ...condEn, ...howEn, ...bodyEn])];
+  // a stretch after an activity (「跑步後伸展」, "stretch after running"): the activity's stretches
+  const afterZh = SPORT_ZH.flatMap((w) => [w + '後伸展', w + '完伸展', w + '後拉筋']), afterEn = SPORT_EN.flatMap((w) => ['stretch after ' + w, 'stretches after ' + w, 'exercises after ' + w]);
+  const qs = [...new Set(lang === 'zh' ? [...zh.flatMap((w) => [w, w + '酸', w + '緊', '按摩' + w, w + '痛', w + '伸展']), ...condZh, ...howZh, ...bodyZh, ...afterZh] : [...en.flatMap((w) => [w, 'sore ' + w, 'tight ' + w, 'massage ' + w, w + ' pain', w + ' stretch']), ...condEn, ...howEn, ...bodyEn, ...afterEn])];
   for (const q of qs) {
     res[`${lang} ${q}`] = await p.evaluate(async (q) => {
       const box = document.querySelector('#q'); box.value = q; box.dispatchEvent(new Event('input', { bubbles: true }));

@@ -568,10 +568,10 @@ const PICK_ALIASES = {
   calf: ['小腿肚', '小腿後面', '腿', 'calf', 'calves', 'shin', 'shins', 'leg', 'legs'],
   foot: ['腳', '腳掌', '足底', '腳底板', 'foot', 'feet', 'heel', 'arch'],
   'chest-arm': ['胸肌', '上臂', '手臂', '二頭肌', '三頭肌', 'pecs', 'upper arm', 'arm', 'arms', 'biceps', 'triceps'],
-  run: ['跑步', '慢跑', '路跑', '馬拉松', '健走', '走路', '爬山', '登山', 'running', 'run', 'jogging', 'marathon', 'walking', 'hiking', 'hike'],
+  run: ['跑步', '慢跑', '路跑', '馬拉松', '跑馬拉松', '跑馬', '健走', '走路', '爬山', '登山', '爬樓梯', '走樓梯', 'running', 'run', 'jogging', 'marathon', 'walking', 'hiking', 'hike', 'stairs', 'stair climbing'],
   cycle: ['騎車', '單車', '自行車', '腳踏車', '飛輪', 'cycling', 'bike', 'biking', 'spinning'],
   racket: ['打球', '羽球', '羽毛球', '網球', '桌球', '乒乓球', '匹克球', 'badminton', 'tennis', 'table tennis', 'ping pong', 'pickleball', 'squash'],
-  jump: ['打球', '籃球', '排球', 'basketball', 'volleyball'],
+  jump: ['打球', '籃球', '排球', '跳繩', 'basketball', 'volleyball', 'jump rope', 'jumping rope'],
   swim: ['游泳', 'swimming', 'swim'],
   'gym-upper': ['重訓', '健身', '健身房', '上半身', 'weights', 'weight training', 'gym', 'lifting', 'upper body'],
   'gym-lower': ['重訓', '健身', '健身房', '下半身', '練腿', 'weights', 'weight training', 'gym', 'lifting', 'lower body', 'leg day'],
@@ -660,7 +660,7 @@ const PANEL_WORDS = [
   ['groups', 'cond', ['常見問題', '病', '病名', '疾病', '傷害', '運動傷害', 'conditions', 'condition', 'common conditions', 'pathology', 'pathologies', 'disorders', 'sports injuries']],
   ['massage', 'how', ['按摩', '按摩槍', '筋膜槍', 'massage', 'massage gun', 'percussion', 'percussion massager', 'theragun']],
   ['massage', 'zones', ['按摩部位', '按哪裡', 'massage zones', 'zones']],
-  ['massage', 'sore', ['酸痛', '痠痛', '哪裡酸', '哪裡痠', '肌肉酸痛', '肌肉痠痛', '運動後酸痛', '運動後痠痛', '運動完酸痛', '運動後肌肉酸痛', '延遲性肌肉酸痛', 'muscle soreness', 'post-workout soreness', 'soreness after exercise', '酸', '痠', '緊', '緊繃', '僵硬', 'sore', 'soreness', 'sore muscles', 'aches', 'doms', 'tight', 'tightness', 'stiffness']],
+  ['massage', 'sore', ['酸痛', '痠痛', '哪裡酸', '哪裡痠', '肌肉酸痛', '肌肉痠痛', '運動後酸痛', '運動後痠痛', '運動完酸痛', '運動後肌肉酸痛', '延遲性肌肉酸痛', '運動之後', '運動以後', 'muscle soreness', 'post-workout soreness', 'soreness after exercise', 'post workout', 'post-workout', 'after workout', 'after a workout', 'after exercise', 'after exercising', 'post exercise', 'after training', '酸', '痠', '緊', '緊繃', '僵硬', 'sore', 'soreness', 'sore muscles', 'aches', 'doms', 'tight', 'tightness', 'stiffness']],
   ['massage', 'plan', ['按摩計畫', '五天計畫', '按摩菜單', 'massage plan', '5-day plan', 'weekly plan']],
   ['motions', 'joint', ['關節動作', 'joint movements', 'movements', 'motion', 'range of motion', 'rom', '活動度']],
   ['motions', 'exercise', ['訓練', '訓練動作', '運動', 'exercises', 'exercise', 'workout', 'training']],
@@ -986,7 +986,7 @@ function setupSearch() {
     const stretchRows = (w) => {
       // no stretch advice put first for a pain (「腰痛伸展」, "back pain stretch"), as for massage and exercises
       if (!STRETCH_WORD.test(w) || PAIN_WORD.test(w)) return [];
-      const rest = w.replace(new RegExp(STRETCH_WORD.source, 'g'), ' ').replace(/(要|該)?(怎麼|如何|怎樣)做?|教學|示範|正確|姿勢(?!不良)|做法|方法|動作|的/g, ' ')
+      const rest = w.replace(new RegExp(STRETCH_WORD.source, 'g'), ' ').replace(/(要|該)?(怎麼|如何|怎樣)做?|教學|示範|正確|姿勢(?!不良)|做法|方法|動作|的|\b(after|before|post|pre)\b/g, ' ')
         .split(/\s+/).filter((x) => x && !FILLER.has(x)).join(' ');
       if (!rest) return [];
       const en = /[\x00-\x7f]/.test(rest), ids = [];
@@ -997,7 +997,8 @@ function setupSearch() {
     };
     // The stretches (key 'st') or exercises ('ex') listed with the massage zones a place names. A zone row gives its
     // own; a sore place or an activity (「跑步伸展」, "desk stretch") those of its zones; if nothing was found by name
-    // and the zones find nothing, the sore places too ("elbow stretch", "heel stretch"), then without a plural ("legs stretch").
+    // and the zones find nothing, the sore places too ("elbow stretch", "heel stretch"), then without a plural ("legs stretch"),
+    // then without 「後」 / 「完」 (「跑步後伸展」).
     const zoneMoves = (rest, en, key, named) => {
       const fromRows = (rows) => {
         const got = [];
@@ -1012,6 +1013,9 @@ function setupSearch() {
       let ids = fromRows(massageRows(rest, null));
       if (!ids.length && !named) ids = fromRows(massageRows(rest, { sore: true }));
       if (!ids.length && !named && one !== rest) ids = fromRows(massageRows(one, { sore: true }));
+      // 「跑步後伸展」, 「跑完步伸展」, 「重訓後伸展」: without the "after" only when nothing was found ( 「腿後」 is the back of the leg)
+      const na = noAfter(rest);
+      if (!ids.length && na && na !== rest) return zoneMoves(na, en, key, named);
       return ids;
     };
     // Exercises asked for by place (「練臀」, 「強化膝蓋」, 「練核心」, "glute exercises", "chest workout"): the core ones
@@ -1020,7 +1024,7 @@ function setupSearch() {
     const exerciseRows = (w) => {
       // not 「練哪裡」 (which muscles), and no exercise advice for a pain (as for massage)
       if (!TRAIN_WORD.test(w.replace(/[練用]到?(哪裡|哪些|什麼)(肌肉|肌群)?/g, '')) || /訓練動作|練習/.test(w) || PAIN_WORD.test(w)) return [];
-      const rest = w.replace(new RegExp(TRAIN_WORD.source, 'g'), ' ').replace(/(要|該)?(怎麼|如何|怎樣)做?|教學|示範|正確|姿勢|做法|方法|動作|運動|的/g, ' ')
+      const rest = w.replace(new RegExp(TRAIN_WORD.source, 'g'), ' ').replace(/(要|該)?(怎麼|如何|怎樣)做?|教學|示範|正確|姿勢(?!不良)|做法|方法|動作|運動|的|\b(after|before|post|pre)\b/g, ' ')
         .split(/\s+/).filter((x) => x && !FILLER.has(x)).join(' ');
       if (!rest) return [];
       const en = /[\x00-\x7f]/.test(rest), ids = [];
