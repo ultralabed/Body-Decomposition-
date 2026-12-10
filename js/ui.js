@@ -606,6 +606,9 @@ const FALSE_FRIENDS = [
   { word: 'arch', unless: /superciliar|glabella|brow/, keys: ['frontal bone'] },
   { word: 'trap', unless: /trapezium|trapezoid|trapeziometacarpal|thumb/, keys: ['trapezium', 'trapezoid'] },
   { word: 'axilla', unless: /maxilla/, keys: ['maxilla'] },
+  // whole English words inside unrelated names: the "bellies" of the digastric (a jaw muscle), the deltoid ligament of the ankle
+  { word: 'belly', unless: /digastric|belly of|(anterior|posterior) belly/, keys: ['anterior belly of digastric', 'intermediate tendon', 'posterior belly of digastric'] },
+  { word: 'delt', unless: /ankle|ligament/, keys: ['deltoid ligament of ankle'] },
 ];
 // 「伸展」, 「拉筋」, "stretch": a stretch is asked for (see stretchRows in setupSearch)
 // 「練」, 「強化」, 「復健」, "exercises", "workout", "strengthen": exercises are asked for (exerciseRows);
