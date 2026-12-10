@@ -575,7 +575,10 @@ const PICK_ALIASES = {
   swim: ['游泳', 'swimming', 'swim'],
   'gym-upper': ['重訓', '健身', '健身房', '上半身', 'weights', 'weight training', 'gym', 'lifting', 'upper body'],
   'gym-lower': ['重訓', '健身', '健身房', '下半身', '練腿', 'weights', 'weight training', 'gym', 'lifting', 'lower body', 'leg day'],
-  desk: ['久坐', '坐太久', '電腦', '辦公室', '上班', 'desk', 'sitting', 'computer', 'office', 'desk job', ...POSTURE_WORDS],
+  // other long sitting too (driving, a phone, studying); no nickname that starts with an anatomy word ("long sitting" would answer "long")
+  desk: ['久坐', '坐太久', '電腦', '辦公室', '上班', '坐一整天', '整天坐著', '一直坐著', '久坐不動', '坐辦公室', '上班族', '打電動', '開車', '長途開車', '滑手機', '低頭族', '讀書', '念書', '唸書',
+    'desk', 'sitting', 'computer', 'office', 'desk job', 'sitting all day', 'sit all day', 'sitting too long', 'prolonged sitting', 'office worker', 'office job',
+    'gaming', 'driving', 'laptop', 'studying', 'texting', 'phone neck', 'looking at phone', 'looking at my phone', ...POSTURE_WORDS],
 };
 // Does the search ask about massage (「按摩」, "massage") or soreness (「酸」,
 // "sore", "tight")? Gives the other words, or null. "Pain" is left out on
