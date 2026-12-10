@@ -592,7 +592,10 @@ const POSE_HINT = /chin to chest|knees? to (chest|opposite shoulder)|(straight|b
 const FALSE_FRIENDS = [
   { word: '腳', unless: /大腦腳|腳間窩/, keys: ['peduncle of midbrain', 'interpeduncular fossa'] },
   { word: '腹肌', unless: /二腹/, keys: ['anterior belly of digastric', 'intermediate tendon', 'posterior belly of digastric'] },
-  { word: '頭', unless: /頭狀/, keys: ['capitate'] },
+  { word: '頭', unless: /頭狀|頭臂/, keys: ['capitate', 'brachiocephalic artery, nsn', 'brachiocephalic vein'] },
+  // neck muscles named after the bone they start on: 胸骨 (sternum), 肩胛 (shoulder blade); and the 頭臂 (head-arm) vessels in the chest
+  { word: '胸', unless: /胸骨|胸鎖/, keys: ['sternocleidomastoid', 'sternohyoid', 'sternothyroid'] },
+  { word: '肩', unless: /肩胛舌/, keys: ['omohyoid'] },
   // 背側 is "dorsal": the dorsal radiocarpal ligament and Lister's tubercle (a landmark of the radius) are at the wrist
   { word: '背', unless: /背側|橈/, keys: ['dorsal radiocarpal ligament', 'radius'] },
   // the English "neck" (the body part) is also the "neck of" a bone: the lateral neck of talus is a landmark at the ankle
@@ -936,6 +939,8 @@ function setupSearch() {
     }
     const qStretch = q.replace(/拉筋/, '伸展');
     for (const x of STRETCHES) {
+      // a stretch of a false friend only (胸鎖乳突肌伸展 for 「胸」) is skipped like the muscle itself
+      if (FALSE_FRIENDS.some((f) => q.includes(f.word) && !f.unless.test(q) && x.targets.every((spec) => f.keys.some((k) => new RegExp(spec).test(k))))) continue;
       // words in brackets that say how to hold the body ("chin to chest", 「膝蓋微彎」) are not what it stretches:
       // "chest" or 「膝蓋」 alone do not find them; the phrase itself typed ("knees to chest") still does
       const zhN = searchNorm(x.name[0]), enN = searchNorm(x.name[1]);
