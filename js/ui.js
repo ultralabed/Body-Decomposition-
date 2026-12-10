@@ -574,7 +574,7 @@ const PICK_ALIASES = {
   jump: ['打球', '籃球', '排球', '跳繩', 'basketball', 'volleyball', 'jump rope', 'jumping rope'],
   swim: ['游泳', 'swimming', 'swim'],
   'gym-upper': ['重訓', '健身', '健身房', '上半身', 'weights', 'weight training', 'gym', 'lifting', 'upper body'],
-  'gym-lower': ['重訓', '健身', '健身房', '下半身', '練腿', 'weights', 'weight training', 'gym', 'lifting', 'lower body', 'leg day'],
+  'gym-lower': ['重訓', '健身', '健身房', '下半身', '練腿', '練完腿', 'weights', 'weight training', 'gym', 'lifting', 'lower body', 'leg day'],
   // other long sitting too (driving, a phone, studying); no nickname that starts with an anatomy word ("long sitting" would answer "long")
   desk: ['久坐', '坐太久', '電腦', '辦公室', '上班', '坐一整天', '整天坐著', '一直坐著', '久坐不動', '坐辦公室', '上班族', '打電動', '開車', '長途開車', '滑手機', '低頭族', '讀書', '念書', '唸書',
     'desk', 'sitting', 'computer', 'office', 'desk job', 'sitting all day', 'sit all day', 'sitting too long', 'prolonged sitting', 'office worker', 'office job',
@@ -588,11 +588,13 @@ const SORE_WORD = /酸痛|痠痛|[很好超]?[酸痠]+|[很好超]?緊(?:繃|緊
 const POSE_HINT = /chin to chest|knees? to (chest|opposite shoulder)|(straight|bent) knee|膝蓋(伸直|微彎)|抱膝到對側肩/g;
 // Chinese names that hold an everyday word by chance: a search with the word does not find them unless it
 // names them. 腳 (foot) is also the brain's "peduncle"; 二腹肌 (digastric, a jaw muscle) holds 腹肌 (abs);
-// 頭狀骨 (capitate, a wrist bone) starts with 頭 (head).
+// 頭狀骨 (capitate, a wrist bone) starts with 頭 (head); 背側 (dorsal) starts with 背 (back).
 const FALSE_FRIENDS = [
   { word: '腳', unless: /大腦腳|腳間窩/, keys: ['peduncle of midbrain', 'interpeduncular fossa'] },
   { word: '腹肌', unless: /二腹/, keys: ['anterior belly of digastric', 'intermediate tendon', 'posterior belly of digastric'] },
   { word: '頭', unless: /頭狀/, keys: ['capitate'] },
+  // 背側 is "dorsal": the dorsal radiocarpal ligament and Lister's tubercle (a landmark of the radius) are at the wrist
+  { word: '背', unless: /背側|橈/, keys: ['dorsal radiocarpal ligament', 'radius'] },
 ];
 // 「伸展」, 「拉筋」, "stretch": a stretch is asked for (see stretchRows in setupSearch)
 // 「練」, 「強化」, 「復健」, "exercises", "workout", "strengthen": exercises are asked for (exerciseRows);
