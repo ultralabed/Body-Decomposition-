@@ -2,6 +2,7 @@
 
 Moved out of `ROADMAP.md` on 2026-12-08 so the hand-over notes stay short to read. Newest first, word for word as they were written. The newest entries are in `ROADMAP.md` under "Checks run (latest)".
 
+- 2026-12-18 03:35: **a round of checks only, nothing found.** On `eacf3bc`: `monkey.mjs --seed 128 --steps 350` desktop and phone clean (phone 328 of 350 steps pressed something). Kept small (the branch question of 2026-12-17 17:07 still open). No change to the app.
 - 2026-12-18 03:15: **a round of checks only, nothing found.** On `0eccb07`: `monkey.mjs --seed 127 --steps 350 --device landscape` clean (329 of 350 steps pressed something). Kept small (the branch question of 2026-12-17 17:07 still open). No change to the app.
 - 2026-12-18 02:55: **a round of checks only, nothing found.** On `7e759e9`: `monkey.mjs --seed 126 --steps 350 --lang en` desktop and phone clean (phone 331 of 350 steps pressed something), no untranslated text. Kept small (the branch question of 2026-12-17 17:07 still open). No change to the app.
 - 2026-12-18 02:35: **a round of checks only, nothing found.** On `a5802ff`: `monkey.mjs --seed 125 --steps 350` desktop and phone clean (phone 338 of 350 steps pressed something). The weekly usage warning no longer shows; kept small because the branch question of 2026-12-17 17:07 is still open. No change to the app.
