@@ -2,6 +2,7 @@
 
 Moved out of `ROADMAP.md` on 2026-12-08 so the hand-over notes stay short to read. Newest first, word for word as they were written. The newest entries are in `ROADMAP.md` under "Checks run (latest)".
 
+- 2026-12-18 12:05: **a round of checks only, nothing found.** On `cbc9ff2`: `monkey.mjs --seed 151 --steps 350` (English) desktop and phone clean (phone 328 of 350 steps pressed something), no untranslated text. Kept small (the branch question of 2026-12-17 17:07 still open). No change to the app.
 - 2026-12-18 11:50: **a round of checks only, nothing found.** On `6b94ca8`: `smoke.mjs` 104/104 passed (the video host www.youtube-nocookie.com is blocked by this container's network, as before), `a11y.mjs` 0 findings. A change from the monkey rounds, since seeds 1–150 are clean. Kept small (the branch question of 2026-12-17 17:07 still open). No change to the app.
 - 2026-12-18 11:20: **a round of checks only, nothing found.** On `926ea92`: `monkey.mjs --seed 150 --steps 350 --device landscape --lang zh` clean (326 of 350 steps pressed something). Kept small (the branch question of 2026-12-17 17:07 still open). No change to the app.
 - 2026-12-18 11:00: **a round of checks only, nothing found.** On `3cbb629`: `monkey.mjs --seed 149 --steps 350` (English) desktop and phone clean (phone 335 of 350 steps pressed something), no untranslated text. Kept small (the branch question of 2026-12-17 17:07 still open). No change to the app.
