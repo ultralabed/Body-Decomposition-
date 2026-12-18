@@ -96,8 +96,9 @@ To test the card locally first, serve `<scratchpad>/artifact` and open `index.ht
 
 ## Checks run (latest)
 
-The 12 newest entries, newest first. Older ones (2026-12-03 to 2026-12-18 07:10, 283 entries) are in `docs/checks-history.md`, unchanged; add new entries here and move the oldest there when this list grows past about 15.
+The 12 newest entries, newest first. Older ones (2026-12-03 to 2026-12-18 07:30, 284 entries) are in `docs/checks-history.md`, unchanged; add new entries here and move the oldest there when this list grows past about 15.
 
+- 2026-12-18 11:50: **a round of checks only, nothing found.** On `6b94ca8`: `smoke.mjs` 104/104 passed (the video host www.youtube-nocookie.com is blocked by this container's network, as before), `a11y.mjs` 0 findings. A change from the monkey rounds, since seeds 1–150 are clean. Kept small (the branch question of 2026-12-17 17:07 still open). No change to the app.
 - 2026-12-18 11:20: **a round of checks only, nothing found.** On `926ea92`: `monkey.mjs --seed 150 --steps 350 --device landscape --lang zh` clean (326 of 350 steps pressed something). Kept small (the branch question of 2026-12-17 17:07 still open). No change to the app.
 - 2026-12-18 11:00: **a round of checks only, nothing found.** On `3cbb629`: `monkey.mjs --seed 149 --steps 350` (English) desktop and phone clean (phone 335 of 350 steps pressed something), no untranslated text. Kept small (the branch question of 2026-12-17 17:07 still open). No change to the app.
 - 2026-12-18 10:40: **a round of checks only, nothing found.** On `4f38bc7`: `monkey.mjs --seed 148 --steps 350` desktop and phone clean (phone 336 of 350 steps pressed something). Kept small (the branch question of 2026-12-17 17:07 still open). No change to the app.
@@ -109,7 +110,6 @@ The 12 newest entries, newest first. Older ones (2026-12-03 to 2026-12-18 07:10,
 - 2026-12-18 08:35: **a round of checks only, nothing found.** On `2aac1e4`: `monkey.mjs --seed 142 --steps 350` desktop and phone clean (phone 324 of 350 steps pressed something). Kept small (the branch question of 2026-12-17 17:07 still open). No change to the app.
 - 2026-12-18 08:10: **a round of checks only, nothing found.** On `f130c63`: `monkey.mjs --seed 141 --steps 350 --device landscape --lang en` clean (333 of 350 steps pressed something), no untranslated text. Kept small (the branch question of 2026-12-17 17:07 still open). No change to the app.
 - 2026-12-18 07:50: **a round of checks only, nothing found.** On `e92595c`: `monkey.mjs --seed 140 --steps 350` desktop and phone clean (phone 336 of 350 steps pressed something). Kept small (the branch question of 2026-12-17 17:07 still open). No change to the app.
-- 2026-12-18 07:30: **a round of checks only, nothing found.** On `028f392`: `monkey.mjs --seed 139 --steps 350` (English) desktop and phone clean (phone 330 of 350 steps pressed something), no untranslated text. Kept small (the branch question of 2026-12-17 17:07 still open). No change to the app.
 
 ## Waiting for the owner
 
