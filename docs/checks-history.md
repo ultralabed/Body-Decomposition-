@@ -2,6 +2,7 @@
 
 Moved out of `ROADMAP.md` on 2026-12-08 so the hand-over notes stay short to read. Newest first, word for word as they were written. The newest entries are in `ROADMAP.md` under "Checks run (latest)".
 
+- 2026-12-18 13:05: **a round of checks only, nothing found.** On `1425fdf`: `monkey.mjs --seed 154 --steps 350` desktop and phone clean (phone 340 of 350 steps pressed something). Kept small (the branch question of 2026-12-17 17:07 still open). No change to the app.
 - 2026-12-18 12:45: **a round of checks only, nothing found.** On `2d138e9`: `monkey.mjs --seed 153 --steps 350 --device landscape --lang en` clean (327 of 350 steps pressed something), no untranslated text. Kept small (the branch question of 2026-12-17 17:07 still open). No change to the app.
 - 2026-12-18 12:25: **a round of checks only, nothing found.** On `f5f7e4d`: `monkey.mjs --seed 152 --steps 350` desktop and phone clean (phone 335 of 350 steps pressed something). Kept small (the branch question of 2026-12-17 17:07 still open). No change to the app.
 - 2026-12-18 12:05: **a round of checks only, nothing found.** On `cbc9ff2`: `monkey.mjs --seed 151 --steps 350` (English) desktop and phone clean (phone 328 of 350 steps pressed something), no untranslated text. Kept small (the branch question of 2026-12-17 17:07 still open). No change to the app.
