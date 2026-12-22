@@ -72,6 +72,22 @@
 - App Store 的 15% 要加入「小型企業方案」才有（前一年收入 100 萬美元以下），不然是 30%。Apple 另外每年收 99 美元。
 - Google Play 有一個來源說 2026 年 6 月改過費率，我沒有查到改成多少，請以 Google 的頁面為準。
 
+## 收了錢要不要報稅
+
+**要。** 賺到的錢算收入，要報稅，金額很小也一樣。（2026-12-22 查的；我不是會計師，實際怎麼報請問會計師或國稅局。）
+
+有兩種稅，不要搞混：
+
+1. **你自己的所得稅**：你賺到的錢，報稅的時候自己要寫進去。不管走哪條路都要報，贊助按鈕收到的錢一般也算。
+2. **客人那邊的銷售稅**（營業稅、VAT）：東西賣到別的國家，那個國家可能要收稅。
+   - Lemon Squeezy、Gumroad、App Store、Google Play 會幫你算、幫你繳這一種。
+   - Stripe 不會，要自己處理。
+
+各地的規定（看你在哪裡報稅）：
+
+- **美國**：自己接案、賣東西賺的錢，一年淨賺 400 美元以上就一定要申報；平台有沒有寄 1099-K 表給你都要報。「淨賺」是扣掉成本之後的錢。
+- **台灣**：在網路上賣東西，當月銷售額到了起徵點（勞務 5 萬元、貨物 10 萬元新台幣）就要辦稅籍登記；沒到這個數字，賺的錢還是算個人所得。賣 app 的使用權算勞務還是貨物，請跟國稅局確認。
+
 ## 我的建議
 
 1. **現在先做方法 A**（贊助按鈕）。不會被上面五件事卡住，也能先知道有沒有人願意付錢。
@@ -95,4 +111,7 @@
 - Lemon Squeezy 價目：<https://lemonsqueezy.com/pricing>
 - App Store 小型企業方案：<https://developer.apple.com/app-store/small-business-program/>
 - YouTube 開發者政策：<https://developers.google.com/youtube/terms/developer-policies>
+- 美國國稅局：打零工、接案的稅 <https://irs.gov/zh-hans/businesses/small-businesses-self-employed/manage-taxes-for-your-gig-work>
+- 台灣財政部：網路交易課稅專區問答 <https://www.etax.nat.gov.tw/etwmain/tax-info/network-transaction-taxtation-area/q-and-a>
+- KPMG 整理的網路銷售營業稅規範（2025 年 9 月）<https://kpmg.com/tw/zh/home/insights/2025/09/e-tax-alert-206.html>
 - App Store 和 Google Play 費用整理（第三方）：<https://www.revenuecat.com/blog/engineering/app-store-fees>
