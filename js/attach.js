@@ -133,6 +133,9 @@ export const paintedBones = () => [...painted];
 // the right-side structures, so a spot that is on the body's midline (the chin,
 // the jugular notch, the median sacral crest) comes out a centimetre to the
 // right: the extra word 'mid' moves it onto the bone's middle (see below).
+// 'out40' instead puts it 40 % of the way from the middle to the bone's right
+// edge (the supraorbital notch, the frontal eminence): the direction words
+// alone cannot say "a third of the way out".
 // Returns a vertex of the bone (geometry coordinates) and its normal, or null.
 const REACH = 0.006; // metres
 const MID_PULL = 3; // for a 'mid' landmark: how much more a millimetre sideways counts than one up or back
@@ -145,7 +148,10 @@ export function landmarkPoint(bone, keys, near) {
   const lat = side === 'R' ? -1 : 1;
   const AXES = { top: [0, 1, 0], bottom: [0, -1, 0], front: [0, 0, 1], back: [0, 0, -1], medial: [-lat, 0, 0], lateral: [lat, 0, 0] };
   const words = (near || '').split(' ').filter((w) => AXES[w]);
-  const mid = !bone.side && (near || '').split(' ').includes('mid');
+  // How far across a midline bone the spot is: 0 for 'mid', 0.4 for 'out40'; null when not said.
+  const outWord = (near || '').split(' ').find((w) => /^out\d{1,2}$/.test(w));
+  const across = bone.side ? null : (near || '').split(' ').includes('mid') ? 0 : outWord ? Number(outWord.slice(3)) / 100 : null;
+  const mid = across !== null;
   const hint = words.length > 0, dir = new THREE.Vector3();
   for (const w of words) dir.add(new THREE.Vector3(...AXES[w]));
   if (hint) dir.normalize();
@@ -197,12 +203,13 @@ export function landmarkPoint(bone, keys, near) {
   for (let v = 0; v < n; v++) if (hits[v] === best) { const q = (a[v * 3] - c.x) ** 2 + (a[v * 3 + 1] - c.y) ** 2 + (a[v * 3 + 2] - c.z) ** 2; if (q < pd) { pd = q; pick = v; } }
   let normal = nm.lengthSq() ? nm.normalize() : (hint ? dir.clone() : null);
   if (mid) {
-    // On the midline: from the spot found above, go to the middle of the bone
-    // and take the surface there that faces the same way (not the far side of
-    // a thin bone: the back of the sternum, the inside of the chin). The way
-    // it faces is the hint when there is one ('front mid'), or else the way
-    // the spot found above faces; never sideways.
-    const cx = (bone.box.min.x + bone.box.max.x) / 2;
+    // On the midline (or a set part of the way out): from the spot found
+    // above, go sideways to the middle of the bone (or that far out to the
+    // right) and take the surface there that faces the same way (not the far
+    // side of a thin bone: the back of the sternum, the inside of the chin).
+    // The way it faces is the hint when there is one ('front mid'), or else
+    // the way the spot found above faces; never sideways.
+    const cx = (bone.box.min.x + bone.box.max.x) / 2 + lat * across * (bone.box.max.x - bone.box.min.x) / 2;
     let face = hint ? dir.clone().setX(0) : new THREE.Vector3();
     if (face.lengthSq() < 1e-6 && normal) face = normal.clone().setX(0);
     const faces = face.lengthSq() > 1e-6;

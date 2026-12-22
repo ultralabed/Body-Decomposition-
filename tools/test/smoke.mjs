@@ -1392,7 +1392,9 @@ try {
     const badView = [];
     // A landmark marked 'mid' (the chin, the jugular notch, the median sacral
     // crest…) is on the body's midline: its dot is within 3 mm of the middle
-    // of its bone, and the word is only used on a bone that has no left and right.
+    // of its bone. One marked 'out42' (the supraorbital notch) is within 3 mm
+    // of 42 % of the way from the middle to the bone's right edge. Both words
+    // are only used on a bone that has no left and right.
     const offMid = []; let mids = 0;
     for (const [k, list] of Object.entries(lm)) {
       const bone = b.byKey.get(k)?.find((x) => x.side !== 'L');
@@ -1400,8 +1402,11 @@ try {
         n++; const pt = bone && at.landmarkPoint(bone, x.attach, x.near); if (!pt) continue; placed++;
         const d = at.landmarkViewDir(pt, bone), h = Math.hypot(d.x, d.z);
         if ((bone.side === 'R' && d.x > 1e-6) || d.y < -0.36 * h - 1e-6) badView.push(x.en);
-        if ((x.near || '').split(' ').includes('mid')) {
-          mids++; const off = Math.abs(pt.at.x - (bone.box.min.x + bone.box.max.x) / 2) * 1000;
+        const hints = (x.near || '').split(' '), outWord = hints.find((w) => /^out\d{1,2}$/.test(w));
+        if (hints.includes('mid') || outWord) {
+          // The body's right side is at -x.
+          const want = (bone.box.min.x + bone.box.max.x) / 2 - (outWord ? Number(outWord.slice(3)) / 100 : 0) * (bone.box.max.x - bone.box.min.x) / 2;
+          mids++; const off = Math.abs(pt.at.x - want) * 1000;
           if (bone.side || off > 3) offMid.push(`${x.en} ${bone.side ? 'on a paired bone' : off.toFixed(1) + ' mm off'}`);
         }
       }
@@ -1410,7 +1415,7 @@ try {
   });
   check('every landmark can be placed on its bone', bare.n > 100 && bare.placed === bare.n, `${bare.placed}/${bare.n}`);
   check('landmark camera stays outside the body and above the shoulders', !bare.badView.length, bare.badView.length ? bare.badView.slice(0, 6).join(', ') : `${bare.placed} views`);
-  check('midline landmarks sit on the middle of their bone', bare.mids >= 6 && !bare.offMid.length, bare.offMid.length ? bare.offMid.join(', ') : `${bare.mids} landmarks within 3 mm`);
+  check('midline landmarks sit on the middle of their bone (or the set distance out)', bare.mids >= 8 && !bare.offMid.length, bare.offMid.length ? bare.offMid.join(', ') : `${bare.mids} landmarks within 3 mm`);
   await p.evaluate(() => document.querySelector('.landmark .chip')?.click()); await p.waitForTimeout(400);
   const jumped = await p.evaluate(() => window.__bd.selectedParts().map((x) => x.sys));
   check('bone card: palpable landmarks link to muscles', lm.n >= 2 && jumped.length > 0 && jumped.every((x) => x === 'muscle' || x === 'tendon'), `${lm.n} landmarks, first "${lm.first}", chip "${lm.chip}" -> ${jumped.join(',')}`);
