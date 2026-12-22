@@ -744,7 +744,8 @@
         "lateral patellar retinaculum",
         "vastus medialis",
         "vastus lateralis"
-      ]
+      ],
+      "near": "lateral"
     }
   ],
   "tibia": [
@@ -1042,7 +1043,8 @@
       "attach": [
         "tibialis anterior",
         "fibularis longus"
-      ]
+      ],
+      "near": "back top"
     },
     {
       "zh": "第一蹠骨幹",

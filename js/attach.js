@@ -271,8 +271,11 @@ export function landmarkViewDir(pt, bone) {
   // and take the first clear one; if none is clear, keep the first.
   if (!blocked(pt, bone, first)) return first;
   const up = new THREE.Vector3(0, 1, 0), out = new THREE.Vector3(side === 'L' ? 1 : -1, 0, 0);
+  // (From the front and a little below comes before "from behind": the hyoid
+  // sits inside the arch of the jaw and is only clear from under the chin.)
   const tries = [first.clone().add(front), front.clone().add(up.clone().multiplyScalar(0.6)), first.clone().add(up),
-    front.clone().add(out), first.clone().add(out), front.clone().negate().add(out.clone().multiplyScalar(0.5)), front.clone()];
+    front.clone().add(out), first.clone().add(out), front.clone().add(up.clone().multiplyScalar(-0.35)),
+    front.clone().negate().add(out.clone().multiplyScalar(0.5)), front.clone()];
   for (const t of tries) { const c = clampView(t, pt, bone, side, front); if (!blocked(pt, bone, c)) return c; }
   return first;
 }
