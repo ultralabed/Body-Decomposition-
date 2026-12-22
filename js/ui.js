@@ -5,7 +5,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import * as core from './core.js';
 import { app, on, NORMAL, GHOST, HIDDEN } from './core.js';
-import { GROUPS, PEEL, SYS, LAYER, REGION, REGION_ORDER, REGIONS, MUSCLE_GROUPS, MOTIONS, OPPOSITE, NERVES, ROOTS, ROOT_FACTS, EXERCISES, EXERCISE_CATS, STRETCHES, TOURS, MUSCLE_TOURS, CONDITIONS, CONDITION_AREAS, MASSAGE_ZONES, MASSAGE_VIEWS, MASSAGE_DAYS, MASSAGE_PICKS, MASSAGE_HOW } from './catalog.js';
+import { GROUPS, PEEL, SYS, LAYER, REGION, REGION_ORDER, REGIONS, MUSCLE_GROUPS, MOTIONS, OPPOSITE, NERVES, ROOTS, ROOT_FACTS, EXERCISES, EXERCISE_CATS, STRETCHES, TOURS, MUSCLE_TOURS, CONDITIONS, CONDITION_AREAS, MASSAGE_ZONES, MASSAGE_VIEWS, MASSAGE_DAYS, MASSAGE_PICKS, MASSAGE_HOW, SUPPORT_URL } from './catalog.js';
 import * as motion from './motion.js';
 import * as attach from './attach.js';
 import { createQuiz } from './quiz.js';
@@ -71,6 +71,13 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); inst
 window.addEventListener('appinstalled', () => { installEvent = null; toast(t('已加到主畫面')); if (tab === 'tools') render(); });
 const standalone = () => window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// A button to the owner's support page: only when an https address is set in
+// catalog.js, and not in the Claude card (the owner's own copy).
+function supportHtml() {
+  if (window.claude || !/^https:\/\/[^\s"'<>]+$/.test(SUPPORT_URL)) return '';
+  return `<a class="btn wide" data-support href="${esc(SUPPORT_URL)}" target="_blank" rel="noopener" style="margin-bottom:6px">${icon('heart')}${t('贊助這個專案')}</a>
+    <p class="hint" style="margin:0 0 10px">${t('這個 app 免費。覺得有幫助的話，可以請作者喝杯咖啡。')}</p>`;
+}
 function installHtml() {
   if (window.claude || standalone()) return '';
   if (installEvent) return `<button class="btn wide" data-act="install" style="margin-bottom:6px">${icon('bookmark')}${t('加到主畫面（可離線使用）')}</button>`;
@@ -2661,7 +2668,7 @@ function toolsHtml() {
     ${notes.length ? `<div class="h3">${t('我寫過筆記的構造')}</div><div class="chips">${notes.map(([k]) => `<button class="chip" data-act="tree-go" data-key="${esc(k)}">${esc(keyName(k))}</button>`).join('')}</div>` : ''}
 
     <div class="h3">${t('其他')}</div>
-    ${installHtml()}
+    ${supportHtml()}${installHtml()}
     <div class="grid2"><button class="btn" data-act="help">${icon('help')}${t('操作教學')}</button><button class="btn" data-act="about">${icon('info')}${t('關於與授權')}</button></div>`;
 }
 

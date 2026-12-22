@@ -3,6 +3,11 @@
 // Text that is shown to people is written as a pair: [繁體中文, English].
 // Use L(pair) from i18n.js to pick the current language.
 
+// The owner's support page (Ko-fi, Buy Me a Coffee, a Stripe payment link…).
+// Empty = no support button anywhere. Put the full https address between the
+// quotes and a "Support this project" button appears in the Tools panel.
+export const SUPPORT_URL = '';
+
 export const GROUPS = [
   { id: 'skin', name: ['皮膚', 'Skin'], hint: ['身體最外面的外衣', 'The body\'s outer coat'] },
   { id: 'm1', name: ['淺層肌肉', 'Superficial muscles'], hint: ['皮膚底下第一層，摸得到的肌肉', 'First layer under the skin — the ones you can feel'] },

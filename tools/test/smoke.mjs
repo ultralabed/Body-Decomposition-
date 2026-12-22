@@ -1736,6 +1736,38 @@ try {
     await ctx.close();
   }
   check('no errors on phone', !m.errors.length, m.errors.slice(0, 3).join(' | '));
+
+  // ---------- the support button: hidden until catalog.js carries an https address
+  {
+    // Open the Tools panel with catalog.js served with no address in
+    // SUPPORT_URL, with an https address, and with something that is not one.
+    // (The file's own value is replaced each time, so this check also holds
+    // once the owner's real address is in the file.)
+    const tools = async (address) => {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.addInitScript(() => { try { localStorage.setItem('bd.seenHelp', 'true'); } catch { /* ignore */ } });
+      await page.route('**/js/catalog.js', async (route) => {
+        const src = fs.readFileSync(path.join(root, 'js', 'catalog.js'), 'utf8'), line = /export const SUPPORT_URL = '[^']*';/;
+        if (!line.test(src)) throw new Error('catalog.js: the SUPPORT_URL line was not found');
+        await route.fulfill({ contentType: 'text/javascript', body: src.replace(line, `export const SUPPORT_URL = ${JSON.stringify(address)};`) });
+      });
+      await page.goto(`${base}?lang=en`);
+      await page.waitForFunction('window.__bd && window.__bd.app.ready', null, { timeout: 120000 });
+      await page.waitForTimeout(500);
+      await page.evaluate(() => document.querySelector('[data-tab="tools"]').click());
+      await page.waitForTimeout(400);
+      const got = await page.evaluate(() => { const a = document.querySelector('#sheet-body a[data-support]'); return a ? { href: a.getAttribute('href'), text: a.textContent.trim(), target: a.target, rel: a.rel, about: !!document.querySelector('#sheet-body [data-act="about"]') } : { about: !!document.querySelector('#sheet-body [data-act="about"]') }; });
+      await ctx.close();
+      return { ...got, errors };
+    };
+    const none = await tools(''), set = await tools('https://example.org/support-me'), bad = await tools('javascript:alert(1)');
+    check('support button: hidden with no address, shown with an https one, never for another kind',
+      none.about && !none.href && set.href === 'https://example.org/support-me' && set.text === 'Support this project' && set.target === '_blank' && /noopener/.test(set.rel) && bad.about && !bad.href && !none.errors.length && !set.errors.length && !bad.errors.length,
+      `no address: ${none.href || 'no button'} | https address: ${set.href || 'no button'} "${set.text || ''}" | javascript: address: ${bad.href || 'no button'}`);
+  }
 } catch (err) {
   const where = (err.message.match(/waiting for (locator\([^\n]*\))/) || [])[1] || '';
   check('test run finished', false, err.message.split('\n')[0] + (where ? ' ' + where : ''));
