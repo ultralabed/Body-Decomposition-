@@ -72,6 +72,31 @@
 - App Store 的 15% 要加入「小型企業方案」才有（前一年收入 100 萬美元以下），不然是 30%。Apple 另外每年收 99 美元。
 - Google Play 有一個來源說 2026 年 6 月改過費率，我沒有查到改成多少，請以 Google 的頁面為準。
 
+## 贊助會不會比較好推廣
+
+會。贊助的版本大家都能直接打開，也能把連結傳給朋友、貼到社群；願意的人再付錢。
+鎖起來的版本，第一次來的人還沒看到東西就要先付錢，大部分會直接離開。
+所以想先讓多一點人知道這個 app，贊助（方法 A）比較適合；等用的人多了，再把進階功能鎖起來收費也不遲。
+
+## 用 Supabase 可以嗎
+
+可以用，但它只能幫忙一部分（2026-12-22 查的）：
+
+| 要做的事 | Supabase 能不能做 |
+| --- | --- |
+| 讓人用 Google、Apple 帳號登入 | 可以，免費方案就有 |
+| 記住「這個人付過錢了」 | 可以（它有資料庫） |
+| 收錢 | **不行**，要另外接 Stripe 或 Lemon Squeezy |
+| 放網站本身 | **不行**，它的檔案空間會把網頁當成純文字送出去，網站要另外放（例如 Cloudflare Pages、Netlify、Vercel） |
+
+所以方法 B 如果用 Supabase，會是三個服務一起用：**網站主機 + Supabase（登入、記錄誰付過錢）+ 收款服務**。
+
+要注意的事：
+
+- 免費方案的專案**一個星期沒人用就會暫停**，要手動再打開；最多 2 個專案、每月 5 萬個活躍使用者。不想被暫停要用 Pro 方案，每月 25 美元。一份賣 3 到 5 美元的話，每個月要賣出六到九份才夠付這筆錢。
+- 給公司用的那種 SSO（SAML）要付費方案才有。一般人「用 Google 登入」不算這一種，免費就有。
+- 方法 A（贊助）完全不需要 Supabase，也不用搬家。
+
 ## 收了錢要不要報稅
 
 **要。** 賺到的錢算收入，要報稅，金額很小也一樣。（2026-12-22 查的；我不是會計師，實際怎麼報請問會計師或國稅局。）
@@ -111,6 +136,8 @@
 - Lemon Squeezy 價目：<https://lemonsqueezy.com/pricing>
 - App Store 小型企業方案：<https://developer.apple.com/app-store/small-business-program/>
 - YouTube 開發者政策：<https://developers.google.com/youtube/terms/developer-policies>
+- Supabase 價目：<https://supabase.com/pricing>
+- Supabase 檔案空間不能當網站用（官方討論）：<https://github.com/orgs/supabase/discussions/2557>
 - 美國國稅局：打零工、接案的稅 <https://irs.gov/zh-hans/businesses/small-businesses-self-employed/manage-taxes-for-your-gig-work>
 - 台灣財政部：網路交易課稅專區問答 <https://www.etax.nat.gov.tw/etwmain/tax-info/network-transaction-taxtation-area/q-and-a>
 - KPMG 整理的網路銷售營業稅規範（2025 年 9 月）<https://kpmg.com/tw/zh/home/insights/2025/09/e-tax-alert-206.html>
