@@ -1390,18 +1390,27 @@ try {
     // The camera for a landmark never looks from the body's midline side of a
     // paired bone, nor more than about 20 degrees from below.
     const badView = [];
+    // A landmark marked 'mid' (the chin, the jugular notch, the median sacral
+    // crest…) is on the body's midline: its dot is within 3 mm of the middle
+    // of its bone, and the word is only used on a bone that has no left and right.
+    const offMid = []; let mids = 0;
     for (const [k, list] of Object.entries(lm)) {
       const bone = b.byKey.get(k)?.find((x) => x.side !== 'L');
       for (const x of list) {
         n++; const pt = bone && at.landmarkPoint(bone, x.attach, x.near); if (!pt) continue; placed++;
         const d = at.landmarkViewDir(pt, bone), h = Math.hypot(d.x, d.z);
         if ((bone.side === 'R' && d.x > 1e-6) || d.y < -0.36 * h - 1e-6) badView.push(x.en);
+        if ((x.near || '').split(' ').includes('mid')) {
+          mids++; const off = Math.abs(pt.at.x - (bone.box.min.x + bone.box.max.x) / 2) * 1000;
+          if (bone.side || off > 3) offMid.push(`${x.en} ${bone.side ? 'on a paired bone' : off.toFixed(1) + ' mm off'}`);
+        }
       }
     }
-    return { n, placed, badView };
+    return { n, placed, badView, offMid, mids };
   });
   check('every landmark can be placed on its bone', bare.n > 100 && bare.placed === bare.n, `${bare.placed}/${bare.n}`);
   check('landmark camera stays outside the body and above the shoulders', !bare.badView.length, bare.badView.length ? bare.badView.slice(0, 6).join(', ') : `${bare.placed} views`);
+  check('midline landmarks sit on the middle of their bone', bare.mids >= 6 && !bare.offMid.length, bare.offMid.length ? bare.offMid.join(', ') : `${bare.mids} landmarks within 3 mm`);
   await p.evaluate(() => document.querySelector('.landmark .chip')?.click()); await p.waitForTimeout(400);
   const jumped = await p.evaluate(() => window.__bd.selectedParts().map((x) => x.sys));
   check('bone card: palpable landmarks link to muscles', lm.n >= 2 && jumped.length > 0 && jumped.every((x) => x === 'muscle' || x === 'tendon'), `${lm.n} landmarks, first "${lm.first}", chip "${lm.chip}" -> ${jumped.join(',')}`);
@@ -1449,7 +1458,8 @@ try {
     r.shot = await p.evaluate(async () => { const img = document.querySelector('img[alt]'); if (!img) return 0; if (!img.complete) await new Promise((res) => { img.onload = res; img.onerror = res; }); return document.querySelector('a[download]') ? img.naturalWidth : 0; });
     await tap('[data-close]');
     await openTab('tools'); await tap('#sheet-body [data-act="help"]'); r.help = await p.evaluate(() => /rotate/i.test(document.body.innerText)); await tap('[data-close]'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
-    await openTab('tools'); await tap('#sheet-body [data-act="about"]'); r.about = await p.evaluate(() => /BodyParts3D/i.test(document.body.innerText)); await tap('[data-close]'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    // About: both model sources are credited, each with a link to its licence.
+    await openTab('tools'); await tap('#sheet-body [data-act="about"]'); r.about = await p.evaluate(() => /BodyParts3D/i.test(document.body.innerText) && /Z-Anatomy/.test(document.body.innerText) && document.querySelectorAll('.modal a[href*="creativecommons.org/licenses/by-sa"]').length === 2); await tap('[data-close]'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
     await pick(p, 'biceps brachii'); await tap('#selbar [data-act="info"]');
     const one = await p.evaluate(() => __bd.app.state.selection.size);
     await tap('#sheet-body [data-act="info-family"]'); await p.waitForTimeout(500);

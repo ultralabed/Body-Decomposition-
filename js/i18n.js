@@ -157,6 +157,8 @@ const EN = {
   '開始': 'Start', '關於': 'About',
   'Body Decomposition 是給物理治療學習用的 3D 肌肉骨骼分層圖，共 {n} 個可以點選的構造。': 'Body Decomposition is a 3D layered musculoskeletal atlas for physical therapy study, with {n} selectable structures.',
   '3D 模型': '3D model', '文字說明': 'Text', '程式': 'Code',
+  '韌帶、關節軟骨與神經': 'Ligaments, joint cartilage and nerves', '授權條款': 'Licence text',
+  'Z-Anatomy（「The libre 3D atlas of anatomy」，z-anatomy.com），以 CC 姓名標示-相同方式分享 4.0 國際 授權。本專案挑選其中一部分構造，對到同一副骨架上，神經改畫成管子；衍生的模型檔沿用相同授權。': 'Z-Anatomy, "The libre 3D atlas of anatomy" (z-anatomy.com), licensed under CC Attribution-ShareAlike 4.0 International. This project uses a selection of its structures, fitted onto the same skeleton, with the nerves drawn as tubes; the derived model file carries the same licence.',
   'BodyParts3D, © The Database Center for Life Science（日本生命科學資料庫中心），以 CC 姓名標示-相同方式分享 2.1 日本 授權。本專案將原始模型簡化、壓縮後使用，衍生的模型檔沿用相同授權。': 'BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution-Share Alike 2.1 Japan. This project uses a simplified, compressed version of the original model; the derived model files carry the same licence.',
   '依一般解剖學教科書內容整理，僅供學習參考，不能取代專業醫療判斷。神經根節與附著點細節各教科書略有出入。': 'Compiled from standard anatomy textbooks for study only; it does not replace professional medical judgement. Nerve root levels and attachment details differ slightly between textbooks.',
   '使用 three.js（MIT 授權）。': 'Built with three.js (MIT licence).',

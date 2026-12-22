@@ -130,9 +130,12 @@ export const paintedBones = () => [...painted];
 // model a muscle and its tendon are one piece, so the quadriceps, for example,
 // touch the kneecap at both ends. With nothing attached, `near` alone puts the
 // point at that end of the bone. A midline bone (jaw, sternum, skull…) uses
-// the right-side structures. Returns a vertex of the bone (geometry
-// coordinates) and its normal, or null.
+// the right-side structures, so a spot that is on the body's midline (the chin,
+// the jugular notch, the median sacral crest) comes out a centimetre to the
+// right: the extra word 'mid' moves it onto the bone's middle (see below).
+// Returns a vertex of the bone (geometry coordinates) and its normal, or null.
 const REACH = 0.006; // metres
+const MID_PULL = 3; // for a 'mid' landmark: how much more a millimetre sideways counts than one up or back
 export function landmarkPoint(bone, keys, near) {
   const side = bone.side || 'R';
   const groups = keys.map((k) => (app.byKey.get(k) || []).filter((p) => !p.side || p.side === side)).filter((g) => g.length);
@@ -142,10 +145,11 @@ export function landmarkPoint(bone, keys, near) {
   const lat = side === 'R' ? -1 : 1;
   const AXES = { top: [0, 1, 0], bottom: [0, -1, 0], front: [0, 0, 1], back: [0, 0, -1], medial: [-lat, 0, 0], lateral: [lat, 0, 0] };
   const words = (near || '').split(' ').filter((w) => AXES[w]);
+  const mid = !bone.side && (near || '').split(' ').includes('mid');
   const hint = words.length > 0, dir = new THREE.Vector3();
   for (const w of words) dir.add(new THREE.Vector3(...AXES[w]));
   if (hint) dir.normalize();
-  if (!groups.length && !hint) return null;
+  if (!groups.length && !hint && !mid) return null;
   const box = bone.box.clone().expandByScalar(REACH);
   for (const g of groups) {
     const { grid, pts } = buildGrid(g.filter((p) => p.box.intersectsBox(box)));
@@ -164,7 +168,7 @@ export function landmarkPoint(bone, keys, near) {
   let best = 0, bare = false;
   for (let v = 0; v < n; v++) if (hits[v] > best) best = hits[v];
   if (!best) {
-    if (!hint) return null;
+    if (!hint && !mid) return null;
     hits.fill(1); best = 1; bare = true; // nothing attached nearby: use the whole bone
   }
   if (hint) {
@@ -191,7 +195,41 @@ export function landmarkPoint(bone, keys, near) {
   // Snap to the nearest of those vertices so the dot sits on the bone.
   let pick = -1, pd = Infinity;
   for (let v = 0; v < n; v++) if (hits[v] === best) { const q = (a[v * 3] - c.x) ** 2 + (a[v * 3 + 1] - c.y) ** 2 + (a[v * 3 + 2] - c.z) ** 2; if (q < pd) { pd = q; pick = v; } }
-  return { at: new THREE.Vector3(a[pick * 3], a[pick * 3 + 1], a[pick * 3 + 2]), normal: nm.lengthSq() ? nm.normalize() : (hint ? dir.clone() : null), count: bare ? 0 : best, of: groups.length };
+  let normal = nm.lengthSq() ? nm.normalize() : (hint ? dir.clone() : null);
+  if (mid) {
+    // On the midline: from the spot found above, go to the middle of the bone
+    // and take the surface there that faces the same way (not the far side of
+    // a thin bone: the back of the sternum, the inside of the chin). The way
+    // it faces is the hint when there is one ('front mid'), or else the way
+    // the spot found above faces; never sideways.
+    const cx = (bone.box.min.x + bone.box.max.x) / 2;
+    let face = hint ? dir.clone().setX(0) : new THREE.Vector3();
+    if (face.lengthSq() < 1e-6 && normal) face = normal.clone().setX(0);
+    const faces = face.lengthSq() > 1e-6;
+    if (faces) face.normalize();
+    // Each vertex facing that way: how far it is from the line through the
+    // middle point along that direction (a step sideways counts MID_PULL times
+    // as far, so a vertex close to the middle wins without needing one exactly
+    // on it: the meshes are coarse), and how far out along the line it is.
+    const off = (v) => {
+      const ex = MID_PULL * (a[v * 3] - cx), ey = a[v * 3 + 1] - c.y, ez = a[v * 3 + 2] - c.z;
+      const along = faces ? ey * face.y + ez * face.z : 0;
+      return [Math.sqrt(Math.max(0, ex * ex + ey * ey + ez * ez - along * along)), along];
+    };
+    const ok = (v) => !faces || nrm[v * 3 + 1] * face.y + nrm[v * 3 + 2] * face.z >= 0.5;
+    let least = Infinity;
+    for (let v = 0; v < n; v++) if (ok(v)) least = Math.min(least, off(v)[0]);
+    // Of the vertices about as near to the line as the nearest (2 mm), the
+    // outermost: the surface a finger would meet first.
+    let mp = -1, out = -Infinity;
+    for (let v = 0; v < n; v++) if (ok(v)) { const [d, along] = off(v); if (d <= least + 0.002 && along > out) { out = along; mp = v; } }
+    if (mp >= 0) {
+      pick = mp;
+      const own = new THREE.Vector3(0, nrm[mp * 3 + 1], nrm[mp * 3 + 2]);
+      normal = own.lengthSq() > 1e-6 ? own.normalize() : (faces ? face : normal);
+    }
+  }
+  return { at: new THREE.Vector3(a[pick * 3], a[pick * 3 + 1], a[pick * 3 + 2]), normal, count: bare ? 0 : best, of: groups.length };
 }
 
 // Which way to look at a landmark from: out of the bone surface, a little from

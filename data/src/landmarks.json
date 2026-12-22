@@ -428,7 +428,7 @@
         "sternohyoid",
         "sternothyroid"
       ],
-      "near": "top medial"
+      "near": "top mid"
     },
     {
       "zh": "鎖骨切跡（胸鎖關節）",
@@ -502,7 +502,8 @@
         "linea alba",
         "diaphragm",
         "transversus thoracis"
-      ]
+      ],
+      "near": "bottom front mid"
     }
   ],
   "hip bone": [
@@ -607,7 +608,8 @@
         "longissimus thoracis",
         "iliocostalis lumborum",
         "supraspinous ligament"
-      ]
+      ],
+      "near": "mid"
     },
     {
       "zh": "薦骨溝",
@@ -1165,7 +1167,8 @@
         "depressor labii inferioris",
         "depressor anguli oris",
         "platysma"
-      ]
+      ],
+      "near": "front mid"
     }
   ],
   "occipital bone": [
@@ -1180,7 +1183,7 @@
         "nuchal ligament",
         "descending part of trapezius"
       ],
-      "near": "back"
+      "near": "back mid"
     },
     {
       "zh": "上項線",
@@ -1824,7 +1827,7 @@
         "corrugator supercilii",
         "orbital part of orbicularis oculi"
       ],
-      "near": "front"
+      "near": "front mid"
     },
     {
       "zh": "額結節",

@@ -2680,9 +2680,13 @@ function showHelp() {
     <div class="grid2"><button class="btn" data-act-lang="${getLang() === 'en' ? 'zh' : 'en'}">${getLang() === 'en' ? '繁體中文' : 'English'}</button><button class="btn primary" data-close>${t('開始')}</button></div>`);
 }
 function showAbout() {
+  // Both model sources are share-alike: each is credited by name with a link to
+  // its licence and a line on what was changed (the licences ask for all three).
+  const licence = (href) => ` <a href="${href}" target="_blank" rel="noopener">${t('授權條款')}</a>`;
   modal(`<h2>${t('關於')}</h2>
     <p>${t('Body Decomposition 是給物理治療學習用的 3D 肌肉骨骼分層圖，共 {n} 個可以點選的構造。', { n: app.parts.length })}</p>
-    <p class="hint"><b>${t('3D 模型')}</b>${t('：')}${t('BodyParts3D, © The Database Center for Life Science（日本生命科學資料庫中心），以 CC 姓名標示-相同方式分享 2.1 日本 授權。本專案將原始模型簡化、壓縮後使用，衍生的模型檔沿用相同授權。')}</p>
+    <p class="hint"><b>${t('3D 模型')}</b>${t('：')}${t('BodyParts3D, © The Database Center for Life Science（日本生命科學資料庫中心），以 CC 姓名標示-相同方式分享 2.1 日本 授權。本專案將原始模型簡化、壓縮後使用，衍生的模型檔沿用相同授權。')}${licence('https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en')}</p>
+    <p class="hint"><b>${t('韌帶、關節軟骨與神經')}</b>${t('：')}${t('Z-Anatomy（「The libre 3D atlas of anatomy」，z-anatomy.com），以 CC 姓名標示-相同方式分享 4.0 國際 授權。本專案挑選其中一部分構造，對到同一副骨架上，神經改畫成管子；衍生的模型檔沿用相同授權。')}${licence('https://creativecommons.org/licenses/by-sa/4.0/')}</p>
     <p class="hint"><b>${t('文字說明')}</b>${t('：')}${t('依一般解剖學教科書內容整理，僅供學習參考，不能取代專業醫療判斷。神經根節與附著點細節各教科書略有出入。')}</p>
     <p class="hint"><b>${t('程式')}</b>${t('：')}${t('使用 three.js（MIT 授權）。')}</p>
     <button class="btn primary wide" data-close>${t('關閉')}</button>`);
