@@ -1396,12 +1396,23 @@ try {
     // of 42 % of the way from the middle to the bone's right edge. Both words
     // are only used on a bone that has no left and right.
     const offMid = []; let mids = 0;
+    // The dot is on the side of the bone the camera looks at (its surface does
+    // not face away by more than 0.3), and no bone stands between the dot and
+    // the camera. Two are known and left: the plantar surface of the cuboid
+    // (under the foot; the camera never goes that low) and the pterygoid
+    // process region (behind the upper jaw; felt from inside the mouth).
+    const THREE = await import('./vendor/three.module.min.js');
+    const ray = new THREE.Raycaster(), boneMeshes = b.parts.filter((x) => x.sys === 'bone').map((x) => x.mesh);
+    const away = [], hidden = [];
     for (const [k, list] of Object.entries(lm)) {
       const bone = b.byKey.get(k)?.find((x) => x.side !== 'L');
       for (const x of list) {
         n++; const pt = bone && at.landmarkPoint(bone, x.attach, x.near); if (!pt) continue; placed++;
         const d = at.landmarkViewDir(pt, bone), h = Math.hypot(d.x, d.z);
         if ((bone.side === 'R' && d.x > 1e-6) || d.y < -0.36 * h - 1e-6) badView.push(x.en);
+        if (pt.normal && pt.normal.dot(d) < -0.3) away.push(x.en);
+        ray.set(pt.at.clone().add(bone.mesh.position).addScaledVector(d, 0.004), d); ray.far = 0.4;
+        if (ray.intersectObjects(boneMeshes, false).length) hidden.push(x.en);
         const hints = (x.near || '').split(' '), outWord = hints.find((w) => /^out\d{1,2}$/.test(w));
         if (hints.includes('mid') || outWord) {
           // The body's right side is at -x.
@@ -1411,10 +1422,12 @@ try {
         }
       }
     }
-    return { n, placed, badView, offMid, mids };
+    return { n, placed, badView, offMid, mids, away, hidden };
   });
   check('every landmark can be placed on its bone', bare.n > 100 && bare.placed === bare.n, `${bare.placed}/${bare.n}`);
   check('landmark camera stays outside the body and above the shoulders', !bare.badView.length, bare.badView.length ? bare.badView.slice(0, 6).join(', ') : `${bare.placed} views`);
+  check('landmark dots face the camera and are not behind bone', bare.away.join('|') === 'plantar surface of cuboid (fibularis longus groove)' && bare.hidden.join('|') === 'pterygoid process region (intraoral reference)',
+    `facing away: ${bare.away.join(', ') || 'none'}; behind bone: ${bare.hidden.join(', ') || 'none'} (one of each is known)`);
   check('midline landmarks sit on the middle of their bone (or the set distance out)', bare.mids >= 8 && !bare.offMid.length, bare.offMid.length ? bare.offMid.join(', ') : `${bare.mids} landmarks within 3 mm`);
   await p.evaluate(() => document.querySelector('.landmark .chip')?.click()); await p.waitForTimeout(400);
   const jumped = await p.evaluate(() => window.__bd.selectedParts().map((x) => x.sys));
