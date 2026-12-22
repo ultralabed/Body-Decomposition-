@@ -1859,6 +1859,28 @@ try {
   check('every reference between the tables finds something', n > 700 && !bad.length, `${n} references${bad.length ? ', finding nothing: ' + bad.slice(0, 5).join(', ') : ', all found'}`);
 }
 
+// The card a chat or a social site shows for the link: a title, a description
+// and a picture of 1200 x 630 with a full address that points at a file in this
+// repository; no og:url (a shared link to one exercise must stay that link).
+{
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const og = (name) => (html.match(new RegExp(`<meta property="og:${name}" content="([^"]*)"`)) || [])[1] || '';
+  const img = og('image'), site = 'https://ultralabed.github.io/Body-Decomposition-/';
+  const file = img.startsWith(site) ? path.join(root, img.slice(site.length)) : '';
+  let size = '';
+  if (file && fs.existsSync(file)) {
+    // Width and height from the JPEG's frame header.
+    const d = fs.readFileSync(file);
+    for (let i = 2; i + 9 < d.length && d[i] === 0xff;) {
+      if ([0xc0, 0xc1, 0xc2].includes(d[i + 1])) { size = `${d.readUInt16BE(i + 7)}x${d.readUInt16BE(i + 5)}`; break; }
+      i += 2 + d.readUInt16BE(i + 2);
+    }
+  }
+  check('the link has a preview card (title, description, 1200 x 630 picture)',
+    og('title').length > 10 && og('description').length > 30 && size === '1200x630' && og('image:width') === '1200' && og('image:height') === '630' && !og('url') && /name="twitter:card" content="summary_large_image"/.test(html),
+    `"${og('title')}" | picture ${img.slice(site.length) || img || 'none'} ${size || 'not found'}${og('url') ? ' | og:url is set' : ''}`);
+}
+
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} checks passed`);
 process.exit(failed ? 1 : 0);
